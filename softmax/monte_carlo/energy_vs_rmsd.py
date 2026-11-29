@@ -27,6 +27,9 @@ Subcommands
                          TM-score, which optimises its own superposition)
              rmsd_ref    CA RMSD to the reference's own decode
              plddt       mean pLDDT of the decode
+             rg_ca       radius of gyration of the decode's CA trace, unweighted, in A (the
+                         protein G suite's Rg_ca, compute_structural_metrics.py); added
+                         2026-11-29, so files scored before then lack the column
              *_n         rmsd_xtal / E_ref / E_xtal re-decoded at --noise-steps, for an evenly
                          spread subset of --noise-frames frames: the decode-noise floor
            Identical sequences (frequent at T=1, where 1% of moves are accepted) are decoded
@@ -83,9 +86,12 @@ LADDER = [(T, f"{STUDY}/equil_ref/T{T}") for T in ("1", "1.5", "2", "4", "8", "1
 # way, and `frames` prints each chain's own tau_U next to it.
 
 FRAME_COLS = ["frame_id", "label", "T", "chain", "move", "U", "Hd", "tau_U", "spacing", "seq"]
-SCORE_COLS = ["frame_id", "label", "T", "chain", "move", "Hd", "tau_U", "spacing", "U_am", "U_am_calc",
+SCORE_COLS_V1 = ["frame_id", "label", "T", "chain", "move", "Hd", "tau_U", "spacing", "U_am", "U_am_calc",
 	"U_ce_ref", "U_ce_xtal", "E_ref", "E_xtal", "Es_ref", "Es_xtal", "rmsd_xtal", "tm_xtal", "rmsd_ref",
 	"plddt", "rmsd_xtal_n", "E_ref_n", "E_xtal_n", "t"]
+# rg_ca goes LAST, so a scores.csv begun before it existed (SCORE_COLS_V1) can still be resumed:
+# `score` then keeps writing that file in its own, older layout.
+SCORE_COLS = SCORE_COLS_V1 + ["rg_ca"]
 ENERGIES = ["U_am", "U_ce_ref", "E_ref", "Es_ref", "U_ce_xtal", "E_xtal", "Es_xtal"]
 SEES_CRYSTAL = {"U_ce_xtal", "E_xtal", "Es_xtal"}
 
@@ -171,7 +177,7 @@ def cmd_frames(args):
 	from analyze_nsites import data_file, read_data, read_start
 	from references import get_reference
 	_, ref = get_reference(args.ref)
-	if args.burn_in_frac < 0.8:
+	if 0 < args.burn_in_frac < 0.8:      # 0 is deliberate: whole-chain frames, for traces against time
 		print(f"WARNING: --burn-in-frac {args.burn_in_frac} < 0.8. On this ladder 0.5 does not clear t_eq at "
 			"seven of nine temperatures (docs/pten_k_sites_explained.md 5.2).", flush=True)
 	runs = parse_runs(args.runs) if args.runs else default_runs()
@@ -374,13 +380,17 @@ def cmd_score(args):
 		return {"E_ref": energy(cmap, map_r), "E_xtal": energy(cmap & pm, map_x),
 			"Es_ref": soft_energy(soft_contact(ca, args.ca_cutoff, args.soft_width), soft_r),
 			"Es_xtal": soft_energy(np.where(pm, soft_contact(ca, args.ca_cutoff, args.soft_width), 0), soft_x),
-			"rmsd_xtal": r_x, "tm_xtal": tm_x, "rmsd_ref": rmsd_tm(ca, ca_r)[0], "plddt": pl}
+			"rmsd_xtal": r_x, "tm_xtal": tm_x, "rmsd_ref": rmsd_tm(ca, ca_r)[0], "plddt": pl,
+			"rg_ca": float(np.sqrt(((ca - ca.mean(0)) ** 2).sum(1).mean()))}
 
-	done = set()
+	done, cols = set(), SCORE_COLS
 	if os.path.exists(args.out):
 		with open(args.out) as f:
 			head = f.readline().rstrip("\n").split(",")
-			if head != SCORE_COLS:
+			if head == SCORE_COLS_V1:
+				cols = SCORE_COLS_V1
+				print(f"# {args.out} predates rg_ca: resuming it in its own layout, without that column", flush=True)
+			elif head != SCORE_COLS:
 				raise SystemExit(f"{args.out} has another header; move it aside or pass another --out")
 			done = {line.split(",", 1)[0] for line in f}
 	else:
@@ -403,7 +413,7 @@ def cmd_score(args):
 			row = {"frame_id": "reference", "label": "reference", "T": 0, "chain": "", "move": 0, "Hd": 0,
 				"tau_U": "", "spacing": "", "U_am": 0.0, "U_am_calc": U_am_of(ref), "U_ce_ref": u_ref0[0],
 				"U_ce_xtal": u_ref0[1], **s, "t": 0.0}
-			out.write(",".join(fmt(row.get(c)) for c in SCORE_COLS) + "\n")
+			out.write(",".join(fmt(row.get(c)) for c in cols) + "\n")
 			print(f"# reference decode: RMSD to 1D5R {s['rmsd_xtal']:.2f} A, TM {s['tm_xtal']:.3f}, "
 				f"E_xtal {s['E_xtal']:.3f}, pLDDT {s['plddt']:.1f}", flush=True)
 		cache, t0, k_am = {}, time.perf_counter(), len(done)
@@ -429,7 +439,7 @@ def cmd_score(args):
 				"Hd": fr.Hd, "tau_U": fr.tau_U, "spacing": fr.spacing,
 				"U_am": float(fr.U) if np.isfinite(float(fr.U)) else s.get("U_am_calc", float("nan")), **s,
 				"t": time.perf_counter() - t1}
-			out.write(",".join(fmt(row.get(c)) for c in SCORE_COLS) + "\n")
+			out.write(",".join(fmt(row.get(c)) for c in cols) + "\n")
 			if k % 50 == 0 or k == len(todo):
 				out.flush()
 				el = time.perf_counter() - t0

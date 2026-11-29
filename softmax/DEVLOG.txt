@@ -8034,3 +8034,49 @@ share, Wilson intervals, fitted logistic, midpoint) and a --folded-threshold fla
   spread over four transcripts (235 canonical, 232 PTEN-L, 2 KLLN), the 235 canonical
   carry 1115 allele copies, and 176 of them are inside the construct. Row rewritten to
   say all of that; 33 pages.
+
+2026-11-29  The hot sweep: where do equilibrium sequences stop folding? Launcher, plateau test, plots
+    The supervisor asked for the "phase transition": the temperature above which sampled
+    sequences no longer fold to the reference. Up to T = 16 the decode never leaves the fold
+    (CA RMSD to 1D5R 2.3 A at Hd ~250, energy_rmsd/), so it lies hotter. Marco asked for a
+    sweep run until each chain plateaus plus at least 1000 equilibrium moves, judged per chain
+    (no two-chain R-hat), and for the protein G metric plots (energy, Hd, Rg, ...).
+
+    hot_sweep.py: T = 16, 24, 32, 48, 64, 96, 128, 192, 316, 500, 1000. The five already run on
+    2026-11-12 (equil/T16..T316, 30000 moves, chain0 reference start seed 100, chain1 random
+    start seed 101) are RESUMED in place; the new ones go to pten1d5r_study/hot/ with the same
+    seeds, so every random start is the same sequence. `run` extends each chain in 20000-move
+    segments until it passes the single-chain test, capped at 150000. The test, on U (Hd
+    saturates near 300 here and is a poor convergence coordinate): MSER truncation (White 1997)
+    for where the plateau starts, Geweke (1992) |z| < 2 on what follows, and at least
+    max(1000, 20 tau_U) moves past it -- tau_U is 260-2100 moves at these T, so 1000 moves alone
+    would be one to four independent samples, not a distribution. `status` prints the table,
+    `frames` builds whole-chain frames for energy_vs_rmsd.py score.
+
+    WHAT THE EXISTING CHAINS ALREADY SAY ABOUT "PLATEAU = EQUILIBRIUM". By the single-chain
+    test the reference starts at T = 32 and 64 are EQUILIBRATED at 30000 moves (<U> 4184 and
+    5747), while the random starts at the same T sit at 44915 and 42097, 36000-41000 higher,
+    and have never come down. At T = 128 and 316 Geweke still flags drift on both (z -3.2 and
+    -4.8 on the reference side, which MSER alone missed); the gap closes only at T = 316 (15589
+    vs 39763). The random starts at T = 16-64 are a frozen glass: acceptance 0.004-0.06, and
+    their pairwise Hamming distances inside the window are 0-80 while the reference branch's
+    are ~280. So a single chain cannot tell equilibrium from a metastable basin in this regime.
+    The reference branch is the likely equilibrium -- lower U, smooth and monotonic in T, which
+    the random branch is not -- but where the two starts disagree the reference branch is only
+    an upper bound on how folded the equilibrium is. `run --random` therefore takes none, hot
+    (T >= 64, where the random start can move; default) or all.
+
+    energy_vs_rmsd.py score now also writes rg_ca (unweighted CA radius of gyration; 1D5R's own
+    CA trace gives 21.3 A over its 307 resolved residues). It goes LAST, and a scores.csv begun
+    before it is resumed in its old layout.
+
+    plot_sweep.py: sweep_traces (U, Hd, acceptance vs move), sweep_decoded_vs_time (RMSD, TM,
+    pLDDT, Rg vs move), vs_T (everything vs T over the whole ladder T = 1 to 1000, both
+    branches; decoded panels are median and IQR of equilibrium frames, with the reference's own
+    decode and a uniform random sequence as guides), hd_distributions (Hd to the reference and
+    pairwise Hamming between 200 equilibrium sequences per chain, one row per T), and a
+    protein G style figure per chain. Colour: T on the one-hue blue ramp; the two starts on two
+    categorical hues AND solid/dashed AND filled/hollow.
+
+    pten1d5r_study/hot/pilot_frames.tsv: 600 frames, 60 per chain over the whole of the ten
+    existing hot chains, so their fold can be decoded (~3 min on astaroth) before the sweep.
