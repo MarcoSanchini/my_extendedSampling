@@ -1,0 +1,27 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 110773.94it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 600 frames, 0 already in pten1d5r_study/hot/pilot_scores.csv, 600 to do; 578 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/600  0.1 min, 0.168 s/frame, 1.5 min left; T16.ref@24915: RMSD 2.53 TM 0.904 U_ce_ref 4.2616 E_ref 0.114
+# 100/600  0.3 min, 0.156 s/frame, 1.3 min left; T16.rnd@19831: RMSD 21.90 TM 0.147 U_ce_ref 8.9254 E_ref 0.756
+# 150/600  0.4 min, 0.152 s/frame, 1.1 min left; T32.ref@14746: RMSD 2.52 TM 0.903 U_ce_ref 4.5875 E_ref 0.125
+# 200/600  0.5 min, 0.153 s/frame, 1.0 min left; T32.rnd@9661: RMSD 17.51 TM 0.186 U_ce_ref 8.7659 E_ref 0.783
+# 250/600  0.6 min, 0.152 s/frame, 0.9 min left; T64.ref@4576: RMSD 3.06 TM 0.882 U_ce_ref 4.9940 E_ref 0.152
+# 300/600  0.8 min, 0.154 s/frame, 0.8 min left; T64.ref@30000: RMSD 3.12 TM 0.843 U_ce_ref 5.0677 E_ref 0.159
+# 350/600  0.9 min, 0.155 s/frame, 0.6 min left; T64.rnd@24915: RMSD 16.81 TM 0.247 U_ce_ref 8.8824 E_ref 0.803
+# 400/600  1.0 min, 0.155 s/frame, 0.5 min left; T128.ref@19831: RMSD 3.21 TM 0.851 U_ce_ref 5.5808 E_ref 0.239
+# 450/600  1.2 min, 0.155 s/frame, 0.4 min left; T128.rnd@14746: RMSD 19.14 TM 0.207 U_ce_ref 8.9651 E_ref 0.747
+# 500/600  1.3 min, 0.156 s/frame, 0.3 min left; T316.ref@9661: RMSD 5.10 TM 0.701 U_ce_ref 5.9999 E_ref 0.267
+# 550/600  1.4 min, 0.156 s/frame, 0.1 min left; T316.rnd@4576: RMSD 18.61 TM 0.196 U_ce_ref 8.7972 E_ref 0.789
+# 600/600  1.6 min, 0.157 s/frame, 0.0 min left; T316.rnd@30000: RMSD 20.26 TM 0.153 U_ce_ref 8.7328 E_ref 0.731
+# peak GPU memory 6276 MB
+Saved -> pten1d5r_study/hot/pilot_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores pten1d5r_study/hot/pilot_scores.csv
