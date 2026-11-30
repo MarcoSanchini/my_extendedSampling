@@ -294,7 +294,15 @@ def cmd_score(args):
 
 	device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 	if device.type != "cuda":
-		print("WARNING: no GPU; this will be very slow", flush=True)
+		# Not merely slow: the CPU path dies a few lines later in manual_embed with
+		# "both inputs should have same dtype", because the model's weights and
+		# ExtendedProtein's probabilities do not agree off the GPU. Stop here, where the
+		# cause is still visible, rather than in a tensordot inside custom_esm.
+		raise SystemExit(
+			"torch.cuda.is_available() is False, so there is no GPU to score on. The CPU path "
+			"does not work (dtype mismatch in custom_esm manual_embed). Check `nvidia-smi`: a "
+			"driver upgraded without a reboot reports a driver/library version mismatch, which "
+			"has happened on both machines before.")
 	sampler = ExtendedProteinRateSampler(config_settings={})
 	sampler.model.to(device)
 	model = sampler.model
