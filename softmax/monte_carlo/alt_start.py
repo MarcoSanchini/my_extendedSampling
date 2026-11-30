@@ -133,9 +133,12 @@ def cmd_mine(args):
 	with open(out, "w", newline="") as f:
 		w = csv.writer(f, delimiter="\t")
 		w.writerow(FRAME_COLS)
-		w.writerow(["reference", "reference", 0, "", 0, 0, 0, "", "", ref])
+		# No reference row: `score` writes its own, and two would be scored twice. U is left
+		# empty on purpose -- these sequences come from an alignment, not from a chain, so
+		# there is no logged energy; `score` then fills U_am from its own recomputation,
+		# which is why the command below asks it to recheck every frame.
 		for i, (seq, m) in enumerate(picked):
-			w.writerow([m["acc"], "homolog", 0, "", i + 1, 0, m["hd"], "", "", seq])
+			w.writerow([m["acc"], "homolog", 0, "", i + 1, "", m["hd"], "", "", seq])
 	meta = os.path.splitext(out)[0] + "_meta.tsv"
 	with open(meta, "w", newline="") as f:
 		w = csv.writer(f, delimiter="\t")
@@ -151,7 +154,7 @@ def cmd_mine(args):
 	rel_out = os.path.relpath(out, HERE)
 	print(f"\nNext, on the GPU:\n  nohup python -u energy_vs_rmsd.py score --ref {args.ref} "
 		f"--frames {rel_out} \\\n      --out {os.path.splitext(rel_out)[0]}_scores.csv --noise-frames 0 "
-		f"> alt_start_score.log 2>&1 &")
+		f"--recheck-am {len(picked)} > alt_start_score.log 2>&1 &")
 
 
 def cmd_report(args):
@@ -170,6 +173,10 @@ def cmd_report(args):
 		m = pd.read_csv(meta_path, sep="\t")
 		org = dict(zip(m.accession, m.organism))
 
+	# U_am comes from U_am_calc here: these sequences have no logged energy of their own,
+	# so `score` recomputes it, for as many frames as --recheck-am allowed.
+	if "U_am_calc" in d.columns:
+		d["U_am"] = d.U_am_calc.where(d.U_am_calc.notna(), d.U_am)
 	cols = ["Hd", "rmsd_xtal", "tm_xtal", "plddt", "rg_ca", "U_am"]
 	cols = [c for c in cols if c in d.columns]
 	ref_row = d[d.frame_id == "reference"]

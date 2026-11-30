@@ -8115,3 +8115,14 @@ family while (energy_rmsd.tex) staying on the fold. (3) The per-site entropy of 
 database is capped at log n and is close to a relabelling of the count; quote densities.
 CORRECTION to an earlier note: ClinVar has 9 B/LB missense on canonical PTEN and 4 in the
 construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside all 6 K-sets.
+
+2026-11-30  alt_start: every candidate folds; Drosophila rhopaloa chosen
+  score on astaroth, 12 sequences. All eleven homologues decode onto the PTEN fold:
+  CA RMSD 2.13-2.83 A, TM 0.89-0.94, pLDDT 81-88, Rg 21.3-21.8, against the reference's own
+  1.98 A / 0.94 / 88.8 / 21.7. So the fold is not the constraint and the farthest one wins:
+  A0A6P4EWG2, Drosophila rhopaloa, Hd 175 of 324, RMSD 2.83 A, TM 0.90, pLDDT 81.
+  Its U_am is 5736, which is where the sampler's own ensemble sits at T = 64 -- a natural
+  sequence folded like the reference but energetically far above the low-T branch. The start
+  is therefore well uphill at every T we want to test, and the chain relaxes DOWNWARD, the
+  easy direction in Metropolis, unlike the frozen random starts that must climb.
+  Written to pten1d5r_study/alt_start/start_homolog.txt.
