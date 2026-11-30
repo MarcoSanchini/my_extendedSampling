@@ -1,0 +1,33 @@
+database	kind	sequences	pairs_used	subsampled_for_pairs	median_cols_compared	to_ref_median	to_ref_p05	to_ref_p95	to_ref_max	pair_median	pair_p05	pair_p95	note
+UniRef90 vertebrate	alignment	92	4186	False	281.0	10.5	4.0	26.0	30.0	16.0	1.0	30.0	
+UniRef90 orthologs	alignment	123	7503	False	281.0	15.0	4.0	37.89999999999999	80.0	25.0	1.0	70.0	
+UniRef90 family	alignment	2716	719400	True	268.0	178.0	103.75	194.0	214.0	166.0	31.0	203.0	
+UniRef90 pdomain	alignment	6002	719400	True	256.0	170.0	72.0	189.0	214.0	115.0	53.0	189.0	
+BFD family	alignment	477	113526	False	292.0	197.0	160.8	229.2	256.0	203.0	169.0	230.0	
+BFD pdomain	alignment	1204	719400	True	206.5	138.0	102.0	220.0	256.0	115.0	89.0	212.0	
+MGnify vertebrate	alignment	3	3	False	282.0	4.0	0.4	9.399999999999999	10.0	10.0	4.6	10.0	
+MGnify orthologs	alignment	3	3	False	282.0	4.0	0.4	9.399999999999999	10.0	10.0	4.6	10.0	
+MGnify family	alignment	27	351	False	284.0	160.0	5.800000000000001	195.7	197.0	166.0	132.0	200.0	
+MGnify pdomain	alignment	197	19306	False	174.0	93.0	65.0	169.39999999999998	197.0	93.0	64.0	132.0	
+UniRef100 vertebrate	alignment	844	355746	False	323.0	27.0	11.0	32.0	32.0	28.0	8.0	39.0	
+UniRef100 orthologs	alignment	1396	719400	True	323.0	30.0	12.0	43.0	94.0	33.0	13.0	50.0	
+UniRef100 family	alignment	2264	719400	True	319.0	36.0	14.0	174.0	229.0	131.0	21.0	184.0	
+UniRef100 pdomain	alignment	2332	719400	True	318.0	37.0	14.0	174.0	229.0	128.0	21.0	182.0	
+ClinVar all	single variants	1001	500500	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one substitution per sequence by construction
+gnomAD all	single variants	176	15400	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one substitution per sequence by construction
+gnomAD AC>=2	single variants	55	1485	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one substitution per sequence by construction
+cBioPortal variants	single variants	254	32131	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one substitution per sequence by construction
+cBioPortal samples	tumour samples	411	84255	False	324.0	1.0	1.0	2.0	5.0	2.0	2.0	4.0	one sequence per tumour sample, 1-5 missense each
+sampler, all T	sampled	4000	719400	True	324.0	169.0	19.0	254.0	268.0	216.0	78.0	264.0	
+sampler T=1	sampled	400	79800	False	324.0	19.0	13.0	26.0	28.0	30.0	17.0	38.0	
+sampler T=1.5	sampled	400	79800	False	324.0	47.0	41.0	53.049999999999955	59.0	69.0	40.0	77.0	
+sampler T=2	sampled	400	79800	False	324.0	75.0	64.95	86.0	90.0	106.0	90.0	117.0	
+sampler T=2.5	sampled	200	19900	False	324.0	98.0	89.0	104.0	106.0	118.0	40.0	137.0	
+sampler T=3	sampled	400	79800	False	324.0	128.0	116.95	138.0	144.0	162.0	110.0	173.0	
+sampler T=4	sampled	400	79800	False	324.0	169.0	155.0	179.04999999999995	191.0	202.0	162.0	213.0	
+sampler T=5	sampled	400	79800	False	324.0	190.0	178.0	203.04999999999995	212.0	224.0	150.0	236.0	
+sampler T=6	sampled	400	79800	False	324.0	206.0	196.95	215.0	222.0	239.0	155.0	251.0	
+sampler T=7	sampled	200	19900	False	324.0	213.0	205.0	226.0	230.0	230.0	93.0	249.0	
+sampler T=8	sampled	400	79800	False	324.0	224.0	213.0	233.0	239.0	251.0	209.0	262.0	
+sampler T=16	sampled	400	79800	False	324.0	254.0	243.0	263.0	268.0	272.0	223.0	282.0	
+random mutants, all N	control	360	64620	False	324.0	127.5	10.0	324.0	324.0	207.0	118.0	318.0	

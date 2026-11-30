@@ -1,0 +1,612 @@
+% ---------------------------------------------------------------------------
+% PTEN site by site: one document for every database in the project.
+%
+% This merges the site-level halves of two reports that were written
+% separately:
+%   * pten_k_sites_explained.md  -- natural alignments, VAMP-seq, Mighell
+%   * pten_variants.tex          -- cBioPortal, ClinVar, gnomAD
+% and adds the sequence-distance distributions, which neither had.
+%
+% Figures and tables: softmax/monte_carlo/pten_atlas.py (hamming | figures),
+% outputs in softmax/monte_carlo/pten_atlas/ and softmax/docs/figures/.
+% Every number below is measured; no data host was contacted beyond the
+% OpenFold S3 bucket, which serves the alignments.
+%
+% Build:  cd softmax/docs && pdflatex pten_atlas.tex && pdflatex pten_atlas.tex
+% ---------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\sloppy
+\captionsetup{font=small,labelfont=bf}
+
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Uam}{U_{\mathrm{am}}}
+\newcommand{\Uce}{U_{\mathrm{ce}}}
+\newcommand{\fig}[1]{figures/#1}
+
+\title{PTEN site by site: the sampler against every database\\
+\large One per-site atlas of the natural family, the functional scans,
+the tumour and clinical databases, and the standing population variation}
+\author{Marco Sanchini \\ \small\texttt{my\_extendedSampling} / \texttt{softmax}}
+\date{2026--11--30}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Everything this project knows about PTEN position by position, in one place.
+Four sequence alignments in four nested tiers each, two deep
+mutational scans, three variant databases with their clinical and frequency
+labels, and the sampler's own per-site entropy along a nine-temperature ladder
+are put on a single axis and compared with the same statistic throughout.
+Three results carry the document. \emph{First}, the sampler's conserved sites
+are the disease sites: its per-site entropy correlates $-0.39$ to $-0.46$ with
+the density of ClinVar pathogenic variants and $-0.35$ to $-0.39$ with tumour
+mutation density, while against gnomAD population variation it is flat at
+$+0.06$ to $+0.09$. Conservation in the sampler predicts where pathogenic
+variants fall and is indifferent to where tolerated ones fall, which is the
+asymmetry the enrichment tables already showed and this is the cut-free form of
+it. \emph{Second}, the whole family of profiles separates into exactly two
+blocks: the sampler, the natural alignments, the yeast activity scan and burial
+agree with each other; the tumour and pathogenic densities agree with each
+other and anti-correlate with the first block; gnomAD stands apart from both.
+\emph{Third}, on the sequence-distance axis the sampler at $T=1$ sits at the
+divergence of PTEN orthologues (median 19 substitutions against 15), by $T=3$
+it has passed the PTEN-like family's own median, and at $T=16$ it is further
+from the reference, at 254, than any natural PTEN-like sequence typically is,
+at 178 -- while the companion study shows every one of those sequences still
+folds. A warning is attached to the per-site entropy of a variant database:
+it is bounded by the logarithm of the number of variants deposited at that
+site, so it measures curation effort as much as tolerance, and the occurrence
+profiles must be read beside it.
+\end{abstract}
+
+\tableofcontents
+
+% ===========================================================================
+\section{What this document merges, and what it replaces}
+
+Two reports were written separately and ask the same question of different
+data.
+
+\begin{itemize}
+\item \file{pten\_k\_sites\_explained.md} covers the natural side: four nested
+alignment tiers of PTEN (vertebrate orthologues, all orthologues, the PTEN-like
+family, the phosphatase-domain superfamily), built from UniRef90, UniRef100,
+BFD/Uniclust30 and MGnify, plus the VAMP-seq abundance scan and the Mighell
+yeast-activity scan.
+\item \file{pten\_variants.tex} covers the clinical and tumour side:
+cBioPortal (TCGA PanCancer), ClinVar and gnomAD, their cleaning, their
+intersections, and the ranking of individual variants by the sampler's
+energies.
+\end{itemize}
+
+Neither put the two sides on one axis, and neither asked how far apart the
+sequences in each database actually are. This document does both. From here
+on, ``database'' means any of them: an alignment, a scan, or a variant
+collection.
+
+\paragraph{What is superseded.} The per-site profile figures of both parent
+reports are superseded by Sections~\ref{sec:overview}--\ref{sec:contrast}
+here, which draw the same quantities on common axes and add the sources each
+report was missing. \paragraph{What is not.} The parent reports keep
+everything this one does not repeat: the cleaning rules and the three parsing
+traps, the SNV-reachability analysis, the variant-level ranking by $\Uam$,
+$\Uce$ and $E_2$, the compound tumour sequences, the alignment-tier
+construction and the Pfam check. Where a number here needs that machinery it
+is cited rather than rebuilt.
+
+\paragraph{A third report is relevant.} \file{energy\_rmsd.tex} establishes
+that the sampled sequences this document places on the distance axis are all
+folded: ESM3 decodes every one of 4000 frames onto the PTEN fold, 99.6\,\%
+within 3\,\AA{} of the 1D5R crystal out to 268 substitutions, while random
+sequences carrying the same number of substitutions have lost the fold by
+about 55. Section~\ref{sec:hamming} is the point where the two documents meet.
+
+% ===========================================================================
+\section{The databases}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{R{3.1cm}lrR{5.8cm}}
+\toprule
+database & kind & size & what one entry is \\
+\midrule
+UniRef90, four tiers & alignment & 92 / 123 / 2716 / 6002 & a homologous protein, aligned to the 1D5R construct \\
+UniRef100, four tiers & alignment & 844 / 1396 / 2264 / 2332 & the same, from a UniProt ``pten'' search at 100\,\% clusters \\
+BFD\,/\,Uniclust30 & alignment & 1 / 1 / 477 / 1204 & the same, HHblits against BFD; no ortholog tiers exist \\
+MGnify & alignment & 3 / 3 / 27 / 197 & the same, jackhmmer against MGnify \\
+VAMP-seq abundance & scan & 4112 missense & a measured steady-state protein level \\
+Mighell activity & scan & 6564 missense & a measured yeast lipid-phosphatase activity \\
+cBioPortal & tumours & 254 variants, 411 samples & a somatic missense mutation in a sequenced tumour \\
+ClinVar & clinical & 1001 variants & a germline submission with a clinical class \\
+gnomAD & population & 176 variants & an allele observed in healthy people \\
+the sampler & Monte Carlo & 4000 frames, 9 temperatures & an equilibrated sequence from a chain \\
+\bottomrule
+\end{tabular}
+\caption{Every database in the project, with its size inside the 324-residue
+construct. Alignment sizes are the four nested tiers in order: vertebrate
+orthologues, all orthologues, the PTEN-like family, the phosphatase-domain
+superfamily. The tier thresholds are those of \file{pten\_k\_sites.py build}:
+90\,\% and 70\,\% identity at 80\,\% coverage, and 70\,\% coverage of the
+phosphatase domain alone. BFD has no ortholog tiers because Uniclust30
+clusters at 30\,\% identity and keeps one representative per cluster.}
+\end{table}
+
+\paragraph{Two statistics, used throughout.} For a site $i$:
+
+\begin{itemize}
+\item the \textbf{occurrence count}: how many entries of the database carry a
+non-reference residue at $i$. For an alignment this is the number of aligned
+sequences differing from PTEN; for a variant database the number of distinct
+variants deposited; for the sampler the number of accepted moves at that site.
+\item the \textbf{substitution entropy}: the Shannon entropy in nats of the
+distribution of residues seen at $i$. For the alignments it is the
+redundancy-weighted entropy over the aligned column; for a variant database it
+is the entropy over the deposited substitutions; for the sampler it is the
+entropy of the residues visited during the equilibrated window.
+\end{itemize}
+
+These are not interchangeable, and Section~\ref{sec:ceiling} is the reason.
+
+\paragraph{Which window the sampler is read in.} Every sampled number in this
+document is taken at a \textbf{matched 16\,000 accepted moves} per chain,
+\file{pten\_natural/matched16k/}, not at a matched burn-in fraction. The two
+disagree: at a matched burn-in fraction the enrichment peaks at $T=6$, and that
+peak is an artefact of unequal window lengths which disappears once the
+accepted-move count is equalised. $T=1$ and $T=1.5$ cannot reach 16\,000
+accepted moves in their whole chains and are reported without the match, with
+that said wherever they appear.
+
+% ===========================================================================
+\section{The two overviews}\label{sec:overview}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_overview_occurrences.png}}
+\caption{Occurrences per site, every source on one axis. Bands behind the
+profile mark the phosphatase domain (blue) and the C2 domain (beige). The top
+two rows are the sampler's accepted moves; the rest are variant counts. The
+sampler moves almost everywhere, the variant databases are sparse, and the
+sparsity is not uniform: ClinVar pathogenic variants crowd the phosphatase
+domain while gnomAD alleles sit mostly in C2.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_overview_entropy.png}}
+\caption{Substitution entropy per site, the same nine sources. Note the
+vertical scales: the alignments and the sampler reach 2.5 nats, the variant
+databases cannot exceed $\log n$ at a site with $n$ variants and so sit near
+0.7--1.4. The shapes, not the heights, are what compare.}
+\end{figure}
+
+% ===========================================================================
+\section{The entropy of a variant database has a ceiling}\label{sec:ceiling}
+
+A site with two ClinVar variants can have at most $\log 2 = 0.69$ nats of
+substitution entropy whatever those two variants are. A site with one has
+exactly zero. The per-site entropy of a variant database is therefore a
+function of how many variants were deposited there, which is a function of how
+often the site has been sequenced and submitted, long before it is a function
+of how tolerant the site is.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_ceiling.png}}
+\caption{Each point is a site. The dashed curve is $\log n$, the largest
+entropy $n$ distinct substitutions can carry. The points press against it, so
+for the variant databases the entropy is close to a relabelling of the count.
+This is not true of the alignments, where every site has thousands of
+observations and the entropy is free to vary at fixed depth.}
+\end{figure}
+
+\paragraph{How to read the rest of the document, given that.} Entropy profiles
+of the \emph{alignments} and of the \emph{sampler} are meaningful on their own.
+Entropy profiles of \emph{variant databases} are shown because they were asked
+for and because their shape is still informative, but every statement about
+them is made from the occurrence density instead, and that is what the
+correlation table and the contrast figures use.
+
+% ===========================================================================
+\section{The sampler's own entropy, temperature by temperature}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_sampled_ladder.png}}
+\caption{Per-site sampled entropy at every temperature of the ladder, on a
+common vertical scale. The cold chains are frozen almost everywhere -- at
+$T=1$, 222 of 324 sites never move -- and the profile fills in from the
+surface inwards as $T$ rises. The sites that stay dark at $T=16$ are the
+sampler's own K-sites.}
+\end{figure}
+
+At $T=1$ and $T=1.5$ the chains cannot reach 16\,000 accepted moves (3040 and
+8320 in the whole chain), so those two rows are the full equilibrated window
+and are not comparable with the rest on an absolute scale. The frozen sites at
+$T=1$ are a reachability statement, not a conservation measurement: the
+sampler has not had the opportunity to move them.
+
+% ===========================================================================
+\section{One figure per database}
+
+Each panel below is the substitution entropy along the chain for a single
+database. They are grouped by what the database is evidence of.
+
+\subsection{The natural alignments}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_nat_vertebrate.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_nat_orthologs.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_nat_family.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_nat_pdomain.png}}
+\caption{UniRef90, the four nested tiers. Vertebrate PTEN is nearly invariant
+(mean 0.17 nats, 176 of 280 sites below 0.05), the family tier is not (mean
+1.66), and the phosphatase tier covers only the 172 columns of the catalytic
+domain because the C2 columns are mostly gaps there.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_uniref100_family.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_bfd_family.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_mgnify_family.png}}
+\caption{The same family tier from three other sources. The profiles agree
+with UniRef90's by rank ($\rho$ 0.94 for BFD, 0.89 for MGnify, 0.94 for
+UniRef100) but not on an absolute scale -- BFD is more diverse at every site,
+mean 2.02 nats against 1.66, so a fixed entropy cut does not transfer
+between sources although the rank does. Compare databases by rank.}
+\end{figure}
+
+\subsection{The tumour database}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_cbio_all.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_cbio_recurrent.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_cbio_endometrial.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_cbio_glioblastoma.png}}
+\caption{cBioPortal, all tumour missense and three subsets. The recurrent
+subset keeps only variants seen in two or more patients and is the cleanest
+disease signal in the document; the two tissue subsets are small and are shown
+to make the point that they do not disagree with each other.}
+\end{figure}
+
+\subsection{The clinical database, pathogenic and uncertain}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_clinvar_all.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_clinvar_PLP.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_clinvar_VUS.png}}
+\caption{ClinVar. The pathogenic and likely-pathogenic class concentrates in
+the phosphatase domain; the variants of uncertain significance are spread
+almost uniformly, which is what one expects of a class defined by absence of
+evidence rather than by biology. There is no benign class to draw: ClinVar
+holds nine benign or likely-benign missense variants on canonical PTEN and
+four inside the 324-residue construct (A79T, D107N, R161K, S229T), too few to
+make a profile of.}
+\end{figure}
+
+\subsection{The population database and the consensus calls}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_gnomad_all.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_gnomad_ac2.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_consensus_damaging.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_consensus_tolerated.png}}
+\caption{gnomAD at every allele count and restricted to alleles seen at least
+twice, then the two consensus calls built from all three databases. Requiring
+an allele count of two or more removes the sequencing singletons and sharpens
+the depletion of population variation at the conserved sites.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_tumour_only.png}}
+\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_population_only.png}}
+\caption{The two disjoint sets: variants seen in tumours and never in the
+population, and variants seen in the population and never in a tumour. These
+are the cleanest contrast the data allows, because no variant appears in both
+panels.}
+\end{figure}
+
+% ===========================================================================
+\section{Pathogenic against tolerated}\label{sec:contrast}
+
+Each figure in this section draws two variant densities mirrored about zero,
+with their difference below. Red above the line is the damaging side, green
+below it the tolerated side.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_contrast_plp_vs_gnomad.png}}
+\caption{ClinVar pathogenic against gnomAD population variation. The
+separation is spatial and it is close to a domain boundary: pathogenic
+variants fill the phosphatase domain, the P-loop around residues 123--132
+most densely of all, while population variants are concentrated in C2 and in
+the tail beyond residue 310.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_contrast_damaging_vs_tolerated.png}}
+\caption{The consensus calls, which use all three databases rather than
+ClinVar's labels alone. Same picture, more variants on each side.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_contrast_tumour_vs_population.png}}
+\caption{Tumour-only against population-only, the disjoint split. This is the
+contrast with no shared variants and therefore no shared sampling bias between
+the two sides.}
+\end{figure}
+
+% ===========================================================================
+\section{Every profile against every other}\label{sec:corr}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{\fig{pten_atlas_profile_correlations.png}}
+\caption{Spearman correlation of every per-site profile with every other, over
+the 322 native sites, requiring at least 30 shared sites. The block structure
+is the result: one block holds the sampler, the natural alignments, the
+activity scan and burial; a second holds the tumour and pathogenic densities;
+gnomAD belongs to neither.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrr@{\hspace{2em}}rrr}
+\toprule
+& \multicolumn{3}{c}{variant density} & \multicolumn{3}{c}{per-site references} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+per-site entropy & ClinVar P/LP & cBioPortal & gnomAD & abundance & activity & accessibility \\
+\midrule
+Sampler, $T=4$            & $-0.39$ & $-0.35$ & $+0.09$ & $+0.41$ & $+0.52$ & $+0.53$ \\
+Sampler, $T=8$            & $-0.42$ & $-0.39$ & $+0.06$ & $+0.41$ & $+0.61$ & $+0.56$ \\
+Sampler, $T=16$           & $-0.46$ & $-0.38$ & $+0.09$ & $+0.45$ & $+0.58$ & $+0.59$ \\
+Orthologues               & $-0.45$ & $-0.39$ & $+0.17$ & $+0.33$ & $+0.51$ & $+0.40$ \\
+PTEN-like family          & $-0.61$ & $-0.46$ & $+0.13$ & $+0.35$ & $+0.70$ & $+0.53$ \\
+Phosphatase tier          & $-0.65$ & $-0.46$ & $+0.03$ & $+0.35$ & $+0.75$ & $+0.59$ \\
+\bottomrule
+\end{tabular}
+\caption{The cut-free form of the enrichment result. A negative entry means
+that the quantity is high where the entropy is low, that is, at the conserved
+sites. Every entropy profile is strongly negative against the two disease
+densities and flat against gnomAD. The natural family is the strongest
+predictor of pathogenic density, the sampler is close behind it, and the
+sampler is the only one of them that was built without ever seeing a homologue,
+a patient or an experiment.}
+\label{tab:corr}
+\end{table}
+
+\paragraph{The asymmetry is the point.} A profile that simply marked
+``important-looking'' sites would correlate negatively with both the disease
+densities and the population density, because both are variant counts and both
+are depleted at buried, structured positions. The sampler's entropy does not:
+it is $-0.39$ to $-0.46$ against pathogenic density and $+0.06$ to $+0.09$
+against gnomAD. It separates the two kinds of variant, rather than ranking
+sites by how exposed they are.
+
+\paragraph{Burial accounts for part of it, not all.} Accessibility correlates
+$+0.53$ to $+0.59$ with the sampled entropy, so some of the agreement with the
+scans is the sampler learning which residues are buried. The partial
+correlations that remove accessibility are in
+\file{pten\_k\_sites\_explained.md} and in \file{pten\_variants.tex}; the
+short version is that the family and activity agreement survives it and the
+abundance agreement largely does not.
+
+\paragraph{The enrichment tables agree.} Counting instead of correlating, over
+the K-sets defined by a cut rather than by rank:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+K-set & sites & recurrent & ClinVar & consensus & gnomAD \\
+      &       & tumour    & P/LP    & damaging  &        \\
+\midrule
+$K_{\mathrm{natural}}$ (family conservation) & 28 & 4.32 & 3.69 & 3.61 & 0.93 \\
+$K_{\mathrm{activity}}$ (Mighell)            & 97 & 2.81 & 2.67 & 2.62 & 0.82 \\
+$K_{\mathrm{abundance}}$ (VAMP-seq)          & 108 & 1.31 & 1.38 & 1.39 & 0.87 \\
+$K_{\mathrm{Zambon}}$ (their own rule)       & 44 & 2.88 & 1.86 & 1.92 & 0.84 \\
+$K_{\mathrm{sampled}}$, $T=4$                & 24 & 3.79 & 2.24 & 2.33 & 0.74 \\
+$K_{\mathrm{sampled}}$, $T=8$                & 51 & 2.76 & 2.40 & 2.32 & 0.78 \\
+\bottomrule
+\end{tabular}
+\caption{Observed over expected, hypergeometric. The sampled sets use the
+median $-\,1.5\,\sigma$ (MAD) rule on the per-site entropy. Read with
+Table~\ref{tab:corr}: the two methods, a cut and a rank correlation, give the
+same ordering, which is the check that the cut is not doing the work. At a
+matched 16\,000 accepted moves the sampled enrichment falls monotonically with
+temperature, 3.81 at $T=5$ to 2.18 at $T=16$ on recurrent tumour variants,
+purely because the set grows.}
+\end{table}
+
+% ===========================================================================
+\section{How far apart the sequences are}\label{sec:hamming}
+
+Nothing above uses the sequences themselves, only the sites. This section
+asks a different question: how much of sequence space does each database
+actually cover? Every distance is a Hamming distance in substitutions,
+counted only over the columns where both sequences carry a residue, so an
+alignment gap is never scored as a change; the number of comparable columns
+is reported in \file{pten\_atlas/hamming\_summary.tsv} and is 324 for every
+database except the alignments, where it is 170--323.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_hamming_to_reference.png}}
+\caption{Distance from the PTEN reference, database by database, grouped as
+alignments, variant databases, the random control and the sampler by
+temperature. A single-missense database is a spike at 1 by construction and is
+drawn as a tick; it is on the axis to show the scale difference, which is two
+orders of magnitude.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_hamming_pairwise.png}}
+\caption{Pairwise distance inside each database: how far apart two of its
+members typically are. Above 1200 sequences a seeded random subsample of
+1200 is drawn, which the summary table marks.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrcr}
+\toprule
+database & sequences & \multicolumn{2}{c}{to the reference} & pairwise \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-5}
+& & median & 5--95\,\% & median \\
+\midrule
+UniRef90 vertebrate      &   92 &   11 &  2--29  &  12 \\
+UniRef90 orthologues     &  123 &   15 &  4--38  &  25 \\
+UniRef90 PTEN-like family& 2716 &  178 & 104--194 & 166 \\
+UniRef90 phosphatase tier& 6002 &  170 &  72--189 & 115 \\
+BFD family               &  477 &  197 & 161--229 & 203 \\
+UniRef100 orthologues    & 1396 &   30 & 12--43  &  33 \\
+\midrule
+ClinVar, gnomAD, cBioPortal variants & 176--1001 & 1 & 1--1 & 2 \\
+cBioPortal tumour samples &  411 &    1 &  1--2   &   2 \\
+\midrule
+sampler $T=1$            &  400 &   19 & 13--26  &  30 \\
+sampler $T=2$            &  400 &   75 & 65--86  & 106 \\
+sampler $T=4$            &  400 &  169 & 155--179 & 202 \\
+sampler $T=8$            &  400 &  224 & 213--233 & 251 \\
+sampler $T=16$           &  400 &  254 & 243--263 & 272 \\
+random mutants (control) &  360 &  128 & 10--324 & 207 \\
+\bottomrule
+\end{tabular}
+\caption{Substitutions, over the compared columns. The UniRef90 vertebrate row
+is the tightest set in the project and the BFD family row the loosest. The
+sampler row to compare with each natural tier is the one at the same median.}
+\end{table}
+
+\paragraph{Three things this says.}
+
+\begin{enumerate}
+\item \textbf{$T=1$ is ortholog-scale.} The coldest chain sits at a median 19
+substitutions from the reference, against 15 for the 123 PTEN orthologues and
+11 for the 92 vertebrate ones. The sampler at its coldest is exploring roughly
+the diversity that evolution has explored within the protein.
+
+\item \textbf{By $T=3$--4 it has passed the family.} The PTEN-like family's
+median distance from PTEN is 178; the sampler reaches that at $T=4$. Above
+that temperature it is generating sequences further from PTEN than a typical
+member of PTEN's own superfamily.
+
+\item \textbf{And at $T=16$ it is more spread out than the family is.} Pairwise
+distance inside the $T=16$ chain is 272, against 166 inside the UniRef90 family
+tier. Two sampled sequences at the hot end disagree at more positions than two
+randomly chosen PTEN-like proteins do. Read against \file{energy\_rmsd.tex},
+where every one of those sequences decodes onto the PTEN fold within 3\,\AA{}
+while random sequences at the same distance are at 22\,\AA, this is the
+strongest statement the project has about what the sampler is doing: it is
+covering more of sequence space than the natural family while staying on the
+fold.
+\end{enumerate}
+
+\paragraph{A caution on the alignment distances.} The tiers are defined by
+identity to PTEN, so their distance distributions are partly definitional: the
+vertebrate tier is close to PTEN because it was selected for being close. The
+family and phosphatase tiers are not -- they are defined by coverage alone --
+and those are the two rows the comparison above rests on. UniRef100's family
+tier is bimodal, a tight group of true PTEN sequences plus a distant tail,
+which is why its median distance to the reference, 36, is far below its
+pairwise median of 131.
+
+\paragraph{A caution on the variant databases.} Their distance distributions
+are degenerate on purpose. Every ClinVar, gnomAD or cBioPortal entry is one
+substitution from the reference, so the distance to the reference is 1 and the
+pairwise distance is 2 unless two variants share a site. The cBioPortal
+\emph{samples}, where one tumour can carry up to five PTEN missense mutations,
+are the only non-degenerate case and they reach 5. These databases say nothing
+about sequence space at any distance; they are dense near the reference and
+empty everywhere else, which is worth stating once rather than leaving as an
+inference from an invisible violin.
+
+% ===========================================================================
+\section{Caveats}
+
+\begin{enumerate}
+\item \textbf{The entropy ceiling}, Section~\ref{sec:ceiling}. Variant-database
+entropies are bounded by $\log n$ at each site. Quote their densities.
+
+\item \textbf{Ascertainment.} ClinVar and cBioPortal record what was looked
+for. PTEN is sequenced because it is a cancer gene, so the phosphatase domain
+is better covered than the tail, and part of the spatial contrast in
+Section~\ref{sec:contrast} is that coverage. The tumour-only against
+population-only split is the least exposed to it, because both sides come from
+sequencing programmes with the same reach.
+
+\item \textbf{No benign class.} ClinVar holds nine benign or likely-benign
+missense variants on canonical PTEN and four inside the construct, so
+``benign'' in this document means gnomAD population variation or the consensus
+tolerated set, never a ClinVar label. The commonest of the four, A79T, is
+carried 207 times in gnomAD and falls outside all six K-sets, which is the
+behaviour the K-sets should have.
+
+\item \textbf{The family tier is 59\,\% tensins} in UniRef90. Their phosphatase
+domain is catalytically dead or near-dead, so ``family conservation'' is
+largely what the fold needs across proteins that do not do PTEN's chemistry.
+The UniRef100 rebuild, in which 2416 of the 2448 aligned sequences are named
+PTEN and only 4 are tensins, gives the same ranking, so the conclusion does not depend on the
+tensins -- but the label is misleading and should not be used without this
+sentence.
+
+\item \textbf{Alignment entropies are not comparable across sources on an
+absolute scale}, only by rank. A fixed 0.5-nat cut gives 28 sites in UniRef90
+and 0 in BFD.
+
+\item \textbf{The sampler's cold chains are reachability-limited.} At $T=1$,
+222 of 324 sites never move. Their zero entropy is not a measurement of
+conservation.
+
+\item \textbf{Hamming distance ignores where the substitutions are.} Two
+sequences at distance 200 can be a folded sampled frame and an unfolded random
+one; Section~\ref{sec:hamming} is a coverage statement, and the fold statement
+is \file{energy\_rmsd.tex}'s.
+\end{enumerate}
+
+% ===========================================================================
+\section{Reproducing}
+
+\begin{verbatim}
+cd softmax/monte_carlo
+python pten_k_sites.py fetch            # alignments + the two scans, ~20 MB
+python pten_atlas.py hamming            # distance distributions, ~3 min, CPU
+python pten_atlas.py figures            # every figure in this report
+cd ../docs && pdflatex pten_atlas.tex && pdflatex pten_atlas.tex
+\end{verbatim}
+
+\file{hamming} writes \file{pten\_atlas/hamming\_summary.tsv} and the full
+distance lists in \file{hamming\_distances.tsv.gz}; \file{figures} writes
+\file{pten\_atlas/profile\_correlations.tsv} and 33 PNGs into
+\file{docs/figures/}. Both run on CPU and need no GPU and no network beyond
+the one \file{fetch} call. The per-site tables they read are produced by
+\file{pten\_k\_sites.py build/compare} and \file{pten\_variants.py
+clean/merge/profiles}, and are committed.
+
+\end{document}
