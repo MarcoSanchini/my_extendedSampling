@@ -8080,3 +8080,19 @@ share, Wilson intervals, fitted logistic, midpoint) and a --folded-threshold fla
 
     pten1d5r_study/hot/pilot_frames.tsv: 600 frames, 60 per chain over the whole of the ten
     existing hot chains, so their fold can be decoded (~3 min on astaroth) before the sweep.
+
+2026-11-30  alt_start.py: a distant natural start for the low-T equilibrium test
+  The supervisor asked for the high-T two-start test at low T too, but a uniform random
+  start is a frozen glass there, so the second start is instead a NATURAL PTEN that is far
+  in Hamming distance and folds to the same structure. `alt_start.py mine` reads the a3m
+  alignments already in the repo (both keyed on the 1D5R query, so every hit is aligned to
+  the 324 reference columns), keeps the hits covering all of them, and shortlists 11 by
+  distance: 913 distinct full-coverage homologues exist, Hd 2-175. Top is Drosophila
+  rhopaloa PTEN at Hd 175 (54% of 324), then lepidopterans and a flatworm around 167, an
+  echinoderm at 133 and a fish at 109. Written in the frames format so `score` folds them
+  with no new GPU code; `report` reads the scores back and writes the chosen start as the
+  .txt that run_nsites.py --start consumes.
+  Measured against the existing ladder frames: the Drosophila sequence is 177-266 away from
+  each temperature's equilibrium ensemble, against an intra-ensemble spread of 27-271. So it
+  is outside the ensemble at every T up to 8, and only comparable to it at T = 16, which is
+  where a random start already works.
