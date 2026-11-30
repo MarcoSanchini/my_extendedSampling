@@ -1,7 +1,7 @@
 # parameters (written by run_nsites.py)
 
 ## sampler
-moves               70000
+moves               90000
 T                   128.0
 dt                  0.228567
 M                   1.0
