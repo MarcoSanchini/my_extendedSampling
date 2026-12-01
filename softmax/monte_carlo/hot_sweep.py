@@ -76,6 +76,11 @@ SWEEP = [
 	("192", f"{STUDY}/hot/T192"),
 	("316", f"{STUDY}/equil/T316"),
 	("500", f"{STUDY}/hot/T500"),
+	# 700 added 2026-12-01: the decode puts the unfolding between 500 (TM 0.63) and
+	# 1000 (TM 0.25), and T = 1000 is also the only temperature where the two starts come
+	# within 12 s.e. of each other. One point in the gap says whether that is one
+	# transition or two separate things.
+	("700", f"{STUDY}/hot/T700"),
 	("1000", f"{STUDY}/hot/T1000"),
 ]
 STARTS = {0: ("reference", 100), 1: ("random", 101)}
@@ -236,6 +241,16 @@ def restartable(run):
 
 def cmd_run(args):
 	todo = chains(args.random)
+	if args.only:
+		want = set(args.only)
+		todo = [c for c in todo if c[0] in want]
+		unknown = want - {c[0] for c in chains("all")}
+		if unknown:
+			raise SystemExit(f"FATAL: --only names chains that do not exist: {sorted(unknown)}")
+		if not todo:
+			raise SystemExit("FATAL: --only selected no chain; check --random too.")
+	if args.skip:
+		todo = [c for c in todo if c[0] not in set(args.skip)]
 	print(f"== {time.strftime('%c')}  {len(todo)} chains, --random {args.random}, segments of {args.seg}, "
 		f"cap {args.max_moves} moves, test: plateau + max({args.min_eq}, {args.k_tau:g} tau_U) moves past it",
 		flush=True)
@@ -321,6 +336,10 @@ def main():
 	r.add_argument("--init", type=int, default=30000, help="first segment of a new chain")
 	r.add_argument("--seg", type=int, default=20000, help="the least a chain is extended by")
 	r.add_argument("--max-moves", type=int, default=150000, help="cap per chain")
+	r.add_argument("--only", nargs="+", metavar="LABEL",
+		help="run only these chains, by label (T64.ref T96.rnd ...); everything else is left alone")
+	r.add_argument("--skip", nargs="+", metavar="LABEL",
+		help="run everything except these, e.g. the frozen random chains T16.rnd T32.rnd")
 	f = sub.add_parser("frames", help="whole-chain frames of every sweep chain, for energy_vs_rmsd.py score")
 	f.add_argument("--per-chain", type=int, default=100)
 	f.add_argument("--out", default=os.path.join(MONTE_CARLO_DIR, STUDY, "hot", "frames.tsv"))

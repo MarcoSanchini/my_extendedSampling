@@ -8134,3 +8134,17 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   Caption corrected. All four are outside every sampler K-set (D107N is inside K_activity
   and K_abundance), so the thread's claim that the sampler avoids the genuinely tolerated
   variants holds and is now checked on four variants rather than one.
+
+2026-12-01  The homologue-started chains at T = 3 and T = 4 meet the reference branch
+  150000 moves each from the Drosophila sequence (Hd 175), seed 300, 6.1 h as a pair.
+  T = 3: U falls 1509 -> 635 over the run, <U> 745 +- 30 past its plateau and still
+  descending, against the reference-started ladder's 667; Hd 180 -> 123 against 130.
+  T = 4: U 1748 -> 973, <U> 984 +- 17, against 993; Hd 190 -> 156 against 167.
+  So T = 4 has met the reference branch from the other side and T = 3 is within 70 in U and
+  still falling. Neither passes the Geweke test yet (z +5.4 and +3.8, both from the residual
+  descent), so both are extended to 300000 in astaroth_round2.sh. This is the first direct
+  evidence that the low-T branch is the equilibrium rather than a basin the reference start
+  happens to sit in -- the high-T random partner cannot say this below T = 64 because it
+  never moves there.
+  Added: hot_sweep.py --only / --skip, and T = 700 to SWEEP, since the decode puts the
+  unfolding between T = 500 (TM 0.63) and T = 1000 (TM 0.25).
