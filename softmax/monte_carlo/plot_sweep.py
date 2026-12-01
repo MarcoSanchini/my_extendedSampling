@@ -417,7 +417,9 @@ def main():
 	chains = ([] if a.no_ladder else ladder_chains()) + sweep_chains(a.min_eq, a.k_tau)
 	print(f"{len(chains)} chains: " + ", ".join(c.label + ("" if c.eq_ok else "(not eq.)") for c in chains))
 	sc = read_scores(a.scores, chains)
-	print(f"{len(sc)} decoded frames matched to them, {int(sc["at_eq"].sum()) if len(sc) else 0} at equilibrium")
+	# Single quotes inside: nesting the same quote in an f-string needs Python 3.12,
+	# and astaroth's env is 3.11.
+	print(f"{len(sc)} decoded frames matched to them, {int(sc['at_eq'].sum()) if len(sc) else 0} at equilibrium")
 	base, rand = {}, {}
 	if os.path.isfile(a.controls):
 		ctl = pd.read_csv(a.controls)
