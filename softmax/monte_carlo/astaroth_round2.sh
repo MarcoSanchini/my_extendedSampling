@@ -63,6 +63,11 @@ PART_A=(
 	"16  $MOVES"
 	"32  $MOVES"
 	"64  $MOVES"
+	# T = 24 and 48 were the only temperatures in the whole study with ONE chain and no
+	# partner of any kind: no second seed, and no random start (--random hot begins at 64).
+	# These give them one. Added 2026-12-01 at Marco's request.
+	"24  $MOVES"
+	"48  $MOVES"
 )
 
 echo "== host"; hostname; date
