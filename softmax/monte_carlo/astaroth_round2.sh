@@ -77,9 +77,15 @@ if [ "${free_mib:-0}" -lt "$NEED_MIB" ]; then
 	exit 1
 fi
 
+     # Sets LAUNCHED_PID; returns 1 if nothing was started. NOT a command substitution:
+     # $(launch ...) would capture the echoes below as well as the pid, and `wait` would then
+     # be handed a block of text instead of a process. That is exactly what happened on the
+     # first run: every wait failed, so all eight chains started at once and filled the card.
+LAUNCHED_PID=""
 launch() {  # T target_moves
 	local T=$1 target=$2 out="pten1d5r_study/alt_ref/T$1/chain0" flag="--start $START"
 	local have=0
+	LAUNCHED_PID=""
 	if [ -f "$out/pars.txt" ]; then
 		# --resume needs the whole restart set; without it the sampler CLEARS the directory.
 		local missing=""
@@ -99,24 +105,34 @@ launch() {  # T target_moves
 		fi
 		flag="--resume"
 	fi
+	# Belt and braces after the pid bug: never add a chain to a card that is already full.
+	local now_free
+	now_free=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1)
+	if [ "${now_free:-0}" -lt 5000 ]; then
+		echo "  SKIP T=$T: only ${now_free} MiB free, something else is on the card."
+		return 1
+	fi
 	mkdir -p "$out"
 	echo "  launch T=$T -> $out  ($flag, at ${have:-0} of $target)"
 	nohup python -u run_nsites.py --ref pten_1d5r --T "$T" --moves "$target" --seed "$SEED" \
 		--grad-mode one_pass $flag --log-step 500 --print-step 5000 \
 		--out "$out" > "alt_T${T}.log" 2>&1 &
-	echo $!
+	LAUNCHED_PID=$!
+	return 0
 }
 
 if [ "$DO_A" = 1 ]; then
 	echo; echo "===== PART A: homologue-started chains"
-	i=0
 	pids=()
 	for spec in "${PART_A[@]}"; do
 		set -- $spec
-		pid=$(launch "$1" "$2") && pids+=("$pid")
-		i=$((i + 1))
-		sleep 20
-		if [ $((i % 2)) -eq 0 ] && [ ${#pids[@]} -gt 0 ]; then
+		if launch "$1" "$2"; then
+			pids+=("$LAUNCHED_PID")
+			sleep 20
+		fi
+		# Count only chains actually started, so a skipped one does not break the pairing
+		# and leave a single chain waiting alone while the next pair starts.
+		if [ ${#pids[@]} -ge 2 ]; then
 			wait "${pids[@]}"; pids=(); echo "  pair done $(date +%H:%M)"
 		fi
 	done
