@@ -8148,3 +8148,28 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   never moves there.
   Added: hot_sweep.py --only / --skip, and T = 700 to SWEEP, since the decode puts the
   unfolding between T = 500 (TM 0.63) and T = 1000 (TM 0.25).
+
+2026-12-01  pten_atlas: more rows in the overviews, a K-site overview, and a figure guide
+  Marco asked for ClinVar-all and the UniRef90/UniRef100 ortholog tiers in the two
+  overview figures, for the shaded backgrounds and the ceiling figure to be explained,
+  and for a doc in the folder.
+  - overview_occurrences gained ClinVar all missense plus the two ortholog alignments as
+    exp(H), the effective number of amino acid types (an alignment has no "count"; the
+    row labels and the caption say the scale differs).
+  - overview_entropy gained ClinVar all missense, UniRef100 orthologues and UniRef100
+    family; the UniRef90 rows are now labelled as such.
+  - NEW pten_atlas_overview_entropy_ksites.png: the same stack with the 68 sampler
+    K-sites shaded and a strip on top for which rule (T4 sigma / T8 sigma / Zambon)
+    selects each one. NEW pten_atlas_entropy_uniref100_orthologs.png. 35 figures.
+  - NEW softmax/docs/pten_atlas_figures.md: where every figure is, the regeneration
+    commands, what the pale blue (phosphatase 14-185) and pale brown (C2 186-351)
+    backgrounds are, what BFD and MGnify are and why they must be compared by rank only,
+    what the ceiling figure means, how the AUC bootstrap intervals are built, and a VUS
+    reminder that ONLY THE 1906 SNV-REACHABLE substitutions are ever used (150/380 pairs,
+    2-9 per site, 6156 only for the energy scans), with the VUS exclusion beside it.
+  pten_atlas.tex 21 pages. PDF, guide and PNGs in /mnt/project-files/pten_atlas/.
+
+2026-12-01  pten_atlas_overview_entropy_ksites.png: shade the ZAMBON set, not the union
+  Marco meant the sampler's K-sites by Zambon's own definition. The figure now shades the
+  44 sites with zero entropy at every T below the transition; the two median - 1.5 sigma
+  sets at T=4 and T=8 stay in the strip on top, faint, for comparison only.

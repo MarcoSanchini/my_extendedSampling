@@ -261,6 +261,7 @@ def entropy_panels(t):
 		("nat_orthologs", "nat_orthologs_entropy", C_NAT, "Orthologues"),
 		("nat_family", "nat_family_entropy", C_FAMILY, "PTEN-like family (UniRef90)"),
 		("nat_pdomain", "nat_pdomain_entropy", C_FAMILY, "Phosphatase-domain tier"),
+		("uniref100_orthologs", "uniref100_orthologs", C_NAT, "Orthologues (UniRef100)"),
 		("uniref100_family", "uniref100_family", C_FAMILY, "PTEN-like family (UniRef100)"),
 		("bfd_family", "bfd_family", C_FAMILY, "PTEN-like family (BFD)"),
 		("mgnify_family", "mgnify_family", C_FAMILY, "PTEN-like family (MGnify)"),
@@ -317,10 +318,19 @@ def cmd_figures(args):
 	save(fig, "pten_atlas_entropy_sampled_ladder.png")
 
 	# ----------------------------------------- 2. overview: occurrences, every source
+	# An alignment deposits no "variants", so its occurrence-like quantity is the EFFECTIVE
+	# number of amino acid types at the site, exp(H). It is on a different scale from the
+	# counts above it and the row label says so; see pten_atlas_figures.md.
+	for src in ("uniref90_orthologs", "uniref100_orthologs"):
+		if src in t.columns:
+			t[f"{src}_eff"] = np.exp(pd.to_numeric(t[src], errors="coerce"))
 	occ = [("Sampler T = 4, accepted moves", "T4_accepted", C_SAMPLED),
 		("Sampler T = 8, accepted moves", "T8_accepted", C_SAMPLED),
+		("Orthologues UniRef90, eff. amino acids", "uniref90_orthologs_eff", C_NAT),
+		("Orthologues UniRef100, eff. amino acids", "uniref100_orthologs_eff", C_NAT),
 		("cBioPortal, tumour missense", "cbio_all_n", C_TUMOUR),
 		("cBioPortal, recurrent", "cbio_recurrent_n", C_TUMOUR),
+		("ClinVar, all missense", "clinvar_all_n", C_CLINVAR),
 		("ClinVar pathogenic / likely", "clinvar_PLP_n", C_CLINVAR),
 		("ClinVar uncertain", "clinvar_VUS_n", C_VUS),
 		("gnomAD, population", "gnomad_all_n", C_POP),
@@ -339,9 +349,13 @@ def cmd_figures(args):
 
 	# ----------------------------------------- 3. overview: entropy, every source
 	ent = [("Sampler T = 4", "T4_entropy", C_SAMPLED), ("Sampler T = 8", "T8_entropy", C_SAMPLED),
-		("Orthologues", "nat_orthologs_entropy", C_NAT), ("PTEN-like family", "nat_family_entropy", C_FAMILY),
-		("Phosphatase tier", "nat_pdomain_entropy", C_FAMILY),
+		("Orthologues UniRef90", "nat_orthologs_entropy", C_NAT),
+		("Orthologues UniRef100", "uniref100_orthologs", C_NAT),
+		("PTEN-like family UniRef90", "nat_family_entropy", C_FAMILY),
+		("PTEN-like family UniRef100", "uniref100_family", C_FAMILY),
+		("Phosphatase tier UniRef90", "nat_pdomain_entropy", C_FAMILY),
 		("cBioPortal, all", "cbio_all_subst_entropy", C_TUMOUR),
+		("ClinVar, all missense", "clinvar_all_subst_entropy", C_CLINVAR),
 		("ClinVar P/LP", "clinvar_PLP_subst_entropy", C_CLINVAR),
 		("ClinVar VUS", "clinvar_VUS_subst_entropy", C_VUS),
 		("gnomAD", "gnomad_all_subst_entropy", C_POP)]
@@ -355,6 +369,42 @@ def cmd_figures(args):
 	fig.suptitle("Substitution entropy per site  [nats]: the same sites, every source",
 		fontsize=11.5, color=INK, ha="left", x=0.01)
 	save(fig, "pten_atlas_overview_entropy.png")
+
+	# ------------------------------- 3b. the same stack, with the sampler K-sites highlighted
+	# The shading is the ZAMBON set -- zero entropy at every temperature below the transition,
+	# the paper's own rule. The two sigma-cut sets are drawn in the strip on top for
+	# comparison only; they do not contribute to the shading.
+	kcols = [("K_zambon", "Zambon rule"), ("K_sampled_T4", "sigma cut, T = 4"),
+		("K_sampled_T8", "sigma cut, T = 8")]
+	kcols = [(c, lab) for c, lab in kcols if c in t.columns]
+	if kcols and kcols[0][0] == "K_zambon":
+		kmask = t["K_zambon"].fillna(False).astype(bool).values
+		kpos = x[kmask]
+		fig, axes = plt.subplots(len(ent) + 1, 1, figsize=(11.5, 1.0 * len(ent) + 1.1), sharex=True,
+			layout="constrained", height_ratios=[0.75] + [1] * len(ent))
+		# top strip: which rule puts each site in a K-set
+		top = axes[0]
+		style(top); domain_bands(top, rm)
+		for i, (c, lab) in enumerate(kcols):
+			m = t[c].fillna(False).astype(bool).values
+			top.scatter(x[m], np.full(m.sum(), len(kcols) - 1 - i), s=9, marker="s",
+				color=C_SAMPLED, alpha=1.0 if c == "K_zambon" else 0.42, linewidths=0)
+		top.set_yticks(range(len(kcols))[::-1])
+		top.set_yticklabels([lab for _, lab in kcols], fontsize=7.6, color=INK)
+		top.set_ylim(-0.6, len(kcols) - 0.4)
+		top.grid(False)
+		top.set_ylabel("sampler\nK-sites", fontsize=7.6, color=INK, rotation=0, ha="right", va="center")
+		for ax, (title, col, colour) in zip(axes[1:], ent):
+			style(ax); domain_bands(ax, rm)
+			for xp in kpos:
+				ax.axvspan(xp - 0.5, xp + 0.5, color=C_SAMPLED, alpha=0.13, lw=0, zorder=0.5)
+			profile(ax, x, pd.to_numeric(t[col], errors="coerce").values, colour, None)
+			ax.set_ylabel(title, fontsize=7.6, color=INK, rotation=0, ha="right", va="center")
+		axes[-1].set_xlabel("UniProt position", fontsize=9.5, color=INK)
+		fig.suptitle(f"Substitution entropy per site  [nats], with the {int(kmask.sum())} sampler "
+			"K-sites of the Zambon 2024 rule shaded in blue", fontsize=11.5, color=INK,
+			ha="left", x=0.01)
+		save(fig, "pten_atlas_overview_entropy_ksites.png")
 
 	# ----------------------------------------- 4. one entropy figure per database
 	for key, col, colour, title in entropy_panels(t):

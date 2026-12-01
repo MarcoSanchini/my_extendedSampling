@@ -179,8 +179,11 @@ that said wherever they appear.
 \centering
 \includegraphics[width=\textwidth]{\fig{pten_atlas_overview_occurrences.png}}
 \caption{Occurrences per site, every source on one axis. Bands behind the
-profile mark the phosphatase domain (blue) and the C2 domain (beige). The top
-two rows are the sampler's accepted moves; the rest are variant counts. The
+profile mark the phosphatase domain (blue, UniProt 14--185) and the C2 domain
+(beige, 186--351). The top two rows are the sampler's accepted moves; the next
+two are the ortholog alignments, where an occurrence count does not exist and
+the effective number of amino acid types $e^{H}$ stands in its place, on its
+own scale; the rest are variant counts. The
 sampler moves almost everywhere, the variant databases are sparse, and the
 sparsity is not uniform: ClinVar pathogenic variants crowd the phosphatase
 domain while gnomAD alleles sit mostly in C2.}
@@ -189,10 +192,23 @@ domain while gnomAD alleles sit mostly in C2.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{\fig{pten_atlas_overview_entropy.png}}
-\caption{Substitution entropy per site, the same nine sources. Note the
+\caption{Substitution entropy per site, the same sources, with UniRef90 and
+UniRef100 shown separately for the ortholog and family tiers. Note the
 vertical scales: the alignments and the sampler reach 2.5 nats, the variant
 databases cannot exceed $\log n$ at a site with $n$ variants and so sit near
 0.7--1.4. The shapes, not the heights, are what compare.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\fig{pten_atlas_overview_entropy_ksites.png}}
+\caption{The same stack with the 44 sampler K-sites of the Zambon 2024 rule
+(zero entropy at every temperature below the transition,
+section 5.6 of \file{pten\_variants.tex}) shaded in blue in every
+panel. The strip on top adds, faintly, the two median $-$ 1.5$\sigma$ sets at
+$T=4$ and $T=8$ for comparison; they are not shaded. Read down a shaded
+column: the natural alignments are usually low there too and the pathogenic
+densities high, while gnomAD is not.}
 \end{figure}
 
 % ===========================================================================
