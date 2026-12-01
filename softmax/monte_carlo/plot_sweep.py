@@ -190,7 +190,7 @@ def fig_sweep_traces(chains, out, window):
 
 
 DECODED = [("rmsd_xtal", "CA RMSD to 1D5R (A)"), ("tm_xtal", "TM-score to 1D5R"), ("plddt", "mean pLDDT"),
-	("rg_ca", "Rg of the CA trace (A)")]
+	("rg_ca", "Rg over the CA atoms (A)")]
 
 
 def ref_lines(ax, col, base, rand):

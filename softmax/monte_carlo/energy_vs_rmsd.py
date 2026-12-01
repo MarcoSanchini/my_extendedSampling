@@ -27,7 +27,7 @@ Subcommands
                          TM-score, which optimises its own superposition)
              rmsd_ref    CA RMSD to the reference's own decode
              plddt       mean pLDDT of the decode
-             rg_ca       radius of gyration of the decode's CA trace, unweighted, in A (the
+             rg_ca       radius of gyration over the decode's CA atoms, unweighted, in A (the
                          protein G suite's Rg_ca, compute_structural_metrics.py); added
                          2026-11-29, so files scored before then lack the column
              *_n         rmsd_xtal / E_ref / E_xtal re-decoded at --noise-steps, for an evenly
