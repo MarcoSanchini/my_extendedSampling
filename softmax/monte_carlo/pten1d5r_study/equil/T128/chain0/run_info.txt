@@ -54,3 +54,45 @@ gpu NVIDIA RTX 4500 Ada Generation
 peak_allocated_MB 4327
 peak_reserved_MB 5004
 
+# 2026-11-30 21:09:51  moves=110000  resume=True
+T 128.0
+n_sites 1
+dt 0.228567
+grad_mode one_pass
+seed 100
+start resume
+ref pten_1d5r
+ref_len 324
+wall_total_s 3096.9
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4327
+peak_reserved_MB 5004
+
+# 2026-11-30 23:24:56  moves=130000  resume=True
+T 128.0
+n_sites 1
+dt 0.228567
+grad_mode one_pass
+seed 100
+start resume
+ref pten_1d5r
+ref_len 324
+wall_total_s 2981.7
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4327
+peak_reserved_MB 5004
+
+# 2026-12-01 01:28:56  moves=150000  resume=True
+T 128.0
+n_sites 1
+dt 0.228567
+grad_mode one_pass
+seed 100
+start resume
+ref pten_1d5r
+ref_len 324
+wall_total_s 2981.0
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4327
+peak_reserved_MB 5004
+

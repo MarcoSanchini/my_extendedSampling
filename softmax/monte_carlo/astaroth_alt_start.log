@@ -1,0 +1,221 @@
+nohup: ignoring input
+== host
+astaroth
+Mon 30 Nov 12:28:55 CET 2026
+== start sequence
+# UniRef100_A0A6P4EWG2 Drosophila rhopaloa: Hd 175 to pten_1d5r, RMSD 2.83 A, TM 0.90, pLDDT 81
+12:28 waiting: hot_sweep.py is still running
+12:33 waiting: hot_sweep.py is still running
+12:38 waiting: hot_sweep.py is still running
+12:43 waiting: hot_sweep.py is still running
+12:48 waiting: hot_sweep.py is still running
+12:53 waiting: hot_sweep.py is still running
+12:58 waiting: hot_sweep.py is still running
+13:03 waiting: hot_sweep.py is still running
+13:08 waiting: hot_sweep.py is still running
+13:13 waiting: hot_sweep.py is still running
+13:18 waiting: hot_sweep.py is still running
+13:23 waiting: hot_sweep.py is still running
+13:28 waiting: hot_sweep.py is still running
+13:33 waiting: hot_sweep.py is still running
+13:38 waiting: hot_sweep.py is still running
+13:43 waiting: hot_sweep.py is still running
+13:48 waiting: hot_sweep.py is still running
+13:53 waiting: hot_sweep.py is still running
+13:58 waiting: hot_sweep.py is still running
+14:03 waiting: hot_sweep.py is still running
+14:08 waiting: hot_sweep.py is still running
+14:13 waiting: hot_sweep.py is still running
+14:18 waiting: hot_sweep.py is still running
+14:23 waiting: hot_sweep.py is still running
+14:28 waiting: hot_sweep.py is still running
+14:33 waiting: hot_sweep.py is still running
+14:38 waiting: hot_sweep.py is still running
+14:43 waiting: hot_sweep.py is still running
+14:48 waiting: hot_sweep.py is still running
+14:53 waiting: hot_sweep.py is still running
+14:58 waiting: hot_sweep.py is still running
+15:03 waiting: hot_sweep.py is still running
+15:08 waiting: hot_sweep.py is still running
+15:13 waiting: hot_sweep.py is still running
+15:18 waiting: hot_sweep.py is still running
+15:23 waiting: hot_sweep.py is still running
+15:28 waiting: hot_sweep.py is still running
+15:33 waiting: hot_sweep.py is still running
+15:38 waiting: hot_sweep.py is still running
+15:43 waiting: hot_sweep.py is still running
+15:48 waiting: hot_sweep.py is still running
+15:53 waiting: hot_sweep.py is still running
+15:58 waiting: hot_sweep.py is still running
+16:03 waiting: hot_sweep.py is still running
+16:08 waiting: hot_sweep.py is still running
+16:13 waiting: hot_sweep.py is still running
+16:18 waiting: hot_sweep.py is still running
+16:23 waiting: hot_sweep.py is still running
+16:28 waiting: hot_sweep.py is still running
+16:33 waiting: hot_sweep.py is still running
+16:38 waiting: hot_sweep.py is still running
+16:43 waiting: hot_sweep.py is still running
+16:48 waiting: hot_sweep.py is still running
+16:53 waiting: hot_sweep.py is still running
+16:58 waiting: hot_sweep.py is still running
+17:03 waiting: hot_sweep.py is still running
+17:08 waiting: hot_sweep.py is still running
+17:13 waiting: hot_sweep.py is still running
+17:18 waiting: hot_sweep.py is still running
+17:23 waiting: hot_sweep.py is still running
+17:28 waiting: hot_sweep.py is still running
+17:33 waiting: hot_sweep.py is still running
+17:38 waiting: hot_sweep.py is still running
+17:43 waiting: hot_sweep.py is still running
+17:48 waiting: hot_sweep.py is still running
+17:53 waiting: hot_sweep.py is still running
+17:58 waiting: hot_sweep.py is still running
+18:03 waiting: hot_sweep.py is still running
+18:08 waiting: hot_sweep.py is still running
+18:13 waiting: hot_sweep.py is still running
+18:18 waiting: hot_sweep.py is still running
+18:23 waiting: hot_sweep.py is still running
+18:28 waiting: hot_sweep.py is still running
+18:33 waiting: hot_sweep.py is still running
+18:38 waiting: hot_sweep.py is still running
+18:43 waiting: hot_sweep.py is still running
+18:48 waiting: hot_sweep.py is still running
+18:53 waiting: hot_sweep.py is still running
+18:58 waiting: hot_sweep.py is still running
+19:03 waiting: hot_sweep.py is still running
+19:08 waiting: hot_sweep.py is still running
+19:13 waiting: hot_sweep.py is still running
+19:18 waiting: hot_sweep.py is still running
+19:23 waiting: hot_sweep.py is still running
+19:28 waiting: hot_sweep.py is still running
+19:33 waiting: hot_sweep.py is still running
+19:38 waiting: hot_sweep.py is still running
+19:43 waiting: hot_sweep.py is still running
+19:48 waiting: hot_sweep.py is still running
+19:53 waiting: hot_sweep.py is still running
+19:58 waiting: hot_sweep.py is still running
+20:03 waiting: hot_sweep.py is still running
+20:08 waiting: hot_sweep.py is still running
+20:13 waiting: hot_sweep.py is still running
+20:18 waiting: hot_sweep.py is still running
+20:23 waiting: hot_sweep.py is still running
+20:28 waiting: hot_sweep.py is still running
+20:33 waiting: hot_sweep.py is still running
+20:38 waiting: hot_sweep.py is still running
+20:43 waiting: hot_sweep.py is still running
+20:48 waiting: hot_sweep.py is still running
+20:53 waiting: hot_sweep.py is still running
+20:58 waiting: hot_sweep.py is still running
+21:03 waiting: hot_sweep.py is still running
+21:08 waiting: hot_sweep.py is still running
+21:13 waiting: hot_sweep.py is still running
+21:18 waiting: hot_sweep.py is still running
+21:23 waiting: hot_sweep.py is still running
+21:28 waiting: hot_sweep.py is still running
+21:33 waiting: hot_sweep.py is still running
+21:38 waiting: hot_sweep.py is still running
+21:43 waiting: hot_sweep.py is still running
+21:48 waiting: hot_sweep.py is still running
+21:53 waiting: hot_sweep.py is still running
+21:58 waiting: hot_sweep.py is still running
+22:03 waiting: hot_sweep.py is still running
+22:08 waiting: hot_sweep.py is still running
+22:13 waiting: hot_sweep.py is still running
+22:18 waiting: hot_sweep.py is still running
+22:23 waiting: hot_sweep.py is still running
+22:28 waiting: hot_sweep.py is still running
+22:33 waiting: hot_sweep.py is still running
+22:38 waiting: hot_sweep.py is still running
+22:43 waiting: hot_sweep.py is still running
+22:48 waiting: hot_sweep.py is still running
+22:53 waiting: hot_sweep.py is still running
+22:58 waiting: hot_sweep.py is still running
+23:03 waiting: hot_sweep.py is still running
+23:08 waiting: hot_sweep.py is still running
+23:13 waiting: hot_sweep.py is still running
+23:18 waiting: hot_sweep.py is still running
+23:23 waiting: hot_sweep.py is still running
+23:28 waiting: hot_sweep.py is still running
+23:33 waiting: hot_sweep.py is still running
+23:38 waiting: hot_sweep.py is still running
+23:43 waiting: hot_sweep.py is still running
+23:48 waiting: hot_sweep.py is still running
+23:53 waiting: hot_sweep.py is still running
+23:58 waiting: hot_sweep.py is still running
+00:03 waiting: hot_sweep.py is still running
+00:08 waiting: hot_sweep.py is still running
+00:13 waiting: hot_sweep.py is still running
+00:18 waiting: hot_sweep.py is still running
+00:23 waiting: hot_sweep.py is still running
+00:28 waiting: hot_sweep.py is still running
+00:33 waiting: hot_sweep.py is still running
+00:38 waiting: hot_sweep.py is still running
+00:43 waiting: hot_sweep.py is still running
+00:48 waiting: hot_sweep.py is still running
+00:53 waiting: hot_sweep.py is still running
+00:58 waiting: hot_sweep.py is still running
+01:03 waiting: hot_sweep.py is still running
+01:08 waiting: hot_sweep.py is still running
+01:13 waiting: hot_sweep.py is still running
+01:18 waiting: hot_sweep.py is still running
+01:23 waiting: hot_sweep.py is still running
+01:28 waiting: hot_sweep.py is still running
+01:33 waiting: hot_sweep.py is still running
+01:38 waiting: hot_sweep.py is still running
+01:43 waiting: hot_sweep.py is still running
+01:48 waiting: hot_sweep.py is still running
+01:53 waiting: hot_sweep.py is still running
+01:58 waiting: hot_sweep.py is still running
+02:03 waiting: hot_sweep.py is still running
+02:08 waiting: hot_sweep.py is still running
+02:13 waiting: hot_sweep.py is still running
+02:18 waiting: hot_sweep.py is still running
+02:23 hot_sweep.py is not running
+02:23 23746 MiB free, starting
+name, memory.total [MiB], memory.used [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 334 MiB, 23746 MiB
+== launch T=3 -> pten1d5r_study/alt_ref/T3/chain0
+== launch T=4 -> pten1d5r_study/alt_ref/T4/chain0
+== pten1d5r_study/alt_ref/T3/chain0/start.txt
+# start: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_homolog.txt
+# Hd_to_ref: 175
+MVVSKKRIRYKEKGYNLDLTYINDNIIAMGYPADKIEGLYRNRLEDVYKFLEENHGQHYKIYNLCLERNYDIGKFHGRVAIFPFEDHNPPTIELIQRFCKDVDLWLKEDASNVVAVHCKAGKGRTGTMICAYLLFSGLQKSADDALAWYDEKRTKDRKGVTIPSQRRYVQYFSKLVCSSVPYAKISLNVCEIRFSESSFLQNVQCSVSVLHDSATENVKPDRLKTTIDFQKSFVLTSKPSLAVAGDIKFELFCDSSNFISPKKVCHFWLNTFFVRNYSICESDGNKYIHTLSKSEIDDVHKDREHKSFSEDFKISILFEKTVEE
+== pten1d5r_study/alt_ref/T4/chain0/start.txt
+# start: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_homolog.txt
+# Hd_to_ref: 175
+MVVSKKRIRYKEKGYNLDLTYINDNIIAMGYPADKIEGLYRNRLEDVYKFLEENHGQHYKIYNLCLERNYDIGKFHGRVAIFPFEDHNPPTIELIQRFCKDVDLWLKEDASNVVAVHCKAGKGRTGTMICAYLLFSGLQKSADDALAWYDEKRTKDRKGVTIPSQRRYVQYFSKLVCSSVPYAKISLNVCEIRFSESSFLQNVQCSVSVLHDSATENVKPDRLKTTIDFQKSFVLTSKPSLAVAGDIKFELFCDSSNFISPKKVCHFWLNTFFVRNYSICESDGNKYIHTLSKSEIDDVHKDREHKSFSEDFKISILFEKTVEE
+Tue  1 Dec 08:32:13 CET 2026
+== pten1d5r_study/alt_ref/T3/chain0/run_info.txt
+# 2026-12-01 08:31:53  moves=150000  resume=False
+T 3.0
+n_sites 1
+dt 0.034992
+grad_mode one_pass
+seed 300
+start /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_homolog.txt
+ref pten_1d5r
+ref_len 324
+wall_total_s 22065.4
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4313
+peak_reserved_MB 4340
+
+== pten1d5r_study/alt_ref/T4/chain0/run_info.txt
+# 2026-12-01 08:32:13  moves=150000  resume=False
+T 4.0
+n_sites 1
+dt 0.0404052
+grad_mode one_pass
+seed 300
+start /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_homolog.txt
+ref pten_1d5r
+ref_len 324
+wall_total_s 22065.0
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4313
+peak_reserved_MB 4340
+
+
+Done. data.dat is gitignored and pushed as data.dat.gz, already written above.
+  git add -A softmax/monte_carlo/pten1d5r_study/alt_ref && git commit -m 'alt-start T3 and T4' && git push

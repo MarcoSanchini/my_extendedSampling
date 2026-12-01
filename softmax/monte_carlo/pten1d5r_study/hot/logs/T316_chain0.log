@@ -84,3 +84,38 @@ PID: 459112
 -------------------------------------------------------------------------------     -----------------------------------------------------
 
 Simulation completed!
+PID: 472449
+
+# reference: pten_1d5r (L=324 residues)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 11098.71it/s]
+
+
+##################################################################################################################################
+# ExtendedProteinRateSampler parameters summary:                                                                                 #
+#                                                                                                                                #
+# moves:                      7.4e+04                                                                                            #
+# sampling temperature:       3.2e+02                                                                                            #
+# step size (dt):             3.6e-01                                                                                            #
+# logits mass:                1.00                                                                                               #
+# softmax temperature:        0.10                                                                                               #
+# Gauss-Hermite nodes:        40                                                                                                 #
+# sites per move:             1                                                                                                  #
+# gradient mode:              one_pass                                                                                           #
+# attention multiplier:       1.0e+00                                                                                            #
+# structure_ce multiplier:    0.0e+00                                                                                            #
+# entropy multiplier:         0.0e+00                                                                                            #
+#                                                                                                                                #
+# results directory: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil/T316/chain0       #
+# eprot directory:   /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil/T316/chain0/eprot #
+# restart:           True                                                                                                        #
+#                                                                                                                                #
+##################################################################################################################################
+
+// ExtendedProteinRateSampler status register:
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|    move    |     U      |    U_am    |    U_ce    | Hd_to_ref  |    site    |     |     dU     | log_ratio  |  accepted  |  acc_rate  |
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|   70000    |18202.50781 |18202.50781 |  0.00000   |    289     |    289     |     | 840.13672  |  -3.20189  |     0      |   0.579    
+-------------------------------------------------------------------------------     -----------------------------------------------------
+
+Simulation completed!
