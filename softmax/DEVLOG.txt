@@ -8165,6 +8165,6 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
     commands, what the pale blue (phosphatase 14-185) and pale brown (C2 186-351)
     backgrounds are, what BFD and MGnify are and why they must be compared by rank only,
     what the ceiling figure means, how the AUC bootstrap intervals are built, and a VUS
-    reminder (624 of 1081 construct variants are VUS and enter no class; only the 1906
-    SNV-reachable substitutions are ever used, not 19 per site).
+    reminder that ONLY THE 1906 SNV-REACHABLE substitutions are ever used (150/380 pairs,
+    2-9 per site, 6156 only for the energy scans), with the VUS exclusion beside it.
   pten_atlas.tex 21 pages. PDF, guide and PNGs in /mnt/project-files/pten_atlas/.

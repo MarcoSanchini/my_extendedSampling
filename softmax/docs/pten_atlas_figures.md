@@ -208,35 +208,47 @@ ascertained rather than sampled, or the energy being computed once and determini
 Two bars that overlap are not thereby equal, and two drawn from overlapping variant sets
 are not independent.
 
-## 7. A reminder about VUS, and about which substitutions are used at all
+## 7. A reminder: only the SNV-reachable substitutions are ever used
 
-Two restrictions are worth keeping in mind when reading any of these figures, because
-neither is visible in them.
+**No figure here uses all 19 substitutions of a site.** The energy scans cover the full
+324 x 19 = 6156 single mutants, and the percentiles in the variants report are taken over
+those 6156. But every comparison against a database is restricted to the substitutions a
+**single nucleotide change can actually reach from the reference codon**. Three numbers
+worth remembering, because they are easy to confuse:
 
-**We never use all 19 substitutions of a site.** The energy scans cover all 324 × 19 =
-6156 single mutants, but every analysis against a database is restricted to the
-substitutions a **single nucleotide change** can actually reach from the reference codon:
-150 of the 380 ordered amino acid pairs, 1906 of the 6118 substitutions of the 322 native
-sites, between 2 and 9 per site. Everything else is unreachable by a point mutation and so
-can never appear in a tumour or population catalogue, and counting it in the denominator
-would invent a depletion that is the genetic code's doing. Densities are therefore variants
-per **reachable** substitution, never per 19.
+| number | what it counts |
+|---|---|
+| **150 of 380** | ordered amino acid pairs reachable by one base change anywhere in the genetic code, irrespective of the codon actually used |
+| **1906 of 6118** | substitutions reachable at the real codons of the construct, over its 322 native sites (6118 = 322 x 19) |
+| **2 to 9** | reachable substitutions at a single site, depending on its codon |
+| 6156 | 324 x 19, the energy scan's denominator, which includes the two non-native sites and every unreachable substitution |
 
-**VUS are excluded from both classes, and they are the majority of ClinVar.** Of the 1081
-SNV-reachable variants inside the construct, 624 are ClinVar "uncertain significance" and a
-further 114 are "conflicting interpretations". They enter no positive class and no negative
-class: consensus damaging is P/LP or recurrent in two or more tumours, consensus tolerated
-is gnomAD AC ≥ 2 and not P/LP. So the AUCs and the enrichments are computed on the labelled
-minority, and the `clinvar_VUS` figures are there to show where the unlabelled bulk sits,
-not as a class to be predicted. Their profile is informative in one direction only: VUS
-density correlates *positively* with the sampler's entropy (+0.12 to +0.16), the opposite
-sign from P/LP, which is what you would expect if VUS accumulate at sites where nothing is
-at stake and nobody has had a reason to settle the call.
+The restriction is not a convenience. A substitution no point mutation can produce can never
+appear in a tumour catalogue or a population database however tolerated or however lethal it
+is, so counting it in a denominator manufactures a depletion that belongs to the genetic
+code and not to PTEN. Every density in these figures is therefore **variants per reachable
+substitution at that site**, never per 19, and every enrichment is measured against a
+uniform draw over the 1906, not over the 6118. The same restriction is applied to the
+AUC contrasts, which is the `snv` half of `rank_auc.tsv`.
 
-The same caution applies to a site with no variant at all in a figure: it means nothing was
-deposited there, which mixes "nothing is tolerated here" with "nobody has sequenced it".
-That is the reason the report leans on densities and rank correlations rather than on the
-presence or absence of a variant at a given site.
+Reachability is computed from the reference codon only, forward one base at a time; the
+construct's own codons come from the three databases' DNA fields, and the 31 calls that rest
+instead on the VAMP-seq `snv` column are the sites where those fields leave the codon
+ambiguous. Section 2.3 of `pten_variants.tex` has the seven-step derivation.
+
+**A second restriction, worth keeping beside it: VUS enter no class.** Of the 1081
+SNV-reachable variants inside the construct, 624 are ClinVar "uncertain significance" and
+114 more are "conflicting interpretations". Neither group is in consensus damaging (P/LP or
+recurrent in two or more tumours) nor in consensus tolerated (gnomAD AC >= 2 and not P/LP),
+so the AUCs and enrichments rest on the labelled minority. The `clinvar_VUS` figures show
+where the unlabelled bulk sits; they are not a class to be predicted. Their profile is
+informative in one direction only: VUS density correlates *positively* with the sampler's
+entropy (+0.12 to +0.16), the opposite sign from P/LP, as one would expect if VUS collect
+where nothing is at stake and nobody has had reason to settle the call.
+
+Finally, a site with no bar at all in a figure means nothing was deposited there, which
+mixes "nothing is tolerated here" with "nobody has looked". That is why the report leans on
+densities and rank correlations rather than on presence or absence at a given site.
 
 ## 8. What changed on 2026-12-01
 
