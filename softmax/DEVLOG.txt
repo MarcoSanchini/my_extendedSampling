@@ -8126,3 +8126,11 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   is therefore well uphill at every T we want to test, and the chain relaxes DOWNWARD, the
   easy direction in Metropolis, unlike the frozen random starts that must climb.
   Written to pten1d5r_study/alt_start/start_homolog.txt.
+
+2026-11-30  pten_variants.tex: "only 10 B/LB missense" was row-level, not variant-level
+  The atlas thread found that ClinVar's B/LB class is 10 canonical missense ROWS = 9
+  distinct protein changes, 4 of them inside the construct (A79T, D107N, R161K, S229T),
+  and that a regex for "Benign" misses them because the class string is exactly "B/LB".
+  Caption corrected. All four are outside every sampler K-set (D107N is inside K_activity
+  and K_abundance), so the thread's claim that the sampler avoids the genuinely tolerated
+  variants holds and is now checked on four variants rather than one.
