@@ -1,0 +1,11 @@
+nohup: ignoring input
+== host
+astaroth
+Tue  1 Dec 14:44:42 CET 2026
+# UniRef100_A0A6P4EWG2 Drosophila rhopaloa: Hd 175 to pten_1d5r, RMSD 2.83 A, TM 0.90, pLDDT 81
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23558 MiB
+
+===== PART A: homologue-started chains
+  launch T=3 -> pten1d5r_study/alt_ref/T3/chain0  (--resume, at 193000 of 300000)
+  launch T=4 -> pten1d5r_study/alt_ref/T4/chain0  (--resume, at 192500 of 300000)
