@@ -8173,3 +8173,25 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   Marco meant the sampler's K-sites by Zambon's own definition. The figure now shades the
   44 sites with zero entropy at every T below the transition; the two median - 1.5 sigma
   sets at T=4 and T=8 stay in the strip on top, faint, for comparison only.
+
+2026-12-01  hot_sweep.py rhat: R-hat per STARTING POINT, not pooled
+  Marco's point: now that most temperatures have a second chain, the R-hat paragraph needed
+  rewriting, and he was right in a stronger sense than "out of date". The homologue chains
+  are the textbook Gelman-Rubin setup -- overdispersed starts -- while the two
+  reference-started seeds we had been leaning on are the weak case: they begin in the same
+  place and agree for reasons unrelated to equilibrium.
+  `hot_sweep.py rhat` discovers every chain on disk (pars.txt gives T, start.txt gives the
+  start kind, so equil/ is classified correctly even though it holds reference starts at
+  some temperatures and random ones at others), cuts each at its OWN MSER plateau -- a
+  homologue chain relaxes DOWNWARD in U and a reference chain upward -- and reports three
+  columns: ref (reproducibility), ref+hom (the number to quote), ref+rnd (a true negative
+  that cannot become positive while the random chain is frozen).
+  First run, on the data pushed at 16:37 (T3 and T4 still at 150000 of 300000):
+    T=1   ref 1.001   ref+rnd 156.3
+    T=2   ref 1.012   ref+rnd 149.5
+    T=3   ref 1.000   ref+hom 1.359   (hom 745 vs ref 668: still descending)
+    T=4   ref 1.009   ref+hom 1.023   ref+rnd 276.7   (hom 984 vs ref 1009)
+    T=16  ref 1.019   ref+rnd  99.8
+  So T = 4 PASSES Gelman-Rubin across overdispersed starts at 1.023, on 84201 post-plateau
+  moves per chain. That is the first temperature where equilibrium is established rather
+  than assumed. T = 3 is on its way down and both chains are being extended to 300000.
