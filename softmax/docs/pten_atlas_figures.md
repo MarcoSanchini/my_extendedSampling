@@ -51,7 +51,7 @@ cp pten_atlas.pdf /mnt/project-files/pten_atlas/
 |---|---|
 | `pten_atlas_overview_occurrences.png` | how many things each source deposits at each site: accepted sampler moves at T = 4 and 8, the effective number of amino acids in the two ortholog alignments, and the variant counts of cBioPortal, ClinVar and gnomAD |
 | `pten_atlas_overview_entropy.png` | the same sites, as per-site entropy, for the sampler, the four natural tiers and the variant databases |
-| `pten_atlas_overview_entropy_ksites.png` | the entropy overview again, with the sampler's K-sites shaded, and a strip on top saying which rule puts each site in a K-set |
+| `pten_atlas_overview_entropy_ksites.png` | the entropy overview again, with the sampler's 44 K-sites **by the Zambon 2024 rule** shaded, and a strip on top adding the two sigma-cut sets for comparison |
 
 In the occurrences figure the two alignment rows are on a different scale from the ones
 around them, and their labels say so. An alignment deposits no variants, so its
@@ -114,9 +114,12 @@ and the white gap at 286–309 is the loop that is not.
 
 On `pten_atlas_overview_entropy_ksites.png` there is a **third shading, a stronger blue
 vertical stripe at each sampler K-site**, drawn over the domain bands in every panel. The
-strip above the panels says which rule each site satisfies: the median − 1.5σ cut at T = 4,
-the same at T = 8, and the Zambon rule (zero entropy at every temperature below the
-transition). 68 sites satisfy at least one.
+shaded set is the one defined the way Zambon, Zecchina and Tiana 2024 define K-sites —
+zero site entropy at **every** temperature below the structural transition, here T = 1,
+1.5, 2, 2.5 and 3 — which selects **44** of the 322 native sites. The two median − 1.5σ
+sets at T = 4 and T = 8 are drawn faintly in the strip on top, for comparison only; they
+are not shaded. Section 5.6 of `pten_variants.tex` derives the rule and compares the
+three.
 
 ---
 
@@ -256,6 +259,6 @@ densities and rank correlations rather than on presence or absence at a given si
   effective amino acid counts.
 - `overview_entropy` gained ClinVar all missense, UniRef100 orthologues and UniRef100
   family, and its UniRef90 rows are now labelled as such.
-- New figure `pten_atlas_overview_entropy_ksites.png`.
+- New figure `pten_atlas_overview_entropy_ksites.png`, shading the 44 Zambon-rule K-sites.
 - New per-database figure `pten_atlas_entropy_uniref100_orthologs.png`.
 - This document.

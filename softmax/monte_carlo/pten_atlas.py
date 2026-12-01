@@ -371,12 +371,14 @@ def cmd_figures(args):
 	save(fig, "pten_atlas_overview_entropy.png")
 
 	# ------------------------------- 3b. the same stack, with the sampler K-sites highlighted
-	kcols = [("K_sampled_T4", "T = 4"), ("K_sampled_T8", "T = 8"), ("K_zambon", "Zambon rule")]
+	# The shading is the ZAMBON set -- zero entropy at every temperature below the transition,
+	# the paper's own rule. The two sigma-cut sets are drawn in the strip on top for
+	# comparison only; they do not contribute to the shading.
+	kcols = [("K_zambon", "Zambon rule"), ("K_sampled_T4", "sigma cut, T = 4"),
+		("K_sampled_T8", "sigma cut, T = 8")]
 	kcols = [(c, lab) for c, lab in kcols if c in t.columns]
-	if kcols:
-		kmask = np.zeros(len(t), bool)
-		for c, _ in kcols:
-			kmask |= t[c].fillna(False).astype(bool).values
+	if kcols and kcols[0][0] == "K_zambon":
+		kmask = t["K_zambon"].fillna(False).astype(bool).values
 		kpos = x[kmask]
 		fig, axes = plt.subplots(len(ent) + 1, 1, figsize=(11.5, 1.0 * len(ent) + 1.1), sharex=True,
 			layout="constrained", height_ratios=[0.75] + [1] * len(ent))
@@ -386,7 +388,7 @@ def cmd_figures(args):
 		for i, (c, lab) in enumerate(kcols):
 			m = t[c].fillna(False).astype(bool).values
 			top.scatter(x[m], np.full(m.sum(), len(kcols) - 1 - i), s=9, marker="s",
-				color=C_SAMPLED, linewidths=0)
+				color=C_SAMPLED, alpha=1.0 if c == "K_zambon" else 0.42, linewidths=0)
 		top.set_yticks(range(len(kcols))[::-1])
 		top.set_yticklabels([lab for _, lab in kcols], fontsize=7.6, color=INK)
 		top.set_ylim(-0.6, len(kcols) - 0.4)
@@ -400,7 +402,8 @@ def cmd_figures(args):
 			ax.set_ylabel(title, fontsize=7.6, color=INK, rotation=0, ha="right", va="center")
 		axes[-1].set_xlabel("UniProt position", fontsize=9.5, color=INK)
 		fig.suptitle(f"Substitution entropy per site  [nats], with the {int(kmask.sum())} sampler "
-			"K-sites shaded in blue", fontsize=11.5, color=INK, ha="left", x=0.01)
+			"K-sites of the Zambon 2024 rule shaded in blue", fontsize=11.5, color=INK,
+			ha="left", x=0.01)
 		save(fig, "pten_atlas_overview_entropy_ksites.png")
 
 	# ----------------------------------------- 4. one entropy figure per database

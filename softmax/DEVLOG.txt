@@ -8168,3 +8168,8 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
     reminder that ONLY THE 1906 SNV-REACHABLE substitutions are ever used (150/380 pairs,
     2-9 per site, 6156 only for the energy scans), with the VUS exclusion beside it.
   pten_atlas.tex 21 pages. PDF, guide and PNGs in /mnt/project-files/pten_atlas/.
+
+2026-12-01  pten_atlas_overview_entropy_ksites.png: shade the ZAMBON set, not the union
+  Marco meant the sampler's K-sites by Zambon's own definition. The figure now shades the
+  44 sites with zero entropy at every T below the transition; the two median - 1.5 sigma
+  sets at T=4 and T=8 stay in the strip on top, faint, for comparison only.
