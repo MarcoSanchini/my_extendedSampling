@@ -9,3 +9,12 @@ NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23558 MiB
 ===== PART A: homologue-started chains
   launch T=3 -> pten1d5r_study/alt_ref/T3/chain0  (--resume, at 193000 of 300000)
   launch T=4 -> pten1d5r_study/alt_ref/T4/chain0  (--resume, at 192500 of 300000)
+  pair done 19:18
+  launch T=2 -> pten1d5r_study/alt_ref/T2/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  launch T=6 -> pten1d5r_study/alt_ref/T6/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  pair done 01:38
+  launch T=8 -> pten1d5r_study/alt_ref/T8/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  launch T=16 -> pten1d5r_study/alt_ref/T16/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  pair done 07:59
+  launch T=32 -> pten1d5r_study/alt_ref/T32/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  launch T=64 -> pten1d5r_study/alt_ref/T64/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
