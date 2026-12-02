@@ -337,8 +337,11 @@ def fig_vs_T(chains, sc, out, base, rand):
 	st = per_chain_stats(chains)
 	if st.empty:
 		return
-	dec = sc[sc["at_eq"]] if not sc.empty else sc
 	lab2 = {c.label: c for c in chains}
+	# Frames are matched to EVERY chain on disk, while this figure may have been handed a
+	# subset (the single-chain temperatures are drawn separately), so drop the frames whose
+	# chain is not in it -- otherwise lab2[l] raises a KeyError on the excluded labels.
+	dec = sc[sc["at_eq"] & sc.label.isin(lab2)] if not sc.empty else sc
 	panels = [("U", "<U>", True), ("Hd", "<Hd> to the reference", False), ("C", "Var(U) / T^2", True),
 		("acc", "acceptance", False)] + [(c, n, False) for c, n in DECODED]
 	fig, axes = plt.subplots(2, 4, figsize=(15, 7))
@@ -622,7 +625,8 @@ def main():
 
 	status = write_status(chains, a.out_dir, a.min_eq, a.k_tau)
 	solo = solo_temps(chains)
-	main, only_one = [c for c in chains if f"{c.Tf:g}" not in solo], [c for c in chains if f"{c.Tf:g}" in solo]
+	shown = [c for c in chains if f"{c.Tf:g}" not in solo]
+	only_one = [c for c in chains if f"{c.Tf:g}" in solo]
 	if only_one:
 		print("single chain, so out of the main figures and into single_chain/: "
 			+ ", ".join(c.label for c in only_one))
@@ -631,10 +635,10 @@ def main():
 
 	fig_alt_convergence(alt, a.out_dir, a.window)
 	fig_convergence_pairs(a.out_dir, a.window, a.min_eq, a.k_tau, a.pairs_t_min)
-	fig_sweep_traces(main, a.out_dir, a.window)
-	fig_decoded_vs_time(main, sc, a.out_dir, base, rand)
-	fig_vs_T(main, sc, a.out_dir, base, rand)
-	fig_hd_distributions(main, a.out_dir, a.n_seq, a.seed)
+	fig_sweep_traces(shown, a.out_dir, a.window)
+	fig_decoded_vs_time(shown, sc, a.out_dir, base, rand)
+	fig_vs_T(shown, sc, a.out_dir, base, rand)
+	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed)
 	if only_one:
 		solo_dir = os.path.join(a.out_dir, "single_chain")
 		os.makedirs(solo_dir, exist_ok=True)
@@ -655,7 +659,7 @@ def main():
 			for c in only_one:
 				fig_chain(c, sc, solo_dir, a.window)
 	if not a.no_chain_figs:
-		for c in main:
+		for c in shown:
 			fig_chain(c, sc, a.out_dir, a.window)
 	print(f"Figures -> {a.out_dir}")
 
