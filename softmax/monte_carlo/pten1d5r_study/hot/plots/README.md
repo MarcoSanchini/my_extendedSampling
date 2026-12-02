@@ -1,0 +1,96 @@
+# What each figure in this folder shows
+
+Everything here is written by `plot_sweep.py` (run it from `softmax/monte_carlo`). The long
+version of the method -- MSER, Geweke, the random-start failure, the two branches -- is in
+`softmax/docs/pten_equilibrium.md`; this file is just the key to the pictures.
+
+## How to read "equilibrium" in these figures
+
+Two different tests are used, and they are not equally strong.
+
+- **R-hat across two starts (Gelman-Rubin 1992), threshold 1.05.** This is the real test.
+  It compares a chain started from the human reference, which climbs in U, with one started
+  from the *Drosophila rhopaloa* homologue 175 substitutions away, which falls in U. Chains
+  that start on opposite sides of the target and end up with the same distribution of U have
+  forgotten where they began. R-hat is computed on **U**, not on Hd, because Hd saturates near
+  308/324 above the transition and then agrees for trivial reasons.
+- **The single-chain plateau test**, used only where no second start exists: MSER truncation
+  (White 1997), a Geweke |z| < 2 between the first 10% and the last 50%, and at least
+  max(1000, 20 tau_U) moves past the plateau. It is the fallback and it is weaker, because a
+  frozen chain that has gone nowhere also passes it.
+
+**Every temperature drawn in the figures in this folder has at least two chains**, so an R-hat
+exists for it. Temperatures that ran a single chain are excluded and re-drawn under
+`single_chain/`, with the reason in that folder's README. The per-temperature verdict is in
+**`equilibrium_status.csv`**: number of chains, which starts ran, R-hat for ref+hom (the one to
+quote), ref+ref and ref+rnd, the common chain length it was computed on, and whether the
+temperature is in the main figures.
+
+Colours are fixed throughout: **blue = reference start, aqua dash-dot = homologue start,
+orange dashed = random start**, with temperature on a single blue ramp (light = cold).
+
+## The figures
+
+**`convergence_pairs.png`** -- the equilibrium evidence, one row per temperature above 1.5,
+two panels per row (U on a log axis, Hd to the reference). The reference-started chain and the
+homologue-started chain are superposed, further reference seeds drawn faint, and each chain's
+own plateau shaded. The row title carries `R-hat(ref, hom)`, the common length it used, and
+PASS or "not yet". This is the figure to put in front of the supervisor: the two traces
+approach from opposite sides and lie on top of each other where the temperature is converged.
+
+**`alt_convergence.png`** -- the homologue-started chains alone, U and Hd against move, with
+the reference chain's equilibrium level at that temperature as a dotted rule in the same
+colour. It needs no structure decode, so it can be looked at while runs are still going; it
+answers "has the chain arrived yet" at a glance.
+
+**`sweep_traces.png`** -- the hot sweep against time: U (log), Hd, and acceptance, rolling
+means, one line per temperature, with a dot where the plateau test puts equilibrium.
+**Reference-started chains only.** The random-started chains used to be overlaid as dashed
+lines and made the figure unreadable: below T = 64 they are frozen (acceptance 0.004-0.03,
+only tens to hundreds of accepted moves in a whole window) and above it they sit on a separate
+branch that does not meet the reference branch until T = 1000, so there was nothing to compare
+line by line. They are still in `vs_T.png`, `hd_distributions.png` and their own per-chain
+figures, where contrasting the two branches is the point.
+
+**`sweep_decoded_vs_time.png`** -- the same chains after the ESM3 structure decode: CA RMSD to
+1D5R, TM, mean pLDDT and Rg over the CA atoms, against move. Dashed grey is the reference
+sequence's own decode (1.98 A, TM 0.94, pLDDT 88.8), dotted grey a uniform random sequence.
+Reference-started chains only, for the reason above.
+
+**`vs_T.png`** -- the summary across the whole ladder, T = 1 to 1000, eight panels: `<U>`,
+`<Hd>`, Var(U)/T^2, acceptance, then the four decoded quantities as median and interquartile
+range of the equilibrium frames. Both branches are drawn here (filled circles = reference
+start, hollow squares = random start, x = a chain whose single-chain plateau test did not
+pass). The grey band at T = 16 is where the method of judging equilibrium changes.
+This is where the unfolding transition is read off: smooth erosion to T = 500 and then a
+cliff at T = 1000 (TM 0.63 -> 0.25, RMSD 6.3 -> 16.4 A).
+
+**`hd_distributions.png`** -- the protein-G p(q) plot as a distance. One row per temperature.
+Left: the distribution of Hd to the reference over every equilibrium move. Right: the pairwise
+Hamming distance between 200 evenly spaced equilibrium sequences from each chain, which is the
+width of the ensemble itself rather than its distance from one point. The dotted vertical line
+is 95% of 324, where two unrelated sequences sit.
+
+**`chains/<label>.png`** -- one figure per chain, protein-G style: the raw series thin, the
+cumulative mean, and the rolling mean, for U, Hd and acceptance, plus the decoded quantities
+where frames exist. The orange vertical line is where equilibrium is taken to start, and the
+title says which test put it there.
+
+## The tables
+
+- **`equilibrium_status.csv`** -- the per-temperature verdict described above.
+- **`vs_T_chains.csv`** -- per chain at equilibrium: `<U>`, `<Hd>`, acceptance, Var(U)/T^2 and
+  the number of equilibrium moves.
+- **`vs_T_decoded_medians.csv`** -- median decoded RMSD, TM, pLDDT and Rg per temperature and
+  branch.
+
+## Caveats worth keeping in mind
+
+- A chain label ending `.rnd` is a uniform-random start, `.hom` the Drosophila homologue,
+  `.ref` or a bare `T<n>` the human reference; `.c1` is a second reference seed.
+- Below T = 1.5 no homologue chain is run at all. At acceptance 0.010-0.027 a chain starting
+  175 substitutions away cannot cross the distance in any affordable number of moves, and at
+  T = 1 roughly 222 of 324 sites never move. That is a reachability wall, not a sample-size
+  problem, and no amount of time changes it.
+- `data.dat` is gitignored and only `data.dat.gz` is pushed, so a figure made from a freshly
+  pulled repository shows the chain as long as its last gzip, not as long as it really is.

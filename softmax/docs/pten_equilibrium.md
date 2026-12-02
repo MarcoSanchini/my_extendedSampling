@@ -109,6 +109,12 @@ them is stuck.
 the weaker statement: it detects that a chain has stopped moving, never that it stopped in
 the right place.
 
+`hot_sweep.py rhat` computes all of this, and `plot_sweep.py` writes the same verdict per
+temperature to `pten1d5r_study/hot/plots/equilibrium_status.csv` beside the figures. Any
+temperature that ran a single chain is kept out of the main figures and re-drawn under
+`plots/single_chain/`, so every temperature in a main figure is one where an R-hat across two
+starts exists.
+
 `hot_sweep.py rhat` computes all of this. It finds every chain on disk, reads each one's
 start from its own `start.txt`, cuts each at its own MSER plateau, and reports the three
 comparisons side by side rather than pooling them, since pooling lets a frozen chain
@@ -118,7 +124,7 @@ dominate the number and truncates every chain to the shortest partner.
 
 | T | ref | **ref+hom** | n per chain | ref+rnd | ⟨U⟩ hom vs ref |
 |---|---|---|---|---|---|
-| 2 | 1.012 | **1.822** | 75,001 | 149.5 | 483 vs 302 |
+| 2 | 1.012 | **1.822** | 75,001 | 149.5 | 483 vs 302 (390 vs 306 over the last 40,000) |
 | 3 | 1.000 | **1.012** | 208,001 | — | 682 vs 668 |
 | 4 | 1.009 | **1.000** | 205,201 | 276.7 | 1002 vs 1009 |
 | 6 | 1.007 | **1.001** | 143,001 | — | 1551 vs 1557 |
@@ -141,13 +147,20 @@ The reference chains there are only 30,000 moves long, so R-hat is computed on 1
 5092 and 5984 against 5284 and 5747, within 3% of each other. Extending the reference chains
 at T = 24, 32, 48 and 64 would settle these; it costs about two pairs.
 
-**T = 2 fails at 1.822, and this is the interesting failure.** The homologue chain is at
-⟨U⟩ 483 against the reference's 302, and it is *still descending*: its per-25,000-move means
-run 2097, 1525, 1261, 636, 428, 385. It has not stalled, it has not found a second basin —
-it is simply slower than 150,000 moves at acceptance 0.050, exactly the wall described in
-section 3. Extending it to 300,000 should land it, and if it does, T = 2 joins the proven
-set. This is the measurement that tells us where the wall actually bites, which is why T = 2
-was included and T = 1 and T = 1.5 were not.
+**T = 2 fails at 1.822, and it is a real failure, not a slow one.** Read at 25,000-move
+resolution the homologue chain looks like it is still descending (2097, 1525, 1261, 636, 428,
+385), and that is what was first reported here. At 10,000-move resolution it is not: over
+moves 110,000–150,000 its ⟨U⟩ runs 407, 376, 383, 397 and its ⟨Hd⟩ runs 83.1, 84.3, 87.6,
+90.6, against the reference chain's 306 and 76.3. It descends until about move 120,000 and
+then **flattens roughly 25% above the reference in U and 11 substitutions further out in Hd**,
+and R-hat gets *worse* the later the truncation point is taken (1.694 at a 75,000 cut, 2.144
+at 100,000, 2.656 at 120,000, 3.239 at 130,000) — the signature of a chain settling somewhere
+else, not of one still arriving. Acceptance rules out freezing: 0.049–0.057 on the homologue
+chain against 0.050 on the reference, so it is moving as freely as its partner and simply not
+coming closer. So T = 2 is either a genuinely separate basin, or a last stretch much slower
+than anything seen at T = 3 and above. Extending to 300,000 moves distinguishes the two; it
+should no longer be expected to close the gap. This is the measurement that tells us where
+the wall actually bites, which is why T = 2 was included and T = 1 and T = 1.5 were not.
 
 **Either test is applied to U, not to the Hamming distance to the reference.** Above the
 transition Hd saturates: any two melted sequences both sit near Hd 300 of 324, because a

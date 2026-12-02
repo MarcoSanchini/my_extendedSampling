@@ -149,6 +149,49 @@ def ladder_target(T):
 	return float(d["U"][k].mean()), float(d["Hd"][k].mean())
 
 
+def solo_temps(chains):
+	"""Temperatures carrying a single chain.
+
+	One chain can only be judged by its own plateau test (MSER + Geweke + length), and that
+	test passes on a frozen chain that has gone nowhere. R-hat across two overdispersed starts
+	is the test that can fail for the right reason, and it needs a second chain. So these
+	temperatures are kept out of the main figures and re-drawn on their own under
+	single_chain/, and every temperature left in the main figures has at least two chains with
+	its R-hat written in equilibrium_status.csv and in the README.
+	"""
+	by = {}
+	for c in chains:
+		by.setdefault(f"{c.Tf:g}", []).append(c)
+	return {T for T, cs in by.items() if len(cs) < 2}
+
+
+def write_status(chains, out, min_eq, k_tau):
+	"""One row per temperature: which starts ran there, R-hat per pair, and the verdict that
+	decides whether the temperature appears in the main figures. Written next to the figures so
+	a number read off a plot can always be traced back to the test behind it."""
+	import hot_sweep
+	found = hot_sweep.chain_segments(min_eq, k_tau)
+	solo = solo_temps(chains)
+	rows = []
+	for T in sorted({f"{c.Tf:g}" for c in chains}, key=float):
+		by = {k: [seg for _, _, seg in v] for k, v in found.get(T, {}).items()}
+		refs, homs, rnds = by.get("ref", []), by.get("hom", []), by.get("rnd", [])
+		r_hom, n_hom = hot_sweep.rhat_of(refs[:1] + homs[:1])
+		r_ref, _ = hot_sweep.rhat_of(refs)
+		r_rnd, _ = hot_sweep.rhat_of(refs[:1] + rnds[:1])
+		rows.append({"T": float(T), "n_chains": sum(len(v) for v in by.values()) or
+			sum(1 for c in chains if f"{c.Tf:g}" == T),
+			"starts": "+".join(k for k in ("ref", "hom", "rnd") if by.get(k)),
+			"rhat_ref_hom": r_hom, "n_moves": n_hom, "rhat_ref_ref": r_ref, "rhat_ref_rnd": r_rnd,
+			"in_main_figures": T not in solo,
+			"verdict": "single chain, plateau test only" if T in solo else
+				("R-hat(ref,hom) PASS" if np.isfinite(r_hom) and r_hom < 1.05 else
+				("R-hat(ref,hom) NOT YET" if np.isfinite(r_hom) else "two starts, no homologue chain"))})
+	df = pd.DataFrame(rows)
+	df.to_csv(os.path.join(out, "equilibrium_status.csv"), index=False)
+	return df
+
+
 def sweep_chains(min_eq, k_tau):
 	import hot_sweep
 	out = []
@@ -206,7 +249,14 @@ def t_legend(ax, Ts, title="T", starts=("ref", "rnd")):
 # ----------------------------------------------------------------------------- figures
 
 def fig_sweep_traces(chains, out, window):
-	sw = [c for c in chains if c.group == "sweep"]
+	# Reference-started chains only. The random-started ones are left out of this figure and
+	# of sweep_decoded_vs_time on purpose: below T = 64 they are frozen glass (acceptance
+	# 0.004-0.03, tens of accepted moves in a whole window) and above it they sit on their own
+	# branch, which never meets the reference branch until T = 1000. Overlaying them doubled
+	# the number of lines without a comparison being possible, and nothing could be read off
+	# either panel. The two branches are still contrasted in vs_T.png, in hd_distributions.png
+	# and in each chain's own figure under chains/.
+	sw = [c for c in chains if c.group == "sweep" and c.branch != "rnd"]
 	if not sw:
 		return
 	Ts = [c.Tf for c in sw]
@@ -228,9 +278,9 @@ def fig_sweep_traces(chains, out, window):
 		color=INK2)
 	axes[2].set_ylabel(f"acceptance  (rolling, {max(window, 2000)} moves)")
 	axes[2].set_xlabel("move")
-	axes[0].set_title("The hot sweep: every chain against time. A dot marks where its plateau test says "
+	axes[0].set_title("The hot sweep, reference-started chains. A dot marks where the plateau test says "
 		"equilibrium begins.", loc="left", fontsize=9, color=INK)
-	t_legend(axes[1], Ts)
+	t_legend(axes[1], Ts, starts=("ref",))
 	fig.savefig(os.path.join(out, "sweep_traces.png"))
 	plt.close(fig)
 
@@ -247,7 +297,7 @@ def ref_lines(ax, col, base, rand):
 
 
 def fig_decoded_vs_time(chains, sc, out, base, rand):
-	sw = {c.label: c for c in chains if c.group == "sweep"}
+	sw = {c.label: c for c in chains if c.group == "sweep" and c.branch != "rnd"}
 	s = sc[sc.label.isin(sw)]
 	if s.empty:
 		print("[skip] sweep_decoded_vs_time: no decoded frames for the sweep chains yet")
@@ -262,10 +312,10 @@ def fig_decoded_vs_time(chains, sc, out, base, rand):
 				marker="o", ms=2.5, mfc=t_color(c.Tf, Ts) if c.branch == "ref" else "white")
 		ref_lines(ax, col, base, rand)
 		ax.set_ylabel(name)
-	axes[0].set_title("Decoded structure against time. Dashed grey: the reference's own decode; dotted grey: "
-		"a uniform random sequence.", loc="left", fontsize=9, color=INK)
+	axes[0].set_title("Decoded structure against time, reference-started chains. Dashed grey: the reference's "
+		"own decode; dotted grey: a uniform random sequence.", loc="left", fontsize=9, color=INK)
 	axes[-1].set_xlabel("move")
-	t_legend(axes[1], Ts)
+	t_legend(axes[1], Ts, starts=("ref",))
 	fig.savefig(os.path.join(out, "sweep_decoded_vs_time.png"))
 	plt.close(fig)
 
@@ -448,6 +498,64 @@ def fig_alt_convergence(alt, out, window):
 	plt.close(fig)
 
 
+def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=1.5):
+	"""One row per temperature, two panels: U and Hd against move, with every chain that
+	exists there superposed -- the reference-started chains and the homologue-started one.
+
+	This is the equilibrium evidence in one picture. The two starts approach from opposite
+	sides: the reference begins at U = 0 and Hd = 0 and climbs, the homologue begins far
+	above in U at Hd 175 and falls. Where the two traces end up on top of each other, the
+	distribution does not depend on where the chain started, which is what equilibrium
+	means. R-hat over the post-plateau windows is printed on each row; a shaded span marks
+	each chain's own plateau.
+
+	Temperatures at or below t_min are left out: no homologue chain is run there, because at
+	acceptance 0.010-0.027 a chain starting 175 substitutions away cannot arrive.
+	"""
+	import hot_sweep
+	found = hot_sweep.chain_segments(min_eq, k_tau)
+	rows = sorted((T for T, by in found.items() if "hom" in by and float(T) > t_min), key=float)
+	if not rows:
+		return
+	fig, axes = plt.subplots(len(rows), 2, figsize=(11, 2.1 * len(rows)), squeeze=False)
+	for r, T in enumerate(rows):
+		by = found[T]
+		rh, n = hot_sweep.rhat_of([by["ref"][0][2], by["hom"][0][2]] if "ref" in by else [])
+		for kind in ("ref", "hom"):
+			for i, (run, p, _) in enumerate(by.get(kind, [])):
+				d = Chain(f"T{T}.{kind}", T, kind, "pair", run, p["plateau_at"], p["ok"]).d
+				st, m = STYLE[kind], d["move"]
+				for col, (key, _lab) in enumerate((("U", ""), ("Hd", ""))):
+					ax = axes[r][col]
+					ax.plot(m, rolling(d[key], window), color=st["color"], ls=st["ls"], lw=1.3,
+						alpha=1.0 if i == 0 else 0.45,
+						label=st["label"] if (col == 0 and i == 0) else None)
+					if i == 0:
+						ax.axvspan(p["plateau_at"], m[-1], color=st["color"], alpha=0.05, lw=0)
+		axes[r][0].set_yscale("log")
+		axes[r][0].set_ylabel(f"T = {T}\nU", fontsize=9)
+		axes[r][1].set_ylabel("Hd to reference", fontsize=8)
+		verdict = "-" if not np.isfinite(rh) else f"{rh:.3f}"
+		ok = np.isfinite(rh) and rh < 1.05
+		axes[r][0].set_title(f"R-hat(ref, hom) = {verdict}" + (f" on {n} moves" if n else "")
+			+ ("   PASS" if ok else ("   not yet" if np.isfinite(rh) else "")),
+			loc="left", fontsize=8, color=INK if ok else RND_C)
+		if r == 0:
+			axes[r][0].legend(loc="upper right", fontsize=8)
+		for col in (0, 1):
+			if r < len(rows) - 1:
+				axes[r][col].set_xlabel("")
+			else:
+				axes[r][col].set_xlabel("move")
+	fig.suptitle("Convergence from two starts. Blue: from the human reference, climbing. "
+		"Aqua: from the Drosophila\nhomologue 175 substitutions away, falling. Shaded: each "
+		"chain's own plateau. Faint: further reference seeds.",
+		x=0.01, ha="left", fontsize=9.5, color=INK)
+	fig.tight_layout(rect=(0, 0, 1, 0.985))
+	fig.savefig(os.path.join(out, "convergence_pairs.png"))
+	plt.close(fig)
+
+
 def fig_chain(c, sc, out, window):
 	"""One chain, protein G style (plot_run.py): raw thin, cumulative mean, rolling mean."""
 	m = c.d["move"]
@@ -491,6 +599,8 @@ def main():
 	ap.add_argument("--k-tau", type=float, default=20.0)
 	ap.add_argument("--no-chain-figs", action="store_true")
 	ap.add_argument("--no-alt", action="store_true", help="skip the homologue-started chains")
+	ap.add_argument("--pairs-t-min", type=float, default=1.5,
+		help="convergence_pairs.png covers temperatures above this")
 	ap.add_argument("--seed", type=int, default=0)
 	a = ap.parse_args()
 	os.makedirs(a.out_dir, exist_ok=True)
@@ -510,13 +620,42 @@ def main():
 		rr = ctl[ctl.label == "rand"]
 		rand = {c: float(rr[c].median()) for c, _ in DECODED if c in rr and len(rr) and rr[c].notna().any()}
 
+	status = write_status(chains, a.out_dir, a.min_eq, a.k_tau)
+	solo = solo_temps(chains)
+	main, only_one = [c for c in chains if f"{c.Tf:g}" not in solo], [c for c in chains if f"{c.Tf:g}" in solo]
+	if only_one:
+		print("single chain, so out of the main figures and into single_chain/: "
+			+ ", ".join(c.label for c in only_one))
+	passed = [f"{r.T:g}" for r in status.itertuples() if r.verdict == "R-hat(ref,hom) PASS"]
+	print("R-hat(ref, hom) < 1.05 at T = " + (", ".join(passed) if passed else "nowhere"))
+
 	fig_alt_convergence(alt, a.out_dir, a.window)
-	fig_sweep_traces(chains, a.out_dir, a.window)
-	fig_decoded_vs_time(chains, sc, a.out_dir, base, rand)
-	fig_vs_T(chains, sc, a.out_dir, base, rand)
-	fig_hd_distributions(chains, a.out_dir, a.n_seq, a.seed)
+	fig_convergence_pairs(a.out_dir, a.window, a.min_eq, a.k_tau, a.pairs_t_min)
+	fig_sweep_traces(main, a.out_dir, a.window)
+	fig_decoded_vs_time(main, sc, a.out_dir, base, rand)
+	fig_vs_T(main, sc, a.out_dir, base, rand)
+	fig_hd_distributions(main, a.out_dir, a.n_seq, a.seed)
+	if only_one:
+		solo_dir = os.path.join(a.out_dir, "single_chain")
+		os.makedirs(solo_dir, exist_ok=True)
+		with open(os.path.join(solo_dir, "README.md"), "w") as f:
+			f.write("# Temperatures with a single chain\n\n"
+				"These ran one chain only, so there is no second start to compute R-hat against and\n"
+				"the only evidence of equilibrium is the chain's own plateau test -- which a frozen\n"
+				"chain also passes. They are therefore kept out of the figures in the folder above, so\n"
+				"that every temperature in those is one where R-hat across two starts was computed.\n\n"
+				+ "".join(f"- `{c.label}`  T = {c.T}, {c.group}, "
+					f"{'plateau test passed' if c.eq_ok else 'plateau test NOT passed: ' + c.note}\n"
+					for c in only_one)
+				+ "\nTo bring one into the main set, run a homologue-started partner at that "
+				"temperature\n(`hot_sweep.py`/`run_nsites.py --start "
+				"pten1d5r_study/alt_start/start_homolog.txt`) and re-plot.\n")
+		fig_hd_distributions(only_one, solo_dir, a.n_seq, a.seed)
+		if not a.no_chain_figs:
+			for c in only_one:
+				fig_chain(c, sc, solo_dir, a.window)
 	if not a.no_chain_figs:
-		for c in chains:
+		for c in main:
 			fig_chain(c, sc, a.out_dir, a.window)
 	print(f"Figures -> {a.out_dir}")
 

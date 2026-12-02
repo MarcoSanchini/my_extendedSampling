@@ -366,6 +366,38 @@ def all_chains():
 	return out
 
 
+def chain_segments(min_eq=1000, k_tau=20.0, Ts=None):
+	"""{T: {kind: [(run, plateau, U past the plateau)]}} for every chain on disk.
+
+	Each chain is cut at its OWN MSER plateau, never a shared burn-in fraction: a homologue
+	chain relaxes DOWNWARD in U and a reference chain upward, over different numbers of
+	moves. Shared by `rhat` and by plot_sweep's convergence figure so the figure and the
+	number can never disagree.
+	"""
+	out = {}
+	for T, rows in all_chains().items():
+		if Ts and T not in Ts:
+			continue
+		for label, run, kind in rows:
+			p = plateau(run, min_eq=min_eq, k_tau=k_tau)
+			if p is None:
+				continue
+			got = load_U(run)
+			seg = got[1][got[0] >= p["plateau_at"]]
+			if len(seg) >= 100:
+				out.setdefault(T, {}).setdefault(kind, []).append((run, p, seg))
+	return out
+
+
+def rhat_of(segs):
+	"""R-hat over equal-length tails of these segments, and the length used."""
+	from analyze_nsites import rhat
+	if len(segs) < 2:
+		return float("nan"), 0
+	n = min(len(x) for x in segs)
+	return rhat([x[-n:] for x in segs]), n
+
+
 def cmd_rhat(args):
 	"""Gelman-Rubin R-hat on U, reported per starting point rather than pooled.
 
@@ -389,15 +421,9 @@ def cmd_rhat(args):
 	defined for equal-length chains -- so a short partner costs resolution, which is why the
 	columns are computed separately instead of pooling everything into one number.
 	"""
-	from analyze_nsites import rhat
-	found = all_chains()
-	want = [t for t in sorted(found, key=float) if not args.T or t in args.T]
-
-	def rh(segs):
-		if len(segs) < 2:
-			return float("nan"), 0
-		n = min(len(x) for x in segs)
-		return rhat([x[-n:] for x in segs]), n
+	found = chain_segments(args.min_eq, args.k_tau, set(args.T) if args.T else None)
+	want = sorted(found, key=float)
+	rh = rhat_of
 
 	print("# R-hat on U. Each chain cut at its own MSER plateau, then truncated to a common")
 	print("# length. ref = reference start (seeds 100/101), hom = homologue (Drosophila, Hd 175),")
@@ -406,15 +432,7 @@ def cmd_rhat(args):
 	print("# chain below T = 64 and can never become a positive result.")
 	print(f"{'T':>6s} {'chains':>18s} {'ref':>8s} {'ref+hom':>9s} {'n':>8s} {'ref+rnd':>9s}  <U> by start")
 	for T in want:
-		by = {}
-		for label, run, kind in found[T]:
-			p = plateau(run, min_eq=args.min_eq, k_tau=args.k_tau)
-			if p is None:
-				continue
-			got = load_U(run)
-			seg = got[1][got[0] >= p["plateau_at"]]
-			if len(seg) >= 100:
-				by.setdefault(kind, []).append(seg)
+		by = {k: [seg for _, _, seg in v] for k, v in found[T].items()}
 		if not by:
 			print(f"{T:>6s} {'no usable chain':>18s}")
 			continue

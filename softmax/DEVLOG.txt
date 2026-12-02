@@ -8208,8 +8208,15 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   hold only 30000 moves, so R-hat runs on 17701 and 27801 and a short window inflates it;
   the <U> values agree within 3%. Extending equil/T32, equil/T64, hot/T24 and hot/T48
   chain0 to 150000 (about two pairs) would settle them.
-  T = 2 fails at 1.822 and is STILL DESCENDING -- per-25000-move <U> 2097, 1525, 1261, 636,
-  428, 385 against the reference's 302. Not a second basin, just slower than 150000 moves at
-  acceptance 0.050; extend to 300000. This is the measurement T = 2 was included for.
+  T = 2 fails at 1.822. CORRECTION, same day, at finer resolution: it is NOT still
+  descending. Per-10000-move <U> over moves 110000-150000 is 407, 376, 383, 397 and <Hd> is
+  83.1, 84.3, 87.6, 90.6, against the reference's 306 and 76.3 -- it descends to about move
+  120000 and then FLATTENS ~25% above the reference in U, 11 further out in Hd. R-hat gets
+  WORSE with a later cut (1.694 at 75000, 2.144 at 100000, 2.656 at 120000, 3.239 at 130000),
+  which is a chain settling elsewhere, not one arriving. Not frozen either: acceptance
+  0.049-0.057 vs 0.050 on the reference. So T = 2 is a candidate SECOND BASIN, or a last
+  stretch far slower than T >= 3; extending to 300000 distinguishes them but should not be
+  expected to close the gap. The earlier per-25000-move read (2097, 1525, 1261, 636, 428,
+  385) was too coarse to see the flattening. This is the measurement T = 2 was included for.
   Write-up: docs/pten_equilibrium.md (MSER, Geweke, the length rule, where R-hat fits, the
   frozen random starts, the two basins, and what each temperature can claim).
