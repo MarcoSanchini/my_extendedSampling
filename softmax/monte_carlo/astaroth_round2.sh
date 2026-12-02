@@ -86,6 +86,13 @@ fi
      # $(launch ...) would capture the echoes below as well as the pid, and `wait` would then
      # be handed a block of text instead of a process. That is exactly what happened on the
      # first run: every wait failed, so all eight chains started at once and filled the card.
+gzip_all() {  # every alt chain that has data, so a push mid-run is readable
+	local out
+	for out in pten1d5r_study/alt_ref/T*/chain0; do
+		[ -f "$out/data.dat" ] && gzip -kf "$out/data.dat"
+	done
+}
+
 LAUNCHED_PID=""
 launch() {  # T target_moves
 	local T=$1 target=$2 out="pten1d5r_study/alt_ref/T$1/chain0" flag="--start $START"
@@ -139,15 +146,18 @@ if [ "$DO_A" = 1 ]; then
 		# and leave a single chain waiting alone while the next pair starts.
 		if [ ${#pids[@]} -ge 2 ]; then
 			wait "${pids[@]}"; pids=(); echo "  pair done $(date +%H:%M)"
+			# Gzip after EVERY pair, not only at the end: data.dat is gitignored and only
+			# the .gz is pushed, so without this a mid-run push carries a stale .gz and the
+			# finished chains cannot be read at all. That happened on 2 December.
+			gzip_all
 		fi
 	done
-	[ ${#pids[@]} -gt 0 ] && { wait "${pids[@]}"; echo "  last job done $(date +%H:%M)"; }
+	[ ${#pids[@]} -gt 0 ] && { wait "${pids[@]}"; echo "  last job done $(date +%H:%M)"; gzip_all; }
 
 	echo; echo "== Part A results"
 	for spec in "${PART_A[@]}"; do
 		set -- $spec
 		out="pten1d5r_study/alt_ref/T$1/chain0"
-		[ -f "$out/data.dat" ] && gzip -kf "$out/data.dat"
 		echo "-- T=$1"; grep -E '^(T|seed|ref|wall_total_s) ' "$out/run_info.txt" 2>/dev/null \
 			|| echo "   no run_info.txt: the chain did not finish"
 	done

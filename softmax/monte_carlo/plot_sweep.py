@@ -62,10 +62,18 @@ LADDER_DIR = {"1": "equil_ref", "1.5": "equil_ref", "2": "equil_ref", "4": "equi
 RAMP = ["#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac",
 	"#0f4a96", "#0e3d7e"]
 T_CMAP = LinearSegmentedColormap.from_list("T", RAMP)
-REF_C, RND_C = "#257de0", "#f47230"
+# Categorical slots 1, 2 and 3 of the validated palette, in fixed order. The three together
+# pass the all-pairs CVD and normal-vision floors in light mode (worst dE 12.6 and 23.0);
+# orange and aqua sit below 3:1 on white, so the legend and the dash patterns carry the
+# identity as well as the colour.
+REF_C, RND_C, HOM_C = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 STYLE = {"ref": dict(ls="-", color=REF_C, label="reference start"),
-	"rnd": dict(ls="--", color=RND_C, label="random start")}
+	"rnd": dict(ls="--", color=RND_C, label="random start"),
+	# The homologue start is a third identity, so it takes the third categorical slot and
+	# its own dash pattern; the dash matters because the three are read against each other
+	# in print and by colour-blind readers.
+	"hom": dict(ls="-.", color=HOM_C, label="homologue start")}
 
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
 	"ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
@@ -103,6 +111,42 @@ def ladder_chains():
 				continue
 			out.append(Chain(f"T{T}" + ("" if c == 0 else ".c1"), T, "ref", "ladder", run, T_EQ[T], True))
 	return out
+
+
+def alt_chains(min_eq, k_tau):
+	"""The homologue-started chains in alt_ref/. Their equilibrium start is their own MSER
+	cut, as for the sweep: a homologue chain relaxes DOWNWARD in U, so the ladder's t_eq,
+	measured on chains relaxing upward from the reference, does not apply to them."""
+	import hot_sweep
+	out = []
+	for T, rows in hot_sweep.all_chains().items():
+		for label, run, kind in rows:
+			if kind != "hom":
+				continue
+			p = hot_sweep.plateau(run, min_eq, k_tau)
+			if p is None:
+				continue
+			out.append(Chain(f"T{T}.hom", T, "hom", "alt", run, p["plateau_at"], p["ok"],
+				"" if p["ok"] else p["why"]))
+	return sorted(out, key=lambda c: c.Tf)
+
+
+def ladder_target(T):
+	"""The reference-started chain's equilibrium <U> and <Hd> at this temperature, which is
+	what a homologue chain has to arrive at. None if the ladder has no chain there."""
+	from analyze_nsites import data_file, read_data
+	key = f"{float(T):g}"
+	if key not in LADDER_DIR:
+		return None
+	run = os.path.join(MONTE_CARLO_DIR, STUDY, LADDER_DIR[key], f"T{key}", "chain0")
+	path = data_file(run) if os.path.isdir(run) else None
+	if path is None:
+		return None
+	d = read_data(path)
+	k = d["move"] >= T_EQ[key]
+	if k.sum() < 100:
+		return None
+	return float(d["U"][k].mean()), float(d["Hd"][k].mean())
 
 
 def sweep_chains(min_eq, k_tau):
@@ -149,11 +193,13 @@ def t_color(T, Ts):
 	return T_CMAP(norm(T)) if max(Ts) > min(Ts) else REF_C
 
 
-def t_legend(ax, Ts, title="T"):
+def t_legend(ax, Ts, title="T", starts=("ref", "rnd")):
+	"""Temperature swatches, plus a line-style key for whichever starts the figure shows.
+	`starts` is explicit because a figure with only one kind of start must not claim two."""
 	from matplotlib.lines import Line2D
 	h = [Line2D([], [], color=t_color(float(T), Ts), lw=2) for T in sorted(set(Ts))]
-	h += [Line2D([], [], color=INK2, ls="-", lw=1.5), Line2D([], [], color=INK2, ls="--", lw=1.5)]
-	labs = [f"{T:g}" for T in sorted(set(Ts))] + ["reference start", "random start"]
+	h += [Line2D([], [], color=INK2, ls=STYLE[k]["ls"], lw=1.5) for k in starts]
+	labs = [f"{T:g}" for T in sorted(set(Ts))] + [STYLE[k]["label"] for k in starts]
 	ax.legend(h, labs, title=title, loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title_fontsize=8)
 
 
@@ -368,6 +414,40 @@ def fig_hd_distributions(chains, out, n_seq, seed):
 	plt.close(fig)
 
 
+def fig_alt_convergence(alt, out, window):
+	"""Does a chain started 175 substitutions away arrive where the reference-started chain
+	already sits? One line per temperature, with that chain's equilibrium level as a dashed
+	rule in the same colour. Needs no decode, so it can be looked at while the runs are
+	still going."""
+	if not alt:
+		return
+	Ts = [c.Tf for c in alt]
+	fig, axes = plt.subplots(2, 1, figsize=(9, 6.5), sharex=True)
+	for c in alt:
+		col = t_color(c.Tf, Ts)
+		m = c.d["move"]
+		axes[0].plot(m, rolling(c.d["U"], window), color=col, lw=1.4)
+		axes[1].plot(m, rolling(c.d["Hd"], window), color=col, lw=1.4)
+		tgt = ladder_target(c.T)
+		if tgt:
+			axes[0].axhline(tgt[0], color=col, ls=":", lw=1.1)
+			axes[1].axhline(tgt[1], color=col, ls=":", lw=1.1)
+		i = np.searchsorted(m, c.eq_start)
+		if c.eq_ok and i < len(m):
+			axes[0].plot(m[i], rolling(c.d["U"], window)[max(i, window - 1)], "o", ms=5,
+				color=col, mfc="white", mew=1.4)
+	axes[0].set_yscale("log")
+	axes[0].set_ylabel(f"U  (rolling mean, {window} moves)")
+	axes[1].set_ylabel("Hd to the reference")
+	axes[1].set_xlabel("move")
+	axes[0].set_title("Chains started from the Drosophila homologue, Hd 175 from the reference.\n"
+		"Dotted: where the reference-started chain sits at equilibrium. A hollow dot marks the "
+		"plateau.", loc="left", fontsize=9, color=INK)
+	t_legend(axes[1], Ts, starts=())
+	fig.savefig(os.path.join(out, "alt_convergence.png"))
+	plt.close(fig)
+
+
 def fig_chain(c, sc, out, window):
 	"""One chain, protein G style (plot_run.py): raw thin, cumulative mean, rolling mean."""
 	m = c.d["move"]
@@ -410,11 +490,13 @@ def main():
 	ap.add_argument("--min-eq", type=int, default=1000)
 	ap.add_argument("--k-tau", type=float, default=20.0)
 	ap.add_argument("--no-chain-figs", action="store_true")
+	ap.add_argument("--no-alt", action="store_true", help="skip the homologue-started chains")
 	ap.add_argument("--seed", type=int, default=0)
 	a = ap.parse_args()
 	os.makedirs(a.out_dir, exist_ok=True)
 
-	chains = ([] if a.no_ladder else ladder_chains()) + sweep_chains(a.min_eq, a.k_tau)
+	alt = [] if a.no_alt else alt_chains(a.min_eq, a.k_tau)
+	chains = ([] if a.no_ladder else ladder_chains()) + sweep_chains(a.min_eq, a.k_tau) + alt
 	print(f"{len(chains)} chains: " + ", ".join(c.label + ("" if c.eq_ok else "(not eq.)") for c in chains))
 	sc = read_scores(a.scores, chains)
 	# Single quotes inside: nesting the same quote in an f-string needs Python 3.12,
@@ -428,6 +510,7 @@ def main():
 		rr = ctl[ctl.label == "rand"]
 		rand = {c: float(rr[c].median()) for c, _ in DECODED if c in rr and len(rr) and rr[c].notna().any()}
 
+	fig_alt_convergence(alt, a.out_dir, a.window)
 	fig_sweep_traces(chains, a.out_dir, a.window)
 	fig_decoded_vs_time(chains, sc, a.out_dir, base, rand)
 	fig_vs_T(chains, sc, a.out_dir, base, rand)
