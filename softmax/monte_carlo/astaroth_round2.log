@@ -18,3 +18,6 @@ NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23558 MiB
   pair done 07:59
   launch T=32 -> pten1d5r_study/alt_ref/T32/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
   launch T=64 -> pten1d5r_study/alt_ref/T64/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  pair done 14:16
+  launch T=24 -> pten1d5r_study/alt_ref/T24/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  launch T=48 -> pten1d5r_study/alt_ref/T48/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
