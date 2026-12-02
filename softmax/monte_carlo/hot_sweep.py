@@ -323,6 +323,114 @@ def cmd_run(args):
 	cmd_status(args)
 
 
+# ----------------------------------------------------------------------------- rhat (CPU)
+
+START_KIND = [("reference", "ref"), ("random", "rnd"), ("alt_start", "hom")]
+
+
+def start_kind(run):
+	"""How a chain was started, from its own start.txt: ref, rnd, hom, or warm (started from
+	another chain's checkpoint). Read rather than inferred from the directory, because
+	equil/ holds reference starts at some temperatures and random ones at others."""
+	path = os.path.join(run, "start.txt")
+	if not os.path.isfile(path):
+		return "?"
+	with open(path) as f:
+		head = f.readline()
+	for needle, kind in START_KIND:
+		if needle in head:
+			return kind
+	return "warm"
+
+
+def all_chains():
+	"""Every chain on disk, as {T: [(label, run, kind)]}, from pars.txt's own T."""
+	import glob
+	from analyze_nsites import data_file
+	out = {}
+	for run in sorted(glob.glob(os.path.join(MONTE_CARLO_DIR, STUDY, "*", "T*", "chain*"))):
+		pars = os.path.join(run, "pars.txt")
+		if not os.path.isfile(pars) or data_file(run) is None:
+			continue
+		T = None
+		with open(pars) as f:
+			for line in f:
+				if line.startswith("T "):
+					T = f"{float(line.split()[1]):g}"
+					break
+		if T is None:
+			continue
+		rel = os.path.relpath(run, os.path.join(MONTE_CARLO_DIR, STUDY))
+		kind = start_kind(run)
+		out.setdefault(T, []).append((f"{rel.split(os.sep)[0]}/{os.path.basename(run)}.{kind}", run, kind))
+	return out
+
+
+def cmd_rhat(args):
+	"""Gelman-Rubin R-hat on U, reported per starting point rather than pooled.
+
+	R-hat only means something when the chains START FAR APART relative to the target: that
+	is the point of Gelman and Rubin (1992), and it is why the homologue-started chains
+	matter. Three columns, because they answer three different questions:
+
+	  ref     two or more reference starts, different seeds. Clean, and blind to the basin:
+	          they begin in the same place, so they agree for reasons unrelated to equilibrium.
+	  ref+hom THE NUMBER TO QUOTE. A reference chain against the homologue chain, which
+	          begins 175 substitutions away on the folded branch and relaxes DOWNWARD in U
+	          while the reference relaxes upward. Overdispersed in the sense Gelman and Rubin
+	          require.
+	  ref+rnd Reported for completeness and never as evidence of convergence. Below T = 64
+	          the random chain is frozen (acceptance 0.004-0.03), so this is a true negative
+	          that cannot become a positive however long it runs.
+
+	Each chain is cut at its OWN MSER plateau, never at a shared burn-in fraction, because
+	the transients run in opposite directions and take different numbers of moves. The chains
+	in each comparison are then truncated from the end to a common length, since R-hat is
+	defined for equal-length chains -- so a short partner costs resolution, which is why the
+	columns are computed separately instead of pooling everything into one number.
+	"""
+	from analyze_nsites import rhat
+	found = all_chains()
+	want = [t for t in sorted(found, key=float) if not args.T or t in args.T]
+
+	def rh(segs):
+		if len(segs) < 2:
+			return float("nan"), 0
+		n = min(len(x) for x in segs)
+		return rhat([x[-n:] for x in segs]), n
+
+	print("# R-hat on U. Each chain cut at its own MSER plateau, then truncated to a common")
+	print("# length. ref = reference start (seeds 100/101), hom = homologue (Drosophila, Hd 175),")
+	print("# rnd = uniform random, warm = started from another chain's checkpoint.")
+	print("# QUOTE THE ref+hom COLUMN. 'ref' alone cannot see a basin; 'ref+rnd' is a frozen")
+	print("# chain below T = 64 and can never become a positive result.")
+	print(f"{'T':>6s} {'chains':>18s} {'ref':>8s} {'ref+hom':>9s} {'n':>8s} {'ref+rnd':>9s}  <U> by start")
+	for T in want:
+		by = {}
+		for label, run, kind in found[T]:
+			p = plateau(run, min_eq=args.min_eq, k_tau=args.k_tau)
+			if p is None:
+				continue
+			got = load_U(run)
+			seg = got[1][got[0] >= p["plateau_at"]]
+			if len(seg) >= 100:
+				by.setdefault(kind, []).append(seg)
+		if not by:
+			print(f"{T:>6s} {'no usable chain':>18s}")
+			continue
+		refs, homs, rnds = by.get("ref", []), by.get("hom", []), by.get("rnd", [])
+		r_ref, _ = rh(refs)
+		r_hom, n_hom = rh(refs[:1] + homs[:1])
+		r_rnd, _ = rh(refs[:1] + rnds[:1])
+		have = " ".join(f"{k}x{len(v)}" for k, v in sorted(by.items()))
+		means = " ".join(f"{k}:{np.mean([x.mean() for x in v]):.0f}" for k, v in sorted(by.items()))
+		fmt = lambda v: "-" if not np.isfinite(v) else f"{v:.3f}"
+		print(f"{T:>6s} {have:>18s} {fmt(r_ref):>8s} {fmt(r_hom):>9s} "
+			f"{(n_hom or '-'):>8} {fmt(r_rnd):>9s}  {means}")
+	print("\n# R-hat < 1.05 is the usual cut, < 1.01 for a published number. A blank column means")
+	print("# that comparison has no chain pair at that temperature.")
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	sub = ap.add_subparsers(dest="cmd", required=True)
@@ -340,6 +448,10 @@ def main():
 		help="run only these chains, by label (T64.ref T96.rnd ...); everything else is left alone")
 	r.add_argument("--skip", nargs="+", metavar="LABEL",
 		help="run everything except these, e.g. the frozen random chains T16.rnd T32.rnd")
+	h = sub.add_parser("rhat", help="Gelman-Rubin R-hat across every chain that exists at each T")
+	h.add_argument("--T", nargs="+", help="only these temperatures, e.g. 3 4 16")
+	h.add_argument("--min-eq", type=int, default=1000)
+	h.add_argument("--k-tau", type=float, default=20.0)
 	f = sub.add_parser("frames", help="whole-chain frames of every sweep chain, for energy_vs_rmsd.py score")
 	f.add_argument("--per-chain", type=int, default=100)
 	f.add_argument("--out", default=os.path.join(MONTE_CARLO_DIR, STUDY, "hot", "frames.tsv"))
@@ -347,7 +459,7 @@ def main():
 	sys.path.insert(0, MONTE_CARLO_DIR)
 	for p in ("../code", "../code/tests", "../../customs"):
 		sys.path.insert(1, os.path.abspath(os.path.join(MONTE_CARLO_DIR, p)))
-	{"run": cmd_run, "status": cmd_status, "frames": cmd_frames}[a.cmd](a)
+	{"run": cmd_run, "status": cmd_status, "frames": cmd_frames, "rhat": cmd_rhat}[a.cmd](a)
 
 
 if __name__ == "__main__":
