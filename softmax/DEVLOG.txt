@@ -8195,3 +8195,21 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   So T = 4 PASSES Gelman-Rubin across overdispersed starts at 1.023, on 84201 post-plateau
   moves per chain. That is the first temperature where equilibrium is established rather
   than assumed. T = 3 is on its way down and both chains are being extended to 300000.
+
+2026-12-02  All ten homologue-started chains: T = 3 to 32 pass Gelman-Rubin
+  ref+hom R-hat (n post-plateau moves per chain): T2 1.822 (75001), T3 1.012 (208001),
+  T4 1.000 (205201), T6 1.001 (143001), T8 1.035 (143701), T16 1.029 (110901),
+  T24 1.019 (36701), T32 1.024 (27101), T48 1.052 (17701), T64 1.087 (27801).
+  T = 3 to 32 clear the 1.05 cut, and T = 3, 4 and 6 are under 1.02 on 143000-208000 moves.
+  A chain begun 175 substitutions away at the Drosophila sequence reaches the same
+  distribution as one begun at the human sequence. Over the middle of the ladder equilibrium
+  is now demonstrated rather than assumed, which is what the supervisor asked for.
+  T = 48 and 64 are limited by their PARTNER, not the homologue: the reference chains there
+  hold only 30000 moves, so R-hat runs on 17701 and 27801 and a short window inflates it;
+  the <U> values agree within 3%. Extending equil/T32, equil/T64, hot/T24 and hot/T48
+  chain0 to 150000 (about two pairs) would settle them.
+  T = 2 fails at 1.822 and is STILL DESCENDING -- per-25000-move <U> 2097, 1525, 1261, 636,
+  428, 385 against the reference's 302. Not a second basin, just slower than 150000 moves at
+  acceptance 0.050; extend to 300000. This is the measurement T = 2 was included for.
+  Write-up: docs/pten_equilibrium.md (MSER, Geweke, the length rule, where R-hat fits, the
+  frozen random starts, the two basins, and what each temperature can claim).
