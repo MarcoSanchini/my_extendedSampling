@@ -195,3 +195,95 @@ wall_total_s 22814.6
 == round 7, Thu Dec  3 10:46:49 2026: 2 chains to run, two at a time
   launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 290000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
   launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 290000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Thu Dec  3 11:38:10 2026
+  T96.ref    at 290000 -> 300000: U still drifting (Geweke z -2.5)
+  T500.ref   at 290000 -> 300000: U still drifting (Geweke z -4.6)
+== round 8, Thu Dec  3 11:38:15 2026: 2 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 300000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 300000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Thu Dec  3 12:04:17 2026
+  T96.ref    EQUILIBRATED at 300000 moves: plateau from 1400, 298601 moves past it = 236 tau_U, <U> 7435 +- 43
+  T500.ref   STOPPED at the cap of 300000 moves, not equilibrated: U still drifting (Geweke z -4.4)
+
+== sweep finished Thu Dec  3 12:04:22 2026
+
+chain        moves  plateau  past it  tau_U  N_eff  Geweke       <U>   s.e.   <Hd>    acc  verdict
+T16.ref     129000    18100   110901   1783   62.2   -0.36      2946     19  250.1  0.297  EQUILIBRATED
+T16.rnd      30000    14900    15101   2128    7.1  +11.32     45694    153  306.5  0.004  U still drifting (Geweke z +11.3); 15101 moves past the plateau, 42560 wanted
+T24.ref      70000     2900    67101   2752   24.4   -0.88      3653     44  258.8  0.343  EQUILIBRATED
+T24.rnd    (not run yet)
+T32.ref      30000     2900    27101    652   41.6   +0.82      4184     38  267.0  0.374  EQUILIBRATED
+T32.rnd      30000    15000    15001   2111    7.1   +5.68     44915    137  306.6  0.011  plateau not found (cut pinned at half the chain); U still drifting (Geweke z +5.7); 15001 moves past the plateau, 42212 wanted
+T48.ref      30000    12300    17701    303   58.4   +0.92      5284     31  272.4  0.406  EQUILIBRATED
+T48.rnd    (not run yet)
+T64.ref      30000     2200    27801    263  105.8   -1.24      5747     38  271.0  0.449  EQUILIBRATED
+T64.rnd     206000    85700   120301   5193   23.2   +1.76     38468     97  303.9  0.030  EQUILIBRATED
+T96.ref     300000     1400   298601   1263  236.4   -1.80      7435     43  279.7  0.489  EQUILIBRATED
+T96.rnd     250000    73200   176801   4902   36.1   +1.74     40763    118  305.8  0.131  EQUILIBRATED
+T128.ref    150000     2900   147101    947  155.3   -0.88      8769     62  283.9  0.516  EQUILIBRATED
+T128.rnd     78500    31500    47001   2250   20.9   +0.96     43987    164  307.5  0.399  EQUILIBRATED
+T192.ref     90000     1900    88101   1912   46.1   -1.54     11389    165  286.1  0.551  EQUILIBRATED
+T192.rnd    300000    98800   201201   9626   20.9   +3.31     36236    284  305.8  0.448  U still drifting (Geweke z +3.3)
+T316.ref     74000     7200    66801   2969   22.5   -1.71     16444    392  290.2  0.576  EQUILIBRATED
+T316.rnd     50000     6900    43101   1724   25.0   +1.60     40031    288  306.1  0.600  EQUILIBRATED
+T500.ref    300000     3100   296901   3702   80.2   -4.37     24207    358  296.1  0.572  U still drifting (Geweke z -4.4)
+T500.rnd     30000     1700    28301    426   66.5   +0.12     53175    226  307.3  0.629  EQUILIBRATED
+T700.ref    110000     6600   103401   1900   54.4   -1.54     31175    509  298.5  0.569  EQUILIBRATED
+T700.rnd     30000     1200    28801    339   85.0   +0.29     54251    236  308.6  0.517  EQUILIBRATED
+T1000.ref    31500    11600    19901    985   20.2   -0.36     44244    740  299.2  0.532  EQUILIBRATED
+T1000.rnd    50000    10400    39601   1071   37.0   -0.08     55085    509  307.0  0.565  EQUILIBRATED
+
+The two starts at each T: where both exist, do they agree? |gap| / s.e. below 3 means they do.
+  T=   16  <U> reference start     2946  random start    45694  gap   +42748 = +277.6 s.e.  APART
+  T=   32  <U> reference start     4184  random start    44915  gap   +40731 = +287.1 s.e.  APART
+  T=   64  <U> reference start     5747  random start    38468  gap   +32722 = +314.8 s.e.  APART
+  T=   96  <U> reference start     7435  random start    40763  gap   +33328 = +265.5 s.e.  APART
+  T=  128  <U> reference start     8769  random start    43987  gap   +35219 = +201.2 s.e.  APART
+  T=  192  <U> reference start    11389  random start    36236  gap   +24847 =  +75.6 s.e.  APART
+  T=  316  <U> reference start    16444  random start    40031  gap   +23587 =  +48.5 s.e.  APART
+  T=  500  <U> reference start    24207  random start    53175  gap   +28968 =  +68.4 s.e.  APART
+  T=  700  <U> reference start    31175  random start    54251  gap   +23076 =  +41.1 s.e.  APART
+  T= 1000  <U> reference start    44244  random start    55085  gap   +10840 =  +12.1 s.e.  APART
+
+===== status
+Thu  3 Dec 12:04:41 CET 2026
+chain        moves  plateau  past it  tau_U  N_eff  Geweke       <U>   s.e.   <Hd>    acc  verdict
+T16.ref     129000    18100   110901   1783   62.2   -0.36      2946     19  250.1  0.297  EQUILIBRATED
+T16.rnd      30000    14900    15101   2128    7.1  +11.32     45694    153  306.5  0.004  U still drifting (Geweke z +11.3); 15101 moves past the plateau, 42560 wanted
+T24.ref      70000     2900    67101   2752   24.4   -0.88      3653     44  258.8  0.343  EQUILIBRATED
+T24.rnd    (not run yet)
+T32.ref      30000     2900    27101    652   41.6   +0.82      4184     38  267.0  0.374  EQUILIBRATED
+T32.rnd      30000    15000    15001   2111    7.1   +5.68     44915    137  306.6  0.011  plateau not found (cut pinned at half the chain); U still drifting (Geweke z +5.7); 15001 moves past the plateau, 42212 wanted
+T48.ref      30000    12300    17701    303   58.4   +0.92      5284     31  272.4  0.406  EQUILIBRATED
+T48.rnd    (not run yet)
+T64.ref      30000     2200    27801    263  105.8   -1.24      5747     38  271.0  0.449  EQUILIBRATED
+T64.rnd     206000    85700   120301   5193   23.2   +1.76     38468     97  303.9  0.030  EQUILIBRATED
+T96.ref     300000     1400   298601   1263  236.4   -1.80      7435     43  279.7  0.489  EQUILIBRATED
+T96.rnd     250000    73200   176801   4902   36.1   +1.74     40763    118  305.8  0.131  EQUILIBRATED
+T128.ref    150000     2900   147101    947  155.3   -0.88      8769     62  283.9  0.516  EQUILIBRATED
+T128.rnd     78500    31500    47001   2250   20.9   +0.96     43987    164  307.5  0.399  EQUILIBRATED
+T192.ref     90000     1900    88101   1912   46.1   -1.54     11389    165  286.1  0.551  EQUILIBRATED
+T192.rnd    300000    98800   201201   9626   20.9   +3.31     36236    284  305.8  0.448  U still drifting (Geweke z +3.3)
+T316.ref     74000     7200    66801   2969   22.5   -1.71     16444    392  290.2  0.576  EQUILIBRATED
+T316.rnd     50000     6900    43101   1724   25.0   +1.60     40031    288  306.1  0.600  EQUILIBRATED
+T500.ref    300000     3100   296901   3702   80.2   -4.37     24207    358  296.1  0.572  U still drifting (Geweke z -4.4)
+T500.rnd     30000     1700    28301    426   66.5   +0.12     53175    226  307.3  0.629  EQUILIBRATED
+T700.ref    110000     6600   103401   1900   54.4   -1.54     31175    509  298.5  0.569  EQUILIBRATED
+T700.rnd     30000     1200    28801    339   85.0   +0.29     54251    236  308.6  0.517  EQUILIBRATED
+T1000.ref    31500    11600    19901    985   20.2   -0.36     44244    740  299.2  0.532  EQUILIBRATED
+T1000.rnd    50000    10400    39601   1071   37.0   -0.08     55085    509  307.0  0.565  EQUILIBRATED
+
+The two starts at each T: where both exist, do they agree? |gap| / s.e. below 3 means they do.
+  T=   16  <U> reference start     2946  random start    45694  gap   +42748 = +277.6 s.e.  APART
+  T=   32  <U> reference start     4184  random start    44915  gap   +40731 = +287.1 s.e.  APART
+  T=   64  <U> reference start     5747  random start    38468  gap   +32722 = +314.8 s.e.  APART
+  T=   96  <U> reference start     7435  random start    40763  gap   +33328 = +265.5 s.e.  APART
+  T=  128  <U> reference start     8769  random start    43987  gap   +35219 = +201.2 s.e.  APART
+  T=  192  <U> reference start    11389  random start    36236  gap   +24847 =  +75.6 s.e.  APART
+  T=  316  <U> reference start    16444  random start    40031  gap   +23587 =  +48.5 s.e.  APART
+  T=  500  <U> reference start    24207  random start    53175  gap   +28968 =  +68.4 s.e.  APART
+  T=  700  <U> reference start    31175  random start    54251  gap   +23076 =  +41.1 s.e.  APART
+  T= 1000  <U> reference start    44244  random start    55085  gap   +10840 =  +12.1 s.e.  APART
+
+Push:  git add -A softmax/monte_carlo/pten1d5r_study && git commit -m 'round 2' && git push
+Then:  python -u hot_sweep.py frames --per-chain 100 --out pten1d5r_study/hot/frames.tsv
