@@ -8220,3 +8220,18 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   385) was too coarse to see the flattening. This is the measurement T = 2 was included for.
   Write-up: docs/pten_equilibrium.md (MSER, Geweke, the length rule, where R-hat fits, the
   frozen random starts, the two basins, and what each temperature can claim).
+
+2026-12-03  pten_atlas: the Hamming figures mark non-equilibrated sampler temperatures
+  Marco asked (via the hot-sweep thread) that `pten_atlas.py figures` show whether each
+  sampler temperature is equilibrated, red where it is not, nothing above T=16 added.
+  The frames were ALREADY inside the post-t_eq window at every T (energy_rmsd/frames.tsv
+  starts past t_eq everywhere), so this is labelling only, not a re-subsampling.
+  New `equilibrium_verdicts()` reads pten1d5r_study/hot/plots/equilibrium_status.csv at
+  draw time (written by plot_sweep.py) and colours the y-tick label red unless the
+  verdict is "R-hat(ref,hom) PASS". Black: T=3,4,6,8,16. Red: T=2 (R-hat 1.82, the
+  homologue-started chain settles ~25% above the reference in U = candidate second
+  basin), and T=1,1.5,2.5,5,7 which have no second start at all -- a lone chain passes
+  its own plateau test even when frozen (222/324 sites never move at T=1). "sampler,
+  all T" is red because it pools them. Missing file -> nothing marked.
+  Footnote on the figures, captions in pten_atlas.tex (21 pages, xcolor added) and a new
+  subsection in pten_atlas_figures.md, both pointing at docs/pten_equilibrium.md 2.5.
