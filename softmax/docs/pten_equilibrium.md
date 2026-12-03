@@ -27,7 +27,7 @@ second is expensive.
 
 Sections 2.1 to 2.3 are the single-chain plateau test (`hot_sweep.py plateau`), applied to the
 energy trace `U(t)`. All three parts must pass; the verdict printed by `hot_sweep.py status`
-names the first that fails. Section 2.4 says where it stands relative to R-hat, which is the
+names the first that fails. Section 2.5 says where it stands relative to R-hat, which is the
 better test wherever two chains exist.
 
 ### 2.1 MSER — where the plateau starts
@@ -66,17 +66,59 @@ z = +6.1.
 still rising; on a random-started chain, positive means U is still falling. Both mean the
 same thing — the chain has not arrived.
 
-### 2.3 Length — enough independent samples past the plateau
+### 2.3 τ_U, the autocorrelation time — what it is and what it is for
 
-At least **max(1000, 20 τ_U)** moves after the plateau starts, where τ_U is the integrated
-autocorrelation time of U (Sokal window).
+**What it is.** Successive states of a Markov chain are not independent samples: one accepted
+move changes a single site out of 324, so U at move *m* and U at move *m+1* are almost the
+same number. τ_U measures how long the chain has to run before it has genuinely forgotten its
+current value. Formally it is the *integrated* autocorrelation time of the U series,
 
-The 1000 is a floor. The 20 τ_U is the part that matters: τ_U ranges from 263 to 19,198
-moves across these chains, so 1000 moves can hold less than one independent sample. The
-`N_eff` column in the status table is (moves past the plateau) / τ_U and is the honest count
-of what the window holds — it runs from 7 to 155.
+> τ_U = 1 + 2 Σ_{k≥1} ρ(k),   ρ(k) = corr(U_m, U_{m+k}),
 
-### 2.4 Where R-hat fits, and why U rather than Hd
+i.e. the sum of the normalised autocorrelation function over all lags. Its unit is moves. The
+tail of ρ(k) is pure noise, so the sum is truncated with **Sokal's automatic window**: take
+the smallest W with W ≥ 5 τ(W) and stop there (`analyze_nsites.tau_int`, c = 5). If the window
+never closes before the series ends, the function says so and the τ it returns is a **lower
+bound** — which is itself a signal that the chain is too short to characterise itself.
+
+The practical reading: **one independent sample costs τ_U moves.** A window of *n* moves holds
+N_eff = n / τ_U independent samples, and the error on a mean taken from it is
+σ / sqrt(N_eff), not σ / sqrt(n). Treating all *n* moves as independent understates every
+error bar by sqrt(τ_U), which here is a factor of 16 to 140.
+
+**Measured values on these chains: τ_U runs from 263 to 19,198 moves**, growing with
+temperature on the random branch and with the flatness of the landscape. The largest,
+T192.rnd at 19,198, is the reason that chain cannot be certified within the 300,000-move cap:
+it would need 384,000 moves past its plateau.
+
+**It does three jobs in this study.**
+
+1. **It sets how long a chain must run** (the length rule below): at least
+   **max(1000, 20 τ_U)** moves past the plateau. The 1000 is only a floor — against
+   τ_U = 19,198 it is less than a tenth of one independent sample. The 20 is the real
+   requirement, and 20 independent samples is a modest ask: it is what makes a mean
+   meaningful, not a variance.
+2. **It corrects the Geweke test.** The two segment variances in section 2.2 are each
+   inflated by that segment's own τ, because otherwise the denominator of *z* is too small
+   and the test rejects flat chains as drifting. Note that the two segments have *different*
+   τ, so a single global value will not do.
+3. **It sizes every error bar and every comparison.** `⟨U⟩ ± s.e.` in the status table and in
+   section 3 uses N_eff; so do the branch gaps in section 5, which are quoted in s.e. and run from 12 to 288. It also
+   explains R-hat resolution: at T = 64 the 27,801-move common window is about 106 independent
+   samples, enough for a mean and thin for the between-chain variance R-hat is built on, which
+   is why 1.087 there is read as noise rather than disagreement (section 2.5).
+
+`N_eff` is reported as its own column by `hot_sweep.py status`, and it is the number to quote
+when asked how much data a temperature really has: it runs from 7 to 155 across the chains,
+against raw windows of 17,701 to 208,001 moves.
+
+### 2.4 The length rule
+
+At least **max(1000, 20 τ_U)** moves after the plateau starts. Chains that fail it are listed
+with "N moves past the plateau, M wanted" by `hot_sweep.py status`, and `--min-eq` / `--k-tau`
+set the two terms.
+
+### 2.5 Where R-hat fits, and why U rather than Hd
 
 **R-hat is the better test wherever two chains exist, and the plateau test is the fallback,
 not the preference.** Gelman and Rubin (1992) compare the variance between chains with the
