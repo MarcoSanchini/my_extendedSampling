@@ -23,20 +23,27 @@
 #
 # It is also unnecessary. Overdispersion only has to beat the ensemble's own spread, and the
 # cold ensembles are narrow: the sampled sequences reach Hd 28 from the reference at T = 1 and
-# Hd 59 at T = 1.5, at the 100th percentile. A start at Hd ~50 is therefore already well
-# outside the T = 1 ensemble, and one at Hd ~95 outside T = 1.5, while costing a fifth of the
-# moves. Same test, 10 to 13 hours instead of 51 to 64. The candidates come from the same 913
-# full-coverage natural PTENs the Drosophila sequence came from, and they are fold-checked here
-# before anything starts -- a start that does not fold would answer nothing.
+# Hd 59 at T = 1.5, at the 100th percentile. Marco chose the cautious pair on 3 December:
+# ELECTROPHORUS ELECTRICUS at Hd 63 for T = 1, which is 2.3 times that ensemble's maximum
+# distance, and MYTILUS at Hd 117, twice T = 1.5's. Both fold (2.3-2.6 A, TM 0.90-0.93) and
+# both come from the same 913 full-coverage natural PTENs the Drosophila sequence came from.
+# The fold check is re-run here before anything starts, because a start that does not fold
+# would answer nothing.
+#
+# WHAT THAT COSTS, at 79 accepted moves per unit: T = 1 closes 63 - 18 = 45 units, so about
+# 3550 accepted moves and 345000 total at acceptance 0.0103; T = 1.5 closes 117 - 47 = 70
+# units, about 5530 accepted and 203000 total at 0.0272. Targets below carry some margin.
 #
 # T = 2 keeps the Drosophila start, because that chain already exists at 150000 moves and the
 # open question there is specifically whether its 25% residual gap in U is a second basin or a
 # slow last stretch. A different start would not answer that question.
 #
-# COST. Part 0 is CPU plus seconds of GPU. Part 1 is T = 2 (150000 more moves) with T = 1.5
-# (200000) as a pair, then T = 1 (250000) alone: about 10-13 h for the pair at 0.15-0.19
-# s/move each, then 7.8 h alone at 0.1118, so 18-21 h in all. The pair comes first so that
-# stopping early still leaves T = 2 answered, which is the piece that was asked for.
+# COST. Part 0 is CPU plus seconds of GPU. Part 1 pairs T = 2 (150000 moves still owed) with
+# T = 1 (350000), then runs T = 1.5 (250000). Roughly 22 h in all: the pair runs at 0.15-0.19
+# s/move each until T = 2 finishes at about 8 h, T = 1 then speeds up to 0.1118 alone, and
+# T = 1.5 follows. T = 2 is first so that stopping early still leaves it answered, which is
+# the piece that was asked for, and T = 1 is its partner because it is the longest chain and
+# should start as early as possible. Compare 51-64 h for T = 1 from Drosophila.
 set -u
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -47,18 +54,21 @@ NEED_MIB=${NEED_MIB:-11000}
 DO_0=${DO_0:-1}
 DO_1=${DO_1:-1}
 BANDS=${BANDS:-"40 50 60 70 90 110"}
+# Marco's choice of 3 December, deliberately farther out than the cheapest option.
+HD_T1=${HD_T1:-63}       # Electrophorus electricus
+HD_T15=${HD_T15:-117}    # Mytilus
 
 HOM=pten1d5r_study/alt_start/start_homolog.txt         # Drosophila, Hd 175
 BANDS_TSV=pten1d5r_study/alt_start/bands.tsv
 BANDS_CSV=pten1d5r_study/alt_start/bands_scores.csv
-NEAR50=pten1d5r_study/alt_start/start_near50.txt
-NEAR95=pten1d5r_study/alt_start/start_near95.txt
+NEAR_T1=pten1d5r_study/alt_start/start_near${HD_T1}.txt
+NEAR_T15=pten1d5r_study/alt_start/start_near${HD_T15}.txt
 
 # T  target_moves  start_file
 CHAINS=(
 	"2    300000  $HOM"
-	"1.5  200000  $NEAR95"
-	"1    250000  $NEAR50"
+	"1    350000  $NEAR_T1"
+	"1.5  250000  $NEAR_T15"
 )
 
 echo "== host"; hostname; date
@@ -89,12 +99,12 @@ if [ "$DO_0" = 1 ]; then
 	fi
 	# Nearest folding candidate to each target distance, not the farthest.
 	python -u alt_start.py report --frames "$BANDS_TSV" --scores "$BANDS_CSV" \
-		--near-hd 50 --out "$NEAR50" || exit 1
+		--near-hd "$HD_T1" --out "$NEAR_T1" || exit 1
 	python -u alt_start.py report --frames "$BANDS_TSV" --scores "$BANDS_CSV" \
-		--near-hd 95 --out "$NEAR95" || exit 1
+		--near-hd "$HD_T15" --out "$NEAR_T15" || exit 1
 fi
 
-for f in "$HOM" "$NEAR50" "$NEAR95"; do
+for f in "$HOM" "$NEAR_T1" "$NEAR_T15"; do
 	[ -f "$f" ] || { echo "FATAL: $f is missing; re-run with DO_0=1."; exit 1; }
 	echo "  start: $(head -1 "$f")"
 done

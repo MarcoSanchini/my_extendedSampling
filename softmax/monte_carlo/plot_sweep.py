@@ -527,7 +527,8 @@ def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=0.0):
 	each chain's own plateau.
 
 	Every temperature with a homologue-started chain is drawn. The cold rows use a CLOSER
-	second start (Hd ~50 at T = 1, ~95 at T = 1.5) than the Drosophila sequence at Hd 175 used
+	second start (Electrophorus at Hd 63 for T = 1, Mytilus at Hd 117 for T = 1.5) than
+	the Drosophila sequence at Hd 175 used
 	from T = 2 up, because at acceptance 0.010-0.027 a chain 175 substitutions away cannot
 	arrive in affordable time, while those ensembles only reach Hd 28 and 59 themselves. Each
 	row's legend says which start it used. --pairs-t-min still excludes cold rows if wanted.

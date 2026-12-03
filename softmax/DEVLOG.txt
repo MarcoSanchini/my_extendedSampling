@@ -8253,10 +8253,16 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   own spread, and the cold ensembles are narrow (to-ref p95/max: T=1 26/28, T=1.5 53/59).
   So start at Hd ~50 for T=1 and ~95 for T=1.5, from the same 913 full-coverage natural
   PTENs: Oreochromis 47, Solea 55, Electrophorus 63, Periophthalmus 94, Mytilus 117.
-  Hd 47 at T=1 = 29 units = 222000 moves; Hd 94 at T=1.5 = 47 units = 136000. Same test,
-  10-13 h instead of 51-64. `alt_start.py report --near-hd N` picks the folding candidate
-  NEAREST a target distance rather than the farthest; the fold check runs first in the
-  launcher, since a start that does not fold answers nothing.
+  Marco picked the CAUTIOUS pair on 3 Dec: Electrophorus Hd 63 for T=1 (2.3x that
+  ensemble's maximum distance of 28) and Mytilus Hd 117 for T=1.5 (2x its 59). Both fold:
+  2.47 A / TM 0.91 / pLDDT 80 and 2.23 A / TM 0.93 / pLDDT 89. 45 and 70 units to close =
+  345000 and 203000 moves, about 22 h for all three chains against 51-64 h for T=1 from
+  Drosophila alone. NOTE the starting energies are NOT monotonic in Hd: Electrophorus at
+  Hd 63 has U_am 8116, higher than Drosophila's 5736, against a T=1 equilibrium of 51 -- so
+  the move estimate, which counts Hd closure only, may be optimistic. `alt_start.py report
+  --near-hd N` picks the folding candidate NEAREST a target distance rather than the
+  farthest; the fold check runs first in the launcher, since a start that does not fold
+  answers nothing.
   T=2 keeps the Drosophila start and is extended to 300000: the open question there is
   specifically whether its residual gap is a second basin or a slow last stretch, and a
   different start would not answer it.
