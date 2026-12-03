@@ -88,6 +88,29 @@ zero on top and their difference underneath.
 distribution per database. Hamming distance is counted only over the columns where both
 sequences carry a residue, so a short fragment is not penalised for being short.
 
+**Red sampler labels.** Every frame in these two figures is inside its chain's
+post-t_eq window already — `energy_rmsd/frames.tsv` starts well past t_eq at every
+temperature, T = 1 at move 240 000 against t_eq 180 000, T = 2 at 632 000 against
+440 000, T = 16 at 160 000 against 60 000 — so the colour is not about where the window
+begins. It marks the stronger question: whether two chains started from different places
+have actually met. The test is R-hat on U between a chain started from the reference and
+one started from the *Drosophila rhopaloa* homologue, Hamming 175 away, with the usual
+1.05 cut.
+
+- **Black, equilibrium demonstrated:** T = 3, 4, 6, 8, 16.
+- **Red, not demonstrated:** T = 2, which fails outright at R-hat 1.82 — the homologue
+  chain settles about 25 % above the reference chain in U, which looks like a second
+  basin rather than a slow arrival — and T = 1, 1.5, 2.5, 5 and 7, which have no second
+  start, so the only evidence is each chain's own plateau test. That test passes on a
+  frozen chain: at T = 1, 222 of the 324 sites never move in the whole window.
+- `sampler, all T` is red because it pools all of them.
+
+The verdicts are read at draw time from
+`pten1d5r_study/hot/plots/equilibrium_status.csv`, written by `plot_sweep.py`, so the
+figures follow the ladder as chains are added rather than hard-coding a list. If that file
+is missing, nothing is marked. `docs/pten_equilibrium.md` section 2.5 is the full
+explanation.
+
 ### Method figures
 
 `pten_atlas_profile_correlations.png` (the 29 × 29 Spearman matrix between every profile)
@@ -253,7 +276,15 @@ Finally, a site with no bar at all in a figure means nothing was deposited there
 mixes "nothing is tolerated here" with "nobody has looked". That is why the report leans on
 densities and rank correlations rather than on presence or absence at a given site.
 
-## 8. What changed on 2026-12-01
+## 8. What changed
+
+### 2026-12-03
+
+- The two Hamming figures label a sampler temperature in red when its equilibrium is not
+  demonstrated by R-hat across two starts, read live from
+  `pten1d5r_study/hot/plots/equilibrium_status.csv`.
+
+### 2026-12-01
 
 - `overview_occurrences` gained ClinVar all missense and the two ortholog alignments as
   effective amino acid counts.

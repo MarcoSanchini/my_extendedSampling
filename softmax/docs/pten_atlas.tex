@@ -23,6 +23,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{graphicx}
+\usepackage[table]{xcolor}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{longtable}
@@ -477,7 +478,19 @@ database except the alignments, where it is 170--323.
 alignments, variant databases, the random control and the sampler by
 temperature. A single-missense database is a spike at 1 by construction and is
 drawn as a tick; it is on the axis to show the scale difference, which is two
-orders of magnitude.}
+orders of magnitude. Every sampler frame drawn here is inside the
+post-$t_{\mathrm{eq}}$ window of its chain, but a temperature whose label is
+\textcolor[HTML]{b2182b}{red} has not passed the stronger test, $\hat{R}$ on
+$U$ below 1.05 between a chain started from the reference and one started from
+the \emph{Drosophila rhopaloa} homologue at Hamming 175. $T = 2$ fails it
+outright ($\hat{R}=1.82$: the homologue chain settles about 25\,\% above the
+reference in $U$, which looks like a second basin rather than a slow arrival);
+$T = 1$, 1.5, 2.5, 5 and 7 have no second start at all, and a single chain
+passes its own plateau test even when frozen --- at $T = 1$, 222 of the 324
+sites never move in the whole window. \file{pten\_equilibrium.md} section 2.5;
+the verdicts are read at draw time from
+\file{pten1d5r\_study/hot/plots/equilibrium\_status.csv}, so the figure follows
+the ladder as it grows.}
 \end{figure}
 
 \begin{figure}[H]
@@ -485,7 +498,8 @@ orders of magnitude.}
 \includegraphics[width=\textwidth]{\fig{pten_atlas_hamming_pairwise.png}}
 \caption{Pairwise distance inside each database: how far apart two of its
 members typically are. Above 1200 sequences a seeded random subsample of
-1200 is drawn, which the summary table marks.}
+1200 is drawn, which the summary table marks. Red sampler labels as in the
+figure above.}
 \end{figure}
 
 \begin{table}[H]

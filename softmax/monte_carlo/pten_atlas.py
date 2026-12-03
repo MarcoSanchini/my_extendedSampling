@@ -234,6 +234,28 @@ def domain_bands(ax, rmap, y=None):
 			ax.axvspan(sub.uniprot_pos.min(), sub.uniprot_pos.max(), color=colour, zorder=0, lw=0)
 
 
+EQ_STATUS = os.path.join(HERE, "pten1d5r_study", "hot", "plots", "equilibrium_status.csv")
+EQ_PASS = "R-hat(ref,hom) PASS"
+C_NOT_EQ = "#b2182b"
+
+
+def equilibrium_verdicts(path=EQ_STATUS):
+	"""{temperature -> True if equilibrium is DEMONSTRATED} from plot_sweep.py's table.
+
+	The strong test is R-hat on U between a chain started from the reference and one
+	started from the Drosophila rhopaloa homologue at Hamming 175, threshold 1.05; it is
+	the only test that can tell a second basin from a slow arrival. A temperature with a
+	single start passes its own plateau test even when frozen (at T = 1, 222 of 324 sites
+	never move in the whole post-t_eq window), so "no homologue chain" is NOT a pass.
+	See docs/pten_equilibrium.md section 2.5. Missing file -> no temperature is marked,
+	which is the safe direction for a figure that is only labelling.
+	"""
+	if not os.path.exists(path):
+		return {}
+	d = pd.read_csv(path)
+	return {float(r.T): (str(r.verdict) == EQ_PASS) for r in d.itertuples()}
+
+
 def profile(ax, x, y, colour, label, kind="bar", lw=0.9):
 	if kind == "bar":
 		ax.bar(x, y, width=1.0, color=colour, linewidth=0, label=label)
@@ -545,9 +567,31 @@ def cmd_figures(args):
 				ax.axhline(e, color=GRID, lw=1.0)
 			ax.set_yticks(range(len(labels)))
 			ax.set_yticklabels(labels, fontsize=8.5, color=INK)
+			# A sampler temperature whose equilibrium is not demonstrated is labelled in red.
+			# Every frame plotted here is already past t_eq (energy_rmsd/frames.tsv starts
+			# well beyond it at every T); what the colour marks is the stronger question of
+			# whether two different starts have met, not where the window begins.
+			eq = equilibrium_verdicts()
+			flagged = []
+			for tick, lab in zip(ax.get_yticklabels(), labels):
+				if not lab.startswith("sampler"):
+					continue
+				if lab == "sampler, all T":
+					ok = all(eq.get(float(l.split("=")[1]), False)
+						for l in labels if l.startswith("sampler T="))
+				else:
+					ok = eq.get(float(lab.split("=")[1]), False)
+				if not ok:
+					tick.set_color(C_NOT_EQ)
+					flagged.append(lab)
 			ax.set_xlabel("Hamming distance  [substitutions over the compared columns]",
 				fontsize=9.5, color=INK)
 			ax.set_title(title, fontsize=11.5, color=INK, loc="left")
+			if flagged:
+				fig.text(0.01, -0.012, "Red: equilibrium not demonstrated by R-hat across two "
+					"starts (threshold 1.05); see docs/pten_equilibrium.md section 2.5. "
+					"All frames are inside the post-$t_{eq}$ window either way.",
+					fontsize=8, color=C_NOT_EQ, ha="left", va="top")
 			save(fig, name)
 
 	print(f"\n{len(made)} figures -> {args.fig_dir}")
