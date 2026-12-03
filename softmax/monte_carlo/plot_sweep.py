@@ -501,7 +501,21 @@ def fig_alt_convergence(alt, out, window):
 	plt.close(fig)
 
 
-def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=1.5):
+def start_hd(run):
+	"""The Hamming distance of this chain's starting sequence, from its own start.txt
+	("# Hd_to_ref: 175"). Worth printing per row now that the cold temperatures use a nearer
+	second start than the warm ones."""
+	try:
+		with open(os.path.join(run, "start.txt")) as f:
+			for line in f:
+				if "Hd_to_ref" in line:
+					return int(float(line.split(":")[1]))
+	except (OSError, ValueError, IndexError):
+		pass
+	return None
+
+
+def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=0.0):
 	"""One row per temperature, two panels: U and Hd against move, with every chain that
 	exists there superposed -- the reference-started chains and the homologue-started one.
 
@@ -512,8 +526,11 @@ def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=1.5):
 	means. R-hat over the post-plateau windows is printed on each row; a shaded span marks
 	each chain's own plateau.
 
-	Temperatures at or below t_min are left out: no homologue chain is run there, because at
-	acceptance 0.010-0.027 a chain starting 175 substitutions away cannot arrive.
+	Every temperature with a homologue-started chain is drawn. The cold rows use a CLOSER
+	second start (Hd ~50 at T = 1, ~95 at T = 1.5) than the Drosophila sequence at Hd 175 used
+	from T = 2 up, because at acceptance 0.010-0.027 a chain 175 substitutions away cannot
+	arrive in affordable time, while those ensembles only reach Hd 28 and 59 themselves. Each
+	row's legend says which start it used. --pairs-t-min still excludes cold rows if wanted.
 	"""
 	import hot_sweep
 	found = hot_sweep.chain_segments(min_eq, k_tau)
@@ -540,6 +557,9 @@ def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=1.5):
 		axes[r][1].set_ylabel("Hd to reference", fontsize=8)
 		verdict = "-" if not np.isfinite(rh) else f"{rh:.3f}"
 		ok = np.isfinite(rh) and rh < 1.05
+		hd0 = start_hd(by["hom"][0][0]) if by.get("hom") else None
+		axes[r][1].set_title("" if hd0 is None else f"homologue start at Hd {hd0}", loc="right",
+			fontsize=8, color=HOM_C)
 		axes[r][0].set_title(f"R-hat(ref, hom) = {verdict}" + (f" on {n} moves" if n else "")
 			+ ("   PASS" if ok else ("   not yet" if np.isfinite(rh) else "")),
 			loc="left", fontsize=8, color=INK if ok else RND_C)
@@ -602,7 +622,7 @@ def main():
 	ap.add_argument("--k-tau", type=float, default=20.0)
 	ap.add_argument("--no-chain-figs", action="store_true")
 	ap.add_argument("--no-alt", action="store_true", help="skip the homologue-started chains")
-	ap.add_argument("--pairs-t-min", type=float, default=1.5,
+	ap.add_argument("--pairs-t-min", type=float, default=0.0,
 		help="convergence_pairs.png covers temperatures above this")
 	ap.add_argument("--seed", type=int, default=0)
 	a = ap.parse_args()

@@ -8235,3 +8235,31 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   all T" is red because it pools them. Missing file -> nothing marked.
   Footnote on the figures, captions in pten_atlas.tex (21 pages, xcolor added) and a new
   subsection in pten_atlas_figures.md, both pointing at docs/pten_equilibrium.md 2.5.
+
+2026-12-03  The cold end of the two-start test: a NEARER second start for T=1 and T=1.5
+  (astaroth_round3.sh, alt_start.py report --near-hd, plot_sweep.py)
+  Marco, after the atlas Hamming figures: several natural databases sit much closer to the
+  reference than the T=2 ensemble, so the supervisor will likely ask for T<2, where the
+  sampler is inefficient. Measured the cost instead of guessing it.
+  DESCENT RATE, from the T=2 homologue chain: Hd 175 -> 85 in 150000 moves at acceptance
+  0.047 = 7100 accepted moves for 90 units = 79 ACCEPTED MOVES PER UNIT OF Hd CLOSED.
+  Equilibrium acceptance 0.0103 / 0.0272 / 0.0497 at T = 1 / 1.5 / 2, and the homologue
+  chain runs at the same rate as its reference partner, so the cost is DISTANCE, not
+  rejection. From Drosophila (Hd 175): T=1.5 wants 371000 moves (11.5 h alone, 15.6-19.7 h
+  paired), T=1 wants 1.20M (37 h alone, 51-64 h paired). FLOORS, not estimates: T=2 had the
+  shortest trip and still stopped 11 units short with 25% excess U, and 222/324 sites are
+  frozen at T=1, so arriving in Hd is not arriving in the right frozen pattern.
+  THE CHEAP VERSION, which Marco approved: overdispersion only has to beat the ensemble's
+  own spread, and the cold ensembles are narrow (to-ref p95/max: T=1 26/28, T=1.5 53/59).
+  So start at Hd ~50 for T=1 and ~95 for T=1.5, from the same 913 full-coverage natural
+  PTENs: Oreochromis 47, Solea 55, Electrophorus 63, Periophthalmus 94, Mytilus 117.
+  Hd 47 at T=1 = 29 units = 222000 moves; Hd 94 at T=1.5 = 47 units = 136000. Same test,
+  10-13 h instead of 51-64. `alt_start.py report --near-hd N` picks the folding candidate
+  NEAREST a target distance rather than the farthest; the fold check runs first in the
+  launcher, since a start that does not fold answers nothing.
+  T=2 keeps the Drosophila start and is extended to 300000: the open question there is
+  specifically whether its residual gap is a second basin or a slow last stretch, and a
+  different start would not answer it.
+  plot_sweep: convergence_pairs now covers every temperature with a homologue chain
+  (--pairs-t-min default 1.5 -> 0) and prints each row's start distance, which matters now
+  that the starts differ by temperature.

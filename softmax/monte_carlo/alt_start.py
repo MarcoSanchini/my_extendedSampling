@@ -196,10 +196,23 @@ def cmd_report(args):
 		print(f"\nNone passes TM >= {args.min_tm} and RMSD <= {args.max_rmsd}. Loosen the cut, "
 			"or mine further down the Hamming ranking.")
 		return
-	best = ok.iloc[0]
-	print(f"\nFarthest candidate that still folds: {best.frame_id} ({org.get(best.frame_id, '')}), "
+	if args.near_hd is not None:
+		# A COLD temperature does not want the farthest start. Overdispersion only has to beat
+		# the ensemble's own spread, and the cold ensembles are narrow (at T=1 the sampled
+		# sequences reach Hd 28 from the reference at most, at T=1.5 they reach 59), while the
+		# cost of the descent is linear in the distance: measured on the T=2 chain, about 79
+		# ACCEPTED moves per unit of Hd closed, which at acceptance 0.010 is 7700 moves per
+		# unit. So at T <= 1.5 a start a little outside the ensemble is the same test for a
+		# fifth of the time, and this picks the folding candidate nearest a target distance.
+		best = ok.iloc[(ok.Hd - args.near_hd).abs().values.argsort()[0]]
+		how = f"Closest candidate to Hd {args.near_hd} that folds"
+	else:
+		best = ok.iloc[0]
+		how = "Farthest candidate that still folds"
+	print(f"\n{how}: {best.frame_id} ({org.get(best.frame_id, '')}), "
 		f"Hd {best.Hd:.0f} of {len(ref)} = {100 * best.Hd / len(ref):.0f}%, "
-		f"RMSD {best.rmsd_xtal:.2f} A, TM {best.tm_xtal:.2f}, pLDDT {best.plddt:.0f}, U_am {best.U_am:.0f}")
+		f"RMSD {best.rmsd_xtal:.2f} A, TM {best.tm_xtal:.2f}, pLDDT {best.plddt:.0f}, "
+		f"U_am {best.U_am:.0f}")
 	out = args.out if os.path.isabs(args.out) else os.path.join(HERE, args.out)
 	os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 	with open(out, "w") as f:
@@ -232,6 +245,9 @@ def main():
 	r.add_argument("--scores", default="pten1d5r_study/alt_start/candidates_scores.csv")
 	r.add_argument("--min-tm", type=float, default=0.7)
 	r.add_argument("--max-rmsd", type=float, default=4.0)
+	r.add_argument("--near-hd", type=int, default=None,
+		help="pick the folding candidate NEAREST this Hamming distance instead of the farthest; "
+			"for a cold chain, where the farthest start cannot arrive in affordable time")
 	r.add_argument("--out", default="pten1d5r_study/alt_start/start_homolog.txt")
 	r.set_defaults(func=cmd_report)
 
