@@ -1,6 +1,6 @@
 nohup: ignoring input
 # pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
-Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 33348.28it/s]
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 3775.56it/s]
 /home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
   with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
 /home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
@@ -9,12 +9,8 @@ nohup: ignoring input
 # crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
 # encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
 # same sequence decoded twice differs in 0 contacts (must be 0)
-# 12 frames, 0 already in pten1d5r_study/alt_start/candidates_scores.csv, 12 to do; 12 distinct sequences; 0 re-decoded at 8 steps
+# 8 frames, 0 already in pten1d5r_study/alt_start/bands_scores.csv, 8 to do; 8 distinct sequences; 0 re-decoded at 8 steps
 # reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
-WARNING: UniRef100_A0A6P4EWG2: recomputed U_am 5735.875 vs data.dat 0.000
-WARNING: UniRef100_UPI001E68889C: recomputed U_am 4713.354 vs data.dat 0.000
-WARNING: UniRef100_A0A267E3T0: recomputed U_am 4576.568 vs data.dat 0.000
-WARNING: UniRef100_A0A6J1NAE3: recomputed U_am 4665.862 vs data.dat 0.000
-# 12/12  0.1 min, 0.498 s/frame, 0.0 min left; UniRef100_A0AAW0MCM3: RMSD 2.22 TM 0.928 U_ce_ref 2.8778 E_ref 0.055
+# 8/8  0.0 min, 0.242 s/frame, 0.0 min left; UniRef100_A0A669D261: RMSD 2.39 TM 0.915 U_ce_ref 3.1933 E_ref 0.080
 # peak GPU memory 6276 MB
-Saved -> pten1d5r_study/alt_start/candidates_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores pten1d5r_study/alt_start/candidates_scores.csv
+Saved -> pten1d5r_study/alt_start/bands_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores pten1d5r_study/alt_start/bands_scores.csv
