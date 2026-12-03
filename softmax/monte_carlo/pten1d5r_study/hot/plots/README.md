@@ -90,6 +90,26 @@ than whether the two branches meet. The red labels mean the same thing, so most 
 T = 48 stay red: the reference branch up there is metastable, and its distribution is an upper
 bound on how folded the equilibrium ensemble is.
 
+**`basin_test.png`** (+ `basin_test.csv`) -- does agreement in ENERGY mean agreement in
+SEQUENCE SPACE? R-hat is computed on U, a scalar projection of a 324-dimensional state, so two
+chains could in principle agree in U while sitting in different basins of equal energy: a pass
+is necessary, not sufficient. This figure tests it directly and needs no new sampling. For each
+temperature with both a reference-started and a homologue-started chain it compares the
+pairwise Hamming distances WITHIN a chain against those BETWEEN the two chains; if both sample
+the same distribution the two histograms coincide. The reported number is the gap between the
+two medians in units of the within distribution's standard deviation.
+
+Result, 3 December, at 60 sequences per chain: the excess is **+0.07 to +0.22 sd at every
+temperature that passes R-hat** (3, 4, 6, 8, 16, 24, 32, 48), so the energy agreement is backed
+by sequence-space agreement. T = 2 is the largest at +0.56, consistent with its R-hat failure.
+The dashed grey histogram is the positive control -- the same statistic against the
+random-started chain, which R-hat says is on a different branch -- and it reads +3.34 sd at
+T = 16 against +0.10 for the homologue. Note the control falls to +0.90 at T = 32 and +0.78 at
+T = 64: Hamming distance saturates up there, so the test loses power exactly where the
+ensembles approach 95% mutual difference. Below T = 16 it is decisive.
+
+**`vs_T_reference.png`** -- `vs_T.png` with the random-started branch dropped.
+
 **`hamming/T<T>.png`** -- one figure per temperature, from the reference-started chain's
 equilibrium window alone: the same two quantities as the ridge figure, but drawn as ordinary
 histograms with the median marked, so a single temperature can be read off exactly rather than

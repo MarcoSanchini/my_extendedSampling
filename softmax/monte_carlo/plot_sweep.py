@@ -333,7 +333,7 @@ def per_chain_stats(chains):
 	return pd.DataFrame(rows)
 
 
-def fig_vs_T(chains, sc, out, base, rand):
+def fig_vs_T(chains, sc, out, base, rand, only_ref=False, name="vs_T.png"):
 	st = per_chain_stats(chains)
 	if st.empty:
 		return
@@ -346,7 +346,7 @@ def fig_vs_T(chains, sc, out, base, rand):
 		("acc", "acceptance", False)] + [(c, n, False) for c, n in DECODED]
 	fig, axes = plt.subplots(2, 4, figsize=(15, 7))
 	for ax, (col, name, logy) in zip(axes.flat, panels):
-		for br in ("ref", "rnd"):
+		for br in (("ref",) if only_ref else ("ref", "rnd")):
 			kw = STYLE[br]
 			if col in st:
 				g = st[st.branch == br]
@@ -392,15 +392,21 @@ def fig_vs_T(chains, sc, out, base, rand):
 	h = [Line2D([], [], color=REF_C, marker="o", ls="-", ms=5), Line2D([], [], color=RND_C, marker="s",
 		mfc="white", ls="--", ms=5), Line2D([], [], color=INK2, marker="x", ls="none", ms=6),
 		Line2D([], [], color=INK2, ls="--", lw=1), Line2D([], [], color=INK2, ls=":", lw=1)]
-	fig.legend(h, ["reference start", "random start", "chain not equilibrated (single-chain test)",
-		"the reference's own decode", "uniform random sequence"], loc="lower center", ncol=5,
-		bbox_to_anchor=(0.5, -0.03))
-	fig.suptitle("The ladder from T = 1 to the hot sweep. Left of the grey band (T = 16): equilibrium by R-hat "
-		"between two chains; right of it: by each chain's own plateau test. Decoded panels: median and "
-		"interquartile range of the equilibrium frames.", x=0.01, ha="left", fontsize=9, color=INK)
+	labels = ["reference start", "random start", "chain not equilibrated (single-chain test)",
+		"the reference's own decode", "uniform random sequence"]
+	if only_ref:
+		h, labels = h[:1] + h[2:], labels[:1] + labels[2:]
+	fig.legend(h, labels, loc="lower center", ncol=len(labels), bbox_to_anchor=(0.5, -0.03))
+	fig.suptitle("The ladder from T = 1 to the hot sweep"
+		+ (", REFERENCE-STARTED CHAINS ONLY. " if only_ref else ". ")
+		+ "Left of the grey band (T = 16): equilibrium by R-hat between two chains; right of it: by "
+		"each chain's own plateau test. Decoded panels: median and interquartile range of the "
+		"equilibrium frames.", x=0.01, ha="left", fontsize=9, color=INK)
 	fig.tight_layout(rect=(0, 0.03, 1, 0.95))
-	fig.savefig(os.path.join(out, "vs_T.png"))
+	fig.savefig(os.path.join(out, name))
 	plt.close(fig)
+	if only_ref:
+		return
 	st.sort_values(["T", "branch", "label"]).to_csv(os.path.join(out, "vs_T_chains.csv"), index=False)
 	if not dec.empty:
 		g = dec.assign(Tf=[lab2[l].Tf for l in dec.label], branch=[lab2[l].branch for l in dec.label])
@@ -582,6 +588,89 @@ def fig_hamming_per_T(chains, out, n_seq, seed, status=None, sub_dir="hamming"):
 		plt.close(fig)
 		print(f"  hamming/T{T:g}.png  Hd {np.median(hd):.0f}, pairwise {np.median(dist):.0f}"
 			+ ("" if ok else f"  [{why}]"))
+
+
+def fig_basin_test(chains, out, n_seq, seed, status=None):
+	"""Do the two chains that AGREE IN ENERGY also occupy the same region of sequence space?
+
+	R-hat is computed on U, a scalar projection of a 324-dimensional state, so two chains can
+	agree in the distribution of U while sitting in different basins of equal energy: passing
+	is necessary, not sufficient. This is the direct test, and it needs no new sampling.
+
+	For each temperature that has both a reference-started and a homologue-started chain, take
+	n_seq equilibrium sequences from each and compare the WITHIN-chain pairwise Hamming
+	distances with the CROSS-chain ones. If both chains sample the same distribution, a pair
+	drawn one from each chain is statistically the same as a pair drawn from one chain, so the
+	two histograms coincide. If they sit in separate basins, the cross distances are
+	systematically larger while U says nothing is wrong.
+
+	The number reported is the gap between the cross median and the pooled within median, in
+	units of the within distribution's standard deviation -- a small, dimensionless excess.
+	"""
+	rows, panels = [], []
+	for T in sorted({c.Tf for c in chains}):
+		here = [c for c in chains if c.Tf == T and c.eq().sum() >= 10]
+		ref = [c for c in here if c.branch == "ref"]
+		hom = [c for c in here if c.branch == "hom"]
+		if not ref or not hom:
+			continue
+		rnd = [c for c in here if c.branch == "rnd"]
+		panels.append((T, sorted(ref, key=lambda x: (".c" in x.label, x.label))[0], hom[0],
+			rnd[0] if rnd else None))
+	if not panels:
+		print("[skip] basin_test: no temperature has both a reference and a homologue chain")
+		return
+	rng = np.random.default_rng(seed)
+	bins = np.arange(0, L + 2) - 0.5
+	fig, axes = plt.subplots(len(panels), 1, figsize=(9, 1.9 * len(panels)), squeeze=False, sharex=True)
+	for i, (T, cr, ch, cd) in enumerate(panels):
+		A, B = eq_sequences(cr, n_seq), eq_sequences(ch, n_seq)
+		win = np.concatenate([pairwise_hd(A, rng), pairwise_hd(B, rng)])
+		cross = (A[:, None, :] != B[None, :, :]).sum(2).ravel()
+		sd = win.std() or 1.0
+		excess = (np.median(cross) - np.median(win)) / sd
+		# POSITIVE CONTROL. A test that cannot fail proves nothing, so where a random-started
+		# chain exists at the same temperature -- a chain we know from R-hat 33-150 is on a
+		# different branch -- the same statistic is computed against it. That number is what
+		# "apart" looks like on this scale.
+		ctl = float("nan")
+		if cd is not None:
+			C = eq_sequences(cd, n_seq)
+			ctl = (np.median((A[:, None, :] != C[None, :, :]).sum(2)) - np.median(win)) / sd
+		ok, why = row_verdict(T, [c for c in chains if c.Tf == T], status)
+		ax = axes[i][0]
+		ax.hist(win, bins=bins, density=True, color=REF_C, alpha=0.6, lw=0, label="within a chain")
+		ax.hist(cross, bins=bins, density=True, color=HOM_C, alpha=0.55, lw=0,
+			label="between the two chains")
+		if cd is not None:
+			ax.hist((A[:, None, :] != C[None, :, :]).sum(2).ravel(), bins=bins, density=True,
+				histtype="step", color=RND_C, ls="--", lw=1.1,
+				label="control: against the random-started chain")
+		ax.axvline(np.median(win), color=REF_C, lw=1.2)
+		ax.axvline(np.median(cross), color=HOM_C, lw=1.2)
+		ax.set_ylabel(f"T = {T:g}", fontsize=9)
+		same = abs(excess) < 0.5
+		ax.set_title(f"within {np.median(win):.0f}, between {np.median(cross):.0f}, "
+			f"excess {excess:+.2f} sd" + ("   same region" if same else "   APART")
+			+ ("" if not np.isfinite(ctl) else f"      (control vs the random start: {ctl:+.2f} sd)"),
+			loc="left", fontsize=8.5, color=INK if same else RND_C)
+		if i == 0:
+			ax.legend(loc="upper left", fontsize=8)
+		rows.append({"T": T, "ref": cr.label, "hom": ch.label, "n_seq": min(len(A), len(B)),
+			"within_median": float(np.median(win)), "cross_median": float(np.median(cross)),
+			"within_sd": float(sd), "excess_sd": float(excess),
+			"control_excess_sd_vs_random": float(ctl), "rhat_verdict": "ok" if ok else why})
+	axes[-1][0].set_xlabel("Hamming distance between two equilibrium sequences")
+	axes[-1][0].set_xlim(0, L)
+	fig.suptitle("Do the chains that agree in ENERGY also occupy the same region of SEQUENCE "
+		"space?\nBlue: pairs from one chain. Aqua: pairs taken one from each. They coincide if "
+		"the two starts found the same ensemble.", x=0.01, ha="left", fontsize=9.5, color=INK)
+	fig.tight_layout(rect=(0, 0, 1, 0.97))
+	fig.savefig(os.path.join(out, "basin_test.png"))
+	plt.close(fig)
+	df = pd.DataFrame(rows)
+	df.to_csv(os.path.join(out, "basin_test.csv"), index=False)
+	print(df.to_string(index=False))
 
 
 def fig_alt_convergence(alt, out, window):
@@ -776,10 +865,12 @@ def main():
 	fig_sweep_traces(shown, a.out_dir, a.window)
 	fig_decoded_vs_time(shown, sc, a.out_dir, base, rand)
 	fig_vs_T(shown, sc, a.out_dir, base, rand)
+	fig_vs_T(shown, sc, a.out_dir, base, rand, only_ref=True, name="vs_T_reference.png")
 	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status)
 	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status, only_ref=True,
 		name="hd_distributions_reference.png")
 	fig_hamming_per_T(shown, a.out_dir, a.n_seq, a.seed, status)
+	fig_basin_test(shown, a.out_dir, a.n_seq, a.seed, status)
 	if only_one:
 		solo_dir = os.path.join(a.out_dir, "single_chain")
 		os.makedirs(solo_dir, exist_ok=True)
