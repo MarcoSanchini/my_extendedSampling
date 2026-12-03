@@ -1,0 +1,49 @@
+nohup: ignoring input
+== host
+astaroth
+Thu  3 Dec 15:08:18 CET 2026
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23497 MiB
+
+===== PART 0: mine and fold-check the cold starts
+  pten1d5r_study/alt_start/bands.tsv exists, keeping it
+  pten1d5r_study/alt_start/bands_scores.csv exists, keeping it
+# The reference's own decode is the yardstick. A candidate folds if its RMSD and TM-score
+# are near it and far from an unfolded sequence (about 20 A, TM 0.17).
+accession                       Hd rmsd_xtal   tm_xtal     plddt     rg_ca      U_am  organism
+reference                    0.000     1.975     0.942    88.768    21.707     0.000  Homo sapiens
+UniRef100_A0A6P4EWG2       175.000     2.826     0.897    81.278    21.422  5735.880  Drosophila rhopaloa
+UniRef100_UPI001E68889C    169.000     2.447     0.909    84.164    21.478  4713.350  Maniola jurtina
+UniRef100_A0A267E3T0       168.000     2.517     0.907    85.009    21.372  4576.570  Macrostomum lignano
+UniRef100_A0A8S3SBM2       117.000     2.233     0.931    89.226    21.618  2076.840  Mytilus
+UniRef100_UPI00145B2167     94.000     2.037     0.939    88.661    21.805  1475.080  Periophthalmus magnuspinnatus
+UniRef100_A0AAY5EM23        63.000     2.474     0.910    79.655    21.799  8116.180  Electrophorus electricus
+UniRef100_A0AAV6RS42        55.000     3.168     0.881    81.122    21.850  6229.370  Solea senegalensis
+UniRef100_A0A669D261        47.000     2.387     0.915    79.360    21.618  5803.140  Oreochromis
+
+Closest candidate to Hd 63 that folds: UniRef100_A0AAY5EM23 (Electrophorus electricus), Hd 63 of 324 = 19%, RMSD 2.47 A, TM 0.91, pLDDT 80, U_am 8116
+Wrote /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_near63.txt
+Use it with:  run_nsites.py --ref pten_1d5r --start pten1d5r_study/alt_start/start_near63.txt ...
+# The reference's own decode is the yardstick. A candidate folds if its RMSD and TM-score
+# are near it and far from an unfolded sequence (about 20 A, TM 0.17).
+accession                       Hd rmsd_xtal   tm_xtal     plddt     rg_ca      U_am  organism
+reference                    0.000     1.975     0.942    88.768    21.707     0.000  Homo sapiens
+UniRef100_A0A6P4EWG2       175.000     2.826     0.897    81.278    21.422  5735.880  Drosophila rhopaloa
+UniRef100_UPI001E68889C    169.000     2.447     0.909    84.164    21.478  4713.350  Maniola jurtina
+UniRef100_A0A267E3T0       168.000     2.517     0.907    85.009    21.372  4576.570  Macrostomum lignano
+UniRef100_A0A8S3SBM2       117.000     2.233     0.931    89.226    21.618  2076.840  Mytilus
+UniRef100_UPI00145B2167     94.000     2.037     0.939    88.661    21.805  1475.080  Periophthalmus magnuspinnatus
+UniRef100_A0AAY5EM23        63.000     2.474     0.910    79.655    21.799  8116.180  Electrophorus electricus
+UniRef100_A0AAV6RS42        55.000     3.168     0.881    81.122    21.850  6229.370  Solea senegalensis
+UniRef100_A0A669D261        47.000     2.387     0.915    79.360    21.618  5803.140  Oreochromis
+
+Closest candidate to Hd 117 that folds: UniRef100_A0A8S3SBM2 (Mytilus), Hd 117 of 324 = 36%, RMSD 2.23 A, TM 0.93, pLDDT 89, U_am 2077
+Wrote /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_near117.txt
+Use it with:  run_nsites.py --ref pten_1d5r --start pten1d5r_study/alt_start/start_near117.txt ...
+  start: # UniRef100_A0A6P4EWG2 Drosophila rhopaloa: Hd 175 to pten_1d5r, RMSD 2.83 A, TM 0.90, pLDDT 81
+  start: # UniRef100_A0AAY5EM23 Electrophorus electricus: Hd 63 to pten_1d5r, RMSD 2.47 A, TM 0.91, pLDDT 80
+  start: # UniRef100_A0A8S3SBM2 Mytilus: Hd 117 to pten_1d5r, RMSD 2.23 A, TM 0.93, pLDDT 89
+
+===== PART 1: T = 2 to 300000, then T = 1.5 and T = 1
+  launch T=2 -> pten1d5r_study/alt_ref/T2/chain0  (--resume, at 150000 of 300000)
+  launch T=1 -> pten1d5r_study/alt_ref/T1/chain0  (--start pten1d5r_study/alt_start/start_near63.txt, at 0 of 350000)
