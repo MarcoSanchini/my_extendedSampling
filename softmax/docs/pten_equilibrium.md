@@ -25,7 +25,7 @@ second is expensive.
 
 ## 2. Judging one chain, and where R-hat fits
 
-Sections 2.1 to 2.3 are the single-chain plateau test (`hot_sweep.py plateau`), applied to the
+Sections 2.1 to 2.4 are the single-chain plateau test (`hot_sweep.py plateau`), applied to the
 energy trace `U(t)`. All three parts must pass; the verdict printed by `hot_sweep.py status`
 names the first that fails. Section 2.5 says where it stands relative to R-hat, which is the
 better test wherever two chains exist.
