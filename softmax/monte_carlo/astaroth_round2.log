@@ -21,3 +21,177 @@ NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23558 MiB
   pair done 14:16
   launch T=24 -> pten1d5r_study/alt_ref/T24/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
   launch T=48 -> pten1d5r_study/alt_ref/T48/chain0  (--start pten1d5r_study/alt_start/start_homolog.txt, at 0 of 150000)
+  pair done 20:37
+
+== Part A results
+-- T=3
+T 3.0
+seed 300
+ref pten_1d5r
+wall_total_s 22065.4
+T 3.0
+seed 300
+ref pten_1d5r
+wall_total_s 16347.8
+-- T=4
+T 4.0
+seed 300
+ref pten_1d5r
+wall_total_s 22065.0
+T 4.0
+seed 300
+ref pten_1d5r
+wall_total_s 16402.7
+-- T=2
+T 2.0
+seed 300
+ref pten_1d5r
+wall_total_s 22756.9
+-- T=6
+T 6.0
+seed 300
+ref pten_1d5r
+wall_total_s 22757.5
+-- T=8
+T 8.0
+seed 300
+ref pten_1d5r
+wall_total_s 22804.1
+-- T=16
+T 16.0
+seed 300
+ref pten_1d5r
+wall_total_s 22802.6
+-- T=32
+T 32.0
+seed 300
+ref pten_1d5r
+wall_total_s 22579.0
+-- T=64
+T 64.0
+seed 300
+ref pten_1d5r
+wall_total_s 22578.6
+-- T=24
+T 24.0
+seed 300
+ref pten_1d5r
+wall_total_s 22816.4
+-- T=48
+T 48.0
+seed 300
+ref pten_1d5r
+wall_total_s 22814.6
+
+===== PART B: finish the hot sweep and add T = 700
+== Wed Dec  2 20:37:53 2026  20 chains, --random hot, segments of 20000, cap 300000 moves, test: plateau + max(1000, 20 tau_U) moves past it
+  T16.ref    resume pten1d5r_study/equil/T16/chain0
+  T24.ref    resume pten1d5r_study/hot/T24/chain0
+  T32.ref    resume pten1d5r_study/equil/T32/chain0
+  T48.ref    resume pten1d5r_study/hot/T48/chain0
+  T64.ref    resume pten1d5r_study/equil/T64/chain0
+  T64.rnd    resume pten1d5r_study/equil/T64/chain1
+  T96.ref    resume pten1d5r_study/hot/T96/chain0
+  T96.rnd    resume pten1d5r_study/hot/T96/chain1
+  T128.ref   resume pten1d5r_study/equil/T128/chain0
+  T128.rnd   resume pten1d5r_study/equil/T128/chain1
+  T192.ref   resume pten1d5r_study/hot/T192/chain0
+  T192.rnd   resume pten1d5r_study/hot/T192/chain1
+  T316.ref   resume pten1d5r_study/equil/T316/chain0
+  T316.rnd   resume pten1d5r_study/equil/T316/chain1
+  T500.ref   resume pten1d5r_study/hot/T500/chain0
+  T500.rnd   resume pten1d5r_study/hot/T500/chain1
+  T700.ref   new    pten1d5r_study/hot/T700/chain0
+  T700.rnd   new    pten1d5r_study/hot/T700/chain1
+  T1000.ref  resume pten1d5r_study/hot/T1000/chain0
+  T1000.rnd  resume pten1d5r_study/hot/T1000/chain1
+  T16.ref    EQUILIBRATED at 129000 moves: plateau from 18100, 110901 moves past it = 62 tau_U, <U> 2946 +- 19
+  T24.ref    EQUILIBRATED at 70000 moves: plateau from 2900, 67101 moves past it = 24 tau_U, <U> 3653 +- 44
+  T32.ref    EQUILIBRATED at 30000 moves: plateau from 2900, 27101 moves past it = 42 tau_U, <U> 4184 +- 38
+  T48.ref    EQUILIBRATED at 30000 moves: plateau from 12300, 17701 moves past it = 58 tau_U, <U> 5284 +- 31
+  T64.ref    EQUILIBRATED at 30000 moves: plateau from 2200, 27801 moves past it = 106 tau_U, <U> 5747 +- 38
+  T64.rnd    at 150000 -> 206000: U still drifting (Geweke z +4.2); 90401 moves past the plateau, 146215 wanted
+  T96.ref    at 150000 -> 170000: U still drifting (Geweke z -3.2)
+  T96.rnd    at 150000 -> 170000: U still drifting (Geweke z +2.5); 94501 moves past the plateau, 113054 wanted
+  T128.ref   EQUILIBRATED at 150000 moves: plateau from 2900, 147101 moves past it = 155 tau_U, <U> 8769 +- 62
+  T128.rnd   EQUILIBRATED at 78500 moves: plateau from 31500, 47001 moves past it = 21 tau_U, <U> 43987 +- 164
+  T192.ref   EQUILIBRATED at 90000 moves: plateau from 1900, 88101 moves past it = 46 tau_U, <U> 11389 +- 165
+  T192.rnd   at 150000 -> 300000: U still drifting (Geweke z +6.1); 144901 moves past the plateau, 383953 wanted
+  T316.ref   EQUILIBRATED at 74000 moves: plateau from 7200, 66801 moves past it = 22 tau_U, <U> 16444 +- 392
+  T316.rnd   EQUILIBRATED at 50000 moves: plateau from 6900, 43101 moves past it = 25 tau_U, <U> 40031 +- 288
+  T500.ref   at 150000 -> 170000: U still drifting (Geweke z -3.4)
+  T500.rnd   EQUILIBRATED at 30000 moves: plateau from 1700, 28301 moves past it = 66 tau_U, <U> 53175 +- 226
+  T1000.ref  EQUILIBRATED at 31500 moves: plateau from 11600, 19901 moves past it = 20 tau_U, <U> 44244 +- 740
+  T1000.rnd  EQUILIBRATED at 50000 moves: plateau from 10400, 39601 moves past it = 37 tau_U, <U> 55085 +- 509
+== round 1, Wed Dec  2 20:38:06 2026: 7 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 64 --moves 206000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil/T64/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T64_chain1.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 170000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+   pair done Wed Dec  2 22:23:37 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 170000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain1.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 192 --moves 300000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T192/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T192_chain1.log
+   pair done Thu Dec  3 01:45:53 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 170000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 700 --moves 30000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T700/chain0 --start reference  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T700_chain0.log
+   pair done Thu Dec  3 02:46:52 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 700 --moves 30000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T700/chain1 --start random  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T700_chain1.log
+   pair done Thu Dec  3 03:22:29 2026
+  T64.rnd    EQUILIBRATED at 206000 moves: plateau from 85700, 120301 moves past it = 23 tau_U, <U> 38468 +- 97
+  T96.ref    at 170000 -> 190000: U still drifting (Geweke z -3.0)
+  T96.rnd    at 170000 -> 190000: U still drifting (Geweke z +3.2)
+  T192.rnd   STOPPED at the cap of 300000 moves, not equilibrated: U still drifting (Geweke z +3.3)
+  T500.ref   at 170000 -> 190000: U still drifting (Geweke z -2.6)
+  T700.ref   at 30000 -> 50000: U still drifting (Geweke z -3.2)
+  T700.rnd   EQUILIBRATED at 30000 moves: plateau from 1200, 28801 moves past it = 85 tau_U, <U> 54251 +- 236
+== round 2, Thu Dec  3 03:22:34 2026: 4 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 190000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 190000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain1.log
+   pair done Thu Dec  3 04:11:47 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 190000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 700 --moves 50000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T700/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T700_chain0.log
+   pair done Thu Dec  3 05:00:56 2026
+  T96.ref    at 190000 -> 210000: U still drifting (Geweke z -3.9)
+  T96.rnd    at 190000 -> 210000: U still drifting (Geweke z +3.6)
+  T500.ref   at 190000 -> 210000: U still drifting (Geweke z -4.6)
+  T700.ref   at 50000 -> 70000: U still drifting (Geweke z -2.1)
+== round 3, Thu Dec  3 05:00:59 2026: 4 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 210000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 210000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain1.log
+   pair done Thu Dec  3 05:50:14 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 210000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 700 --moves 70000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T700/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T700_chain0.log
+   pair done Thu Dec  3 06:39:27 2026
+  T96.ref    at 210000 -> 230000: U still drifting (Geweke z -4.4)
+  T96.rnd    at 210000 -> 230000: U still drifting (Geweke z +4.5)
+  T500.ref   at 210000 -> 230000: U still drifting (Geweke z -4.6)
+  T700.ref   at 70000 -> 90000: U still drifting (Geweke z -3.5)
+== round 4, Thu Dec  3 06:39:30 2026: 4 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 230000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 230000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain1.log
+   pair done Thu Dec  3 07:28:42 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 230000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 700 --moves 90000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T700/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T700_chain0.log
+   pair done Thu Dec  3 08:17:55 2026
+  T96.ref    at 230000 -> 250000: U still drifting (Geweke z -4.4)
+  T96.rnd    at 230000 -> 250000: U still drifting (Geweke z +4.1)
+  T500.ref   at 230000 -> 250000: U still drifting (Geweke z -5.0)
+  T700.ref   at 90000 -> 110000: U still drifting (Geweke z -2.9)
+== round 5, Thu Dec  3 08:17:59 2026: 4 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 250000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 250000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain1.log
+   pair done Thu Dec  3 09:07:10 2026
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 250000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 700 --moves 110000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T700/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T700_chain0.log
+   pair done Thu Dec  3 09:56:29 2026
+  T96.ref    at 250000 -> 270000: U still drifting (Geweke z -4.0)
+  T96.rnd    EQUILIBRATED at 250000 moves: plateau from 73200, 176801 moves past it = 36 tau_U, <U> 40763 +- 118
+  T500.ref   at 250000 -> 270000: U still drifting (Geweke z -5.4)
+  T700.ref   EQUILIBRATED at 110000 moves: plateau from 6600, 103401 moves past it = 54 tau_U, <U> 31175 +- 509
+== round 6, Thu Dec  3 09:56:33 2026: 2 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 270000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 270000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Thu Dec  3 10:46:44 2026
+  T96.ref    at 270000 -> 290000: U still drifting (Geweke z -4.0)
+  T500.ref   at 270000 -> 290000: U still drifting (Geweke z -5.0)
+== round 7, Thu Dec  3 10:46:49 2026: 2 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 96 --moves 290000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T96/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T96_chain0.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 290000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
