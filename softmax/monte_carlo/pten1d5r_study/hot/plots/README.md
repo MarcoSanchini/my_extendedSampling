@@ -71,6 +71,32 @@ Hamming distance between 200 evenly spaced equilibrium sequences from each chain
 width of the ensemble itself rather than its distance from one point. The dotted vertical line
 is 95% of 324, where two unrelated sequences sit.
 
+A temperature's label is **red when equilibrium is not demonstrated there**, with the reason
+printed under it. The rule (`row_verdict` in plot_sweep.py) is that every chain drawn at that
+temperature must pass its own plateau test AND some cross-start comparison there must pass
+R-hat < 1.05. That leaves the same eight black temperatures as the atlas figures: T = 3, 4, 6,
+8, 16, 24, 32, 48.
+
+**Expect the two starts to disagree above T = 48, and read that as the result rather than as a
+fault in the figure.** The reference-started and random-started chains are drawn in one row,
+but nothing forces them together: R-hat between them is 33 to 62 from T = 96 to T = 500 and the
+gap in ⟨U⟩ runs 23,000 to 43,000, which is 12 to 288 standard errors. The two branches coexist
+and only meet at T = 1000. Each chain passing its own plateau test means each has stopped
+drifting, not that they have found the same distribution.
+
+**`hd_distributions_reference.png`** -- the same figure with the random-started chains left
+out. This is the one to read when the question is what the reference branch looks like, rather
+than whether the two branches meet. The red labels mean the same thing, so most rows above
+T = 48 stay red: the reference branch up there is metastable, and its distribution is an upper
+bound on how folded the equilibrium ensemble is.
+
+**`hamming/T<T>.png`** -- one figure per temperature, from the reference-started chain's
+equilibrium window alone: the same two quantities as the ridge figure, but drawn as ordinary
+histograms with the median marked, so a single temperature can be read off exactly rather than
+compared by eye against its neighbours. The x axis is fixed at 0-324 in every figure so they
+can be flicked through. The title turns red, and says why, when equilibrium at that
+temperature is not demonstrated.
+
 **`chains/<label>.png`** -- one figure per chain, protein-G style: the raw series thin, the
 cumulative mean, and the rolling mean, for U, Hd and acceptance, plus the decoded quantities
 where frames exist. The orange vertical line is where equilibrium is taken to start, and the

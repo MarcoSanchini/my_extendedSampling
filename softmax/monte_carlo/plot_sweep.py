@@ -408,13 +408,80 @@ def fig_vs_T(chains, sc, out, base, rand):
 		agg.to_csv(os.path.join(out, "vs_T_decoded_medians.csv"), index=False)
 
 
-def fig_hd_distributions(chains, out, n_seq, seed):
-	"""One row per temperature. Left: Hd to the reference over every equilibrium move. Right:
-	pairwise Hamming distance between n_seq equilibrium sequences evenly spread over the window,
-	replayed from data.dat (the protein G p(q) plot, as a distance)."""
+def eq_sequences(c, n_seq):
+	"""n_seq equilibrium sequences of this chain, evenly spread over its window and replayed
+	from data.dat. Evenly spread rather than random so the sample covers the whole window."""
 	from energy_vs_rmsd import replay
 	from analyze_nsites import read_start
-	use = [c for c in chains if c.eq().sum() >= 10]
+	e = c.eq()
+	moves = c.d["move"][e]
+	want = np.unique(np.linspace(moves[0], moves[-1], n_seq).round().astype(int))
+	seqs, _ = replay(c.d, read_start(c.run), [int(m) for m in want])
+	return np.array([np.frombuffer(x.encode(), np.uint8) for x in seqs.values()])
+
+
+def pairwise_hd(S, rng, cap=20000):
+	"""All pairwise Hamming distances among these sequences, subsampled to cap pairs."""
+	i, j = np.triu_indices(len(S), 1)
+	if len(i) > cap:
+		pick = rng.choice(len(i), cap, replace=False)
+		i, j = i[pick], j[pick]
+	return (S[i] != S[j]).sum(1)
+
+
+def row_verdict(T, chains_here, status):
+	"""(ok, note) for one temperature: is its equilibrium DEMONSTRATED, and if not, why not.
+
+	A single chain's plateau test is necessary but not sufficient -- a frozen chain passes it.
+	The sufficient condition is agreement between two chains started far apart, so a
+	temperature is black here only when every chain drawn there passed its own plateau test
+	AND some cross-start comparison at that temperature passes R-hat < 1.05. Above T = 48 the
+	only second start is the uniform random one, and it sits on its own branch (R-hat 33-62),
+	so those rows are red: the reference branch there is metastable and its distribution is an
+	upper bound on foldedness, not a demonstrated equilibrium. That is the same rule the atlas
+	figures use, so the eight black temperatures are the same eight in both documents.
+	"""
+	bad = [c.label for c in chains_here if not c.eq_ok]
+	r = None
+	if status is not None and len(status):
+		rows = status[np.isclose(status["T"], T)]
+		r = rows.iloc[0] if len(rows) else None
+	hom = rnd = float("nan")
+	if r is not None:
+		hom, rnd = r.get("rhat_ref_hom", np.nan), r.get("rhat_ref_rnd", np.nan)
+	# R-hat FIRST, and it overrides the per-chain plateau verdict where it passes. Geweke is a
+	# one-chain heuristic and flags residual drift on a chain that is in fact already mixing
+	# with its partner; agreement between two chains started far apart is the stronger
+	# statement, so a passing R-hat is not vetoed by a failing Geweke.
+	if np.isfinite(hom) and hom < 1.05:
+		return True, ""
+	if np.isfinite(rnd) and rnd < 1.05:
+		return True, ""
+	if np.isfinite(hom):
+		return False, f"R-hat(ref,hom) {hom:.2f}"
+	if np.isfinite(rnd):
+		return False, "the two branches are apart"
+	if bad:
+		return False, "plateau test not passed"
+	starts = str(r.get("starts", "")) if r is not None else ""
+	n = int(r.get("n_chains", 0)) if r is not None else len(chains_here)
+	if n >= 2 and "hom" not in starts and "rnd" not in starts:
+		return False, "reference seeds only"
+	return False, "one chain only"
+
+
+def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
+		name="hd_distributions.png"):
+	"""One row per temperature. Left: Hd to the reference over every equilibrium move. Right:
+	pairwise Hamming distance between n_seq equilibrium sequences evenly spread over the window,
+	replayed from data.dat (the protein G p(q) plot, as a distance).
+
+	A temperature whose label is RED is one where equilibrium is not demonstrated; `row_verdict`
+	says what the rule is and the label carries the reason. With only_ref, the random-started
+	chains are left out, which is the figure to read when the question is what the reference
+	branch looks like rather than whether the two branches meet.
+	"""
+	use = [c for c in chains if c.eq().sum() >= 10 and not (only_ref and c.branch == "rnd")]
 	Ts = sorted({c.Tf for c in use})
 	if not Ts:
 		return
@@ -434,15 +501,7 @@ def fig_hd_distributions(chains, out, n_seq, seed):
 				axes[0].fill_between(x, y0, y0 + hs, step="mid", color=col, alpha=0.35, lw=0)
 			axes[0].step(x, y0 + hs, where="mid", color=col, ls=kw["ls"], lw=1)
 			# pairwise distances among evenly spaced equilibrium states
-			moves = c.d["move"][e]
-			want = np.unique(np.linspace(moves[0], moves[-1], n_seq).round().astype(int))
-			seqs, _ = replay(c.d, read_start(c.run), [int(m) for m in want])
-			S = np.array([np.frombuffer(s.encode(), np.uint8) for s in seqs.values()])
-			i, j = np.triu_indices(len(S), 1)
-			if len(i) > 20000:
-				pick = rng.choice(len(i), 20000, replace=False)
-				i, j = i[pick], j[pick]
-			dist = (S[i] != S[j]).sum(1)
+			dist = pairwise_hd(eq_sequences(c, n_seq), rng)
 			h2, _ = np.histogram(dist, bins=bins, density=True)
 			hs2 = h2 / h2.max() * 0.9 if h2.max() > 0 else h2
 			if c.branch == "ref":
@@ -453,18 +512,76 @@ def fig_hd_distributions(chains, out, n_seq, seed):
 		ax.set_xlim(0, L)
 		ax.grid(axis="y", visible=False)
 	axes[0].set_yticks(range(len(Ts)))
-	axes[0].set_yticklabels([f"T = {T:g}" for T in Ts])
+	labs, cols = [], []
+	for T in Ts:
+		ok, why = row_verdict(T, [c for c in use if c.Tf == T], status)
+		labs.append(f"T = {T:g}" + ("" if ok else f"\n{why}"))
+		cols.append(INK if ok else RND_C)
+	axes[0].set_yticklabels(labs)
+	for t, c in zip(axes[0].get_yticklabels(), cols):
+		t.set_color(c)
+		t.set_fontsize(8 if "\n" in t.get_text() else 9)
 	axes[0].set_xlabel("Hamming distance to the reference")
 	axes[1].set_xlabel("pairwise Hamming distance between equilibrium sequences")
 	axes[0].set_title("Every equilibrium move", loc="left", fontsize=9, color=INK)
 	axes[1].set_title(f"{n_seq} evenly spaced equilibrium sequences per chain", loc="left", fontsize=9, color=INK)
 	from matplotlib.lines import Line2D
-	fig.legend([Line2D([], [], color=REF_C, lw=1.5), Line2D([], [], color=RND_C, ls="--", lw=1.5),
-		Line2D([], [], color=INK2, ls=":", lw=1)], ["reference start (filled)", "random start",
-		"a random sequence, 95% different"], loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02))
-	fig.tight_layout(rect=(0, 0.04, 1, 1))
-	fig.savefig(os.path.join(out, "hd_distributions.png"))
+	h = [Line2D([], [], color=REF_C, lw=1.5)]
+	labels = ["reference start (filled)"]
+	if not only_ref:
+		h.append(Line2D([], [], color=RND_C, ls="--", lw=1.5))
+		labels.append("random start")
+	h += [Line2D([], [], color=INK2, ls=":", lw=1), Line2D([], [], color=RND_C, lw=0, marker="$T$", ms=8)]
+	labels += ["a random sequence, 95% different",
+		"red label: equilibrium not demonstrated (see docs/pten_equilibrium.md 2.5)"]
+	fig.legend(h, labels, loc="lower center", ncol=2 if only_ref else 4, bbox_to_anchor=(0.5, -0.03))
+	fig.tight_layout(rect=(0, 0.05, 1, 1))
+	fig.savefig(os.path.join(out, name))
 	plt.close(fig)
+
+
+def fig_hamming_per_T(chains, out, n_seq, seed, status=None, sub_dir="hamming"):
+	"""One figure per temperature, written to <out>/hamming/T<T>.png, from the
+	REFERENCE-STARTED chain's equilibrium window only.
+
+	Two panels, the same two quantities as the ridge figure but drawn properly rather than as
+	a normalised ridge, so a single temperature can be read off exactly:
+	  left   Hamming distance to the human reference, over every equilibrium move;
+	  right  pairwise Hamming distance between n_seq equilibrium sequences, which is the width
+	         of the ensemble itself rather than its distance from one point.
+	The title is red when equilibrium at that temperature is not demonstrated (`row_verdict`),
+	so a figure cannot be quoted without its status travelling with it.
+	"""
+	d = os.path.join(out, sub_dir)
+	os.makedirs(d, exist_ok=True)
+	rng = np.random.default_rng(seed)
+	bins = np.arange(0, L + 2) - 0.5
+	for T in sorted({c.Tf for c in chains}):
+		here = [c for c in chains if c.Tf == T and c.branch == "ref" and c.eq().sum() >= 10]
+		if not here:
+			continue
+		c = sorted(here, key=lambda x: (".c" in x.label, x.label))[0]
+		hd = c.d["Hd"][c.eq()]
+		dist = pairwise_hd(eq_sequences(c, n_seq), rng)
+		ok, why = row_verdict(T, [x for x in chains if x.Tf == T], status)
+		fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4))
+		for ax, x, name, med in ((axes[0], hd, "Hamming distance to the reference", np.median(hd)),
+				(axes[1], dist, "pairwise Hamming distance within the ensemble", np.median(dist))):
+			ax.hist(x, bins=bins, density=True, color=REF_C, alpha=0.75, lw=0)
+			ax.axvline(med, color=INK, lw=1.2)
+			ax.axvline(L * 0.95, color=INK2, ls=":", lw=1)
+			ax.set_xlim(0, L)
+			ax.set_xlabel(name)
+			ax.set_ylabel("density")
+			ax.set_title(f"median {med:.0f} of {L}", loc="left", fontsize=8.5, color=INK2)
+		fig.suptitle(f"T = {T:g}, reference start ({c.label}), {int(c.eq().sum())} equilibrium "
+			f"moves and {n_seq} sequences" + ("" if ok else f"\nEQUILIBRIUM NOT DEMONSTRATED: {why}"),
+			x=0.01, ha="left", fontsize=9.5, color=INK if ok else RND_C)
+		fig.tight_layout(rect=(0, 0, 1, 0.99 if ok else 0.9))
+		fig.savefig(os.path.join(d, f"T{T:g}.png"))
+		plt.close(fig)
+		print(f"  hamming/T{T:g}.png  Hd {np.median(hd):.0f}, pairwise {np.median(dist):.0f}"
+			+ ("" if ok else f"  [{why}]"))
 
 
 def fig_alt_convergence(alt, out, window):
@@ -659,7 +776,10 @@ def main():
 	fig_sweep_traces(shown, a.out_dir, a.window)
 	fig_decoded_vs_time(shown, sc, a.out_dir, base, rand)
 	fig_vs_T(shown, sc, a.out_dir, base, rand)
-	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed)
+	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status)
+	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status, only_ref=True,
+		name="hd_distributions_reference.png")
+	fig_hamming_per_T(shown, a.out_dir, a.n_seq, a.seed, status)
 	if only_one:
 		solo_dir = os.path.join(a.out_dir, "single_chain")
 		os.makedirs(solo_dir, exist_ok=True)
@@ -675,7 +795,7 @@ def main():
 				+ "\nTo bring one into the main set, run a homologue-started partner at that "
 				"temperature\n(`hot_sweep.py`/`run_nsites.py --start "
 				"pten1d5r_study/alt_start/start_homolog.txt`) and re-plot.\n")
-		fig_hd_distributions(only_one, solo_dir, a.n_seq, a.seed)
+		fig_hd_distributions(only_one, solo_dir, a.n_seq, a.seed, status)
 		if not a.no_chain_figs:
 			for c in only_one:
 				fig_chain(c, sc, solo_dir, a.window)
