@@ -1,7 +1,7 @@
 T,n_chains,starts,rhat_ref_hom,n_moves,rhat_ref_ref,rhat_ref_rnd,in_main_figures,verdict
-1.0,5,ref+hom+rnd,6.575764771967756,2001,1.00061325651937,156.28818044422474,True,"R-hat(ref,hom) NOT YET"
+1.0,5,ref+hom+rnd,4.089354917221415,13301,1.00061325651937,156.28818044422474,True,"R-hat(ref,hom) NOT YET"
 1.5,2,ref,,0,1.0004485788555104,,True,"two starts, no homologue chain"
-2.0,5,ref+hom+rnd,1.8201094374703868,77301,1.012130885042776,149.50649245842948,True,"R-hat(ref,hom) NOT YET"
+2.0,5,ref+hom+rnd,1.7102512837010062,88501,1.012130885042776,149.50649245842948,True,"R-hat(ref,hom) NOT YET"
 2.5,1,,,0,,,False,"single chain, plateau test only"
 3.0,3,ref+hom,1.012005320160999,208001,1.000062995102118,,True,"R-hat(ref,hom) PASS"
 4.0,5,ref+hom+rnd,1.0000731057752676,205201,1.009251894095037,276.72087432110857,True,"R-hat(ref,hom) PASS"

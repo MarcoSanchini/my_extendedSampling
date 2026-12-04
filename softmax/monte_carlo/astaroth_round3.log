@@ -47,3 +47,5 @@ Use it with:  run_nsites.py --ref pten_1d5r --start pten1d5r_study/alt_start/sta
 ===== PART 1: T = 2 to 300000, then T = 1.5 and T = 1
   launch T=2 -> pten1d5r_study/alt_ref/T2/chain0  (--resume, at 150000 of 300000)
   launch T=1 -> pten1d5r_study/alt_ref/T1/chain0  (--start pten1d5r_study/alt_start/start_near63.txt, at 0 of 350000)
+  pair done 03:41
+  launch T=1.5 -> pten1d5r_study/alt_ref/T1.5/chain0  (--start pten1d5r_study/alt_start/start_near117.txt, at 0 of 250000)
