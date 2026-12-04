@@ -607,6 +607,7 @@ def fig_basin_test(chains, out, n_seq, seed, status=None):
 	The number reported is the gap between the cross median and the pooled within median, in
 	units of the within distribution's standard deviation -- a small, dimensionless excess.
 	"""
+	os.makedirs(out, exist_ok=True)
 	rows, panels = [], []
 	for T in sorted({c.Tf for c in chains}):
 		here = [c for c in chains if c.Tf == T and c.eq().sum() >= 10]
