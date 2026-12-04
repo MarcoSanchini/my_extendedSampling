@@ -1,21 +1,11 @@
 nohup: ignoring input
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-53 chains: T1, T1.c1, T1.5, T1.5.c1, T2, T2.c1, T4, T4.c1, T8, T8.c1, T16, T16.c1, T3, T3.c1, T5, T5.c1, T6, T6.c1, T2.5, T7, T16.ref, T16.rnd(not eq.), T24.ref, T32.ref, T32.rnd(not eq.), T48.ref, T64.ref, T64.rnd, T96.ref, T96.rnd, T128.ref, T128.rnd, T192.ref, T192.rnd(not eq.), T316.ref, T316.rnd, T500.ref(not eq.), T500.rnd, T700.ref, T700.rnd, T1000.ref, T1000.rnd, T1.hom(not eq.), T2.hom(not eq.), T3.hom(not eq.), T4.hom, T6.hom(not eq.), T8.hom(not eq.), T16.hom, T24.hom(not eq.), T32.hom(not eq.), T48.hom(not eq.), T64.hom
+54 chains: T1, T1.c1, T1.5, T1.5.c1, T2, T2.c1, T4, T4.c1, T8, T8.c1, T16, T16.c1, T3, T3.c1, T5, T5.c1, T6, T6.c1, T2.5, T7, T16.ref, T16.rnd(not eq.), T24.ref, T32.ref, T32.rnd(not eq.), T48.ref, T64.ref, T64.rnd, T96.ref, T96.rnd, T128.ref, T128.rnd, T192.ref, T192.rnd(not eq.), T316.ref, T316.rnd, T500.ref(not eq.), T500.rnd, T700.ref, T700.rnd, T1000.ref, T1000.rnd, T1.hom(not eq.), T1.5.hom(not eq.), T2.hom, T3.hom(not eq.), T4.hom, T6.hom(not eq.), T8.hom(not eq.), T16.hom, T24.hom(not eq.), T32.hom(not eq.), T48.hom(not eq.), T64.hom
 6000 decoded frames matched to them, 5513 at equilibrium
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
 single chain, so out of the main figures and into single_chain/: T2.5, T7
 R-hat(ref, hom) < 1.05 at T = 3, 4, 6, 8, 16, 24, 32, 48
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T2/chain0/data.dat.gz is older than data.dat; re-run `gzip -kf` on it before pushing
-  hamming/T1.png  Hd 18, pairwise 29  [R-hat(ref,hom) 4.09]
-  hamming/T1.5.png  Hd 47, pairwise 70  [reference seeds only]
-  hamming/T2.png  Hd 76, pairwise 107  [R-hat(ref,hom) 1.71]
+  hamming/T1.png  Hd 18, pairwise 29  [R-hat(ref,hom) 4.85]
+  hamming/T1.5.png  Hd 47, pairwise 70  [R-hat(ref,hom) 9.12]
+  hamming/T2.png  Hd 76, pairwise 107  [R-hat(ref,hom) 1.76]
   hamming/T3.png  Hd 130, pairwise 166
   hamming/T4.png  Hd 167, pairwise 202
   hamming/T5.png  Hd 188, pairwise 224  [reference seeds only]
@@ -33,16 +23,17 @@ NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1
   hamming/T500.png  Hd 296, pairwise 303  [the two branches are apart]
   hamming/T700.png  Hd 299, pairwise 303  [the two branches are apart]
   hamming/T1000.png  Hd 300, pairwise 303  [the two branches are apart]
-   T     ref     hom  n_seq  within_median  cross_median  within_sd  excess_sd  control_excess_sd_vs_random        rhat_verdict
- 1.0      T1  T1.hom    200           31.0          85.0  19.482823   2.771672                          NaN R-hat(ref,hom) 4.09
- 2.0      T2  T2.hom    200          110.0         118.0  18.456610   0.433449                          NaN R-hat(ref,hom) 1.71
- 3.0      T3  T3.hom    200          167.0         170.0  17.809730   0.168447                          NaN                  ok
- 4.0      T4  T4.hom    200          202.0         204.0  18.109433   0.110440                          NaN                  ok
- 6.0      T6  T6.hom    200          236.0         239.0  24.517684   0.122361                          NaN                  ok
- 8.0      T8  T8.hom    200          251.0         252.0  19.328005   0.051738                          NaN                  ok
-16.0     T16 T16.hom    200          274.0         275.0  18.095095   0.055264                     1.823699                  ok
-24.0 T24.ref T24.hom    200          280.0         281.0  22.626199   0.044197                          NaN                  ok
-32.0 T32.ref T32.hom    200          282.0         285.0  33.353127   0.089947                     0.719573                  ok
-48.0 T48.ref T48.hom    200          286.0         290.0  39.434122   0.101435                          NaN                  ok
-64.0 T64.ref T64.hom    200          289.0         291.0  30.344606   0.065910                     0.593186 R-hat(ref,hom) 1.09
+   T     ref      hom  n_seq  within_median  cross_median  within_sd  excess_sd  control_excess_sd_vs_random        rhat_verdict
+ 1.0      T1   T1.hom    200           35.0          49.0  13.035463   1.073993                          NaN R-hat(ref,hom) 4.85
+ 1.5    T1.5 T1.5.hom    200           75.0          96.0  16.676311   1.259271                          NaN R-hat(ref,hom) 9.12
+ 2.0      T2   T2.hom    200          110.0         115.0  12.841368   0.389367                          NaN R-hat(ref,hom) 1.76
+ 3.0      T3   T3.hom    200          167.0         170.0  17.809730   0.168447                          NaN                  ok
+ 4.0      T4   T4.hom    200          202.0         204.0  18.109433   0.110440                          NaN                  ok
+ 6.0      T6   T6.hom    200          236.0         239.0  24.517684   0.122361                          NaN                  ok
+ 8.0      T8   T8.hom    200          251.0         252.0  19.328005   0.051738                          NaN                  ok
+16.0     T16  T16.hom    200          274.0         275.0  18.095095   0.055264                     1.823699                  ok
+24.0 T24.ref  T24.hom    200          280.0         281.0  22.626199   0.044197                          NaN                  ok
+32.0 T32.ref  T32.hom    200          282.0         285.0  33.353127   0.089947                     0.719573                  ok
+48.0 T48.ref  T48.hom    200          286.0         290.0  39.434122   0.101435                          NaN                  ok
+64.0 T64.ref  T64.hom    200          289.0         291.0  30.344606   0.065910                     0.593186 R-hat(ref,hom) 1.09
 Figures -> /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/plots

@@ -49,3 +49,15 @@ Use it with:  run_nsites.py --ref pten_1d5r --start pten1d5r_study/alt_start/sta
   launch T=1 -> pten1d5r_study/alt_ref/T1/chain0  (--start pten1d5r_study/alt_start/start_near63.txt, at 0 of 350000)
   pair done 03:41
   launch T=1.5 -> pten1d5r_study/alt_ref/T1.5/chain0  (--start pten1d5r_study/alt_start/start_near117.txt, at 0 of 250000)
+  last job done 11:26
+
+== results
+T=2  move 300000  # start: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_homolog.txt
+T=1  move 350000  # start: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_near63.txt
+T=1.5  move 250000  # start: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_near117.txt
+
+Then, on this machine:
+  python hot_sweep.py rhat --T 1 1.5 2
+  python plot_sweep.py          # convergence_pairs.png gains the three cold rows
+  git add -A pten1d5r_study/alt_ref pten1d5r_study/alt_start && git commit -m 'cold starts' && git push
+Fri  4 Dec 11:26:38 CET 2026
