@@ -70,8 +70,9 @@ echo "== host"; hostname; date
 if pgrep -af "run_nsites.py" > /dev/null && [ "${FORCE:-0}" != 1 ]; then
 	echo "FATAL: a sampler is already running:"
 	pgrep -af "run_nsites.py"
-	echo "Wait for it to finish (round 3 ends with T = 1.5 at 250000) and re-launch; this"
-	echo "script resumes in place, so nothing is lost by waiting."
+	echo "Wait for it to finish and re-launch; this script resumes in place, so nothing is"
+	echo "lost by waiting. FORCE=1 starts anyway: each directory is then checked on its own,"
+	echo "and one already being written is skipped rather than resumed."
 	exit 1
 fi
 nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv
@@ -104,9 +105,16 @@ gzip_all() {  # data.dat is gitignored and only the .gz is pushed, so refresh it
 # the same time and filled the card.
 LAUNCHED_PID=""
 launch() {  # T target out_dir start_file_or_dash
-	local T=$1 target=$2 out=$3 start=$4 flag="" have=0 tag
+	local T=$1 target=$2 out=$3 start=$4 flag="" have=0 tag use_seed="$SEED"
 	LAUNCHED_PID=""
 	tag=$(echo "$out" | tr '/' '_')
+	# Never launch a second process on a directory that is already being written: that is the
+	# one way to corrupt a chain beyond recovery. Checked PER DIRECTORY so an unrelated chain
+	# running elsewhere does not block the whole script.
+	if pgrep -af "run_nsites.py" | grep -qF -- "--out $out"; then
+		echo "  SKIP $out: a sampler is already writing it."
+		return 1
+	fi
 	if [ -f "$out/pars.txt" ]; then
 		# --resume needs the whole restart set; WITHOUT it the sampler CLEARS the directory.
 		local missing="" f n_eprot
@@ -123,6 +131,12 @@ launch() {  # T target out_dir start_file_or_dash
 			echo "  SKIP $out: already at $have moves, target $target."
 			return 1
 		fi
+		# --resume refuses if any parameter differs from pars.txt, and the SEED differs by
+		# chain: equil_ref/T2/chain0 is 100, equil_ref/T1 and T1.5 chain0 are 200, the
+		# alt_ref chains are 300. So take the seed FROM the run being resumed rather than
+		# from this script, which got T2's reference chain killed on the first launch.
+		use_seed=$(awk '$1 == "seed" {print $2}' "$out/pars.txt" | head -1)
+		[ -n "$use_seed" ] || use_seed="$SEED"
 		flag="--resume"
 	elif [ "$start" = "-" ]; then
 		echo "  SKIP $out: no run there to resume, and this entry is a reference chain."
@@ -139,8 +153,8 @@ launch() {  # T target out_dir start_file_or_dash
 		return 1
 	fi
 	mkdir -p "$out"
-	echo "  launch T=$T -> $out  ($flag, at ${have:-0} of $target)  $(date +%H:%M)"
-	nohup python -u run_nsites.py --ref pten_1d5r --T "$T" --moves "$target" --seed "$SEED" \
+	echo "  launch T=$T -> $out  ($flag, seed $use_seed, at ${have:-0} of $target)  $(date +%H:%M)"
+	nohup python -u run_nsites.py --ref pten_1d5r --T "$T" --moves "$target" --seed "$use_seed" \
 		--grad-mode one_pass $flag --log-step 500 --print-step 5000 \
 		--out "$out" > "r4_${tag}.log" 2>&1 &
 	LAUNCHED_PID=$!
