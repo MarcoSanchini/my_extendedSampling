@@ -99,14 +99,20 @@ pairwise Hamming distances WITHIN a chain against those BETWEEN the two chains; 
 the same distribution the two histograms coincide. The reported number is the gap between the
 two medians in units of the within distribution's standard deviation.
 
-Result, 3 December, at 60 sequences per chain: the excess is **+0.07 to +0.22 sd at every
+Result, 4 December, at 200 sequences per chain: the excess is **+0.04 to +0.17 sd at every
 temperature that passes R-hat** (3, 4, 6, 8, 16, 24, 32, 48), so the energy agreement is backed
-by sequence-space agreement. T = 2 is the largest at +0.56, consistent with its R-hat failure.
-The dashed grey histogram is the positive control -- the same statistic against the
-random-started chain, which R-hat says is on a different branch -- and it reads +3.34 sd at
-T = 16 against +0.10 for the homologue. Note the control falls to +0.90 at T = 32 and +0.78 at
-T = 64: Hamming distance saturates up there, so the test loses power exactly where the
-ensembles approach 95% mutual difference. Below T = 16 it is decisive.
+by sequence-space agreement. The two temperatures that fail R-hat are also the two with a real
+excess: **T = 1 at +1.07 sd** (within 35, between 49) and **T = 2 at +0.39** (110 against 115).
+The dashed histogram is the positive control -- the same statistic against the random-started
+chain, which R-hat says is on a different branch -- reading +1.82 sd at T = 16 against +0.06
+for the homologue, but only +0.72 at T = 32 and +0.59 at T = 64: Hamming saturates up there,
+so the test loses power exactly where the ensembles approach 95% mutual difference. It is
+decisive at T <= 16 and weak above it.
+
+**Compare runs only at the same `--n-seq`.** The statistic is normalised by the within
+distribution's standard deviation, and that grows as more of the tail is sampled: the same
+chains gave +0.56 at T = 2 and a +3.34 control at T = 16 with 60 sequences, against +0.39 and
++1.82 with 200. The ordering of temperatures is stable; the absolute numbers are not.
 
 **`vs_T_reference.png`** -- `vs_T.png` with the random-started branch dropped.
 

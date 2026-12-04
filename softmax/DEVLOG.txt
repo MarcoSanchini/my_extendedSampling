@@ -8269,3 +8269,34 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   plot_sweep: convergence_pairs now covers every temperature with a homologue chain
   (--pairs-t-min default 1.5 -> 0) and prints each row's start distance, which matters now
   that the starts differ by temperature.
+
+2026-12-04  Cold chains finished, T=2 is a flat disagreement, and round 4 (astaroth_round4.sh)
+  T=2 homologue chain extended to 300000: R-hat 1.822 -> 1.763 for 150000 more moves. <U> 365
+  vs the reference's 302, flat since move 120000 (379, 374, 345, 360, 375, 344, 399, 365, 338
+  per 20000), Hd 82-95 vs 76.3, acceptance 0.050 on both. Doubling the chain moved the
+  statistic by 0.06, so this is not simply a short window.
+  T=1 from Electrophorus (Hd 63), 350000 moves: U 963 -> 150, Hd 111 -> 33, against the
+  reference's 51 and 18.3; R-hat 4.85, still descending (last five windows 160, 168, 162, 150,
+  146). The Hd gap closed almost entirely (63 -> 33, ensemble max 28) but the ENERGY gap did
+  not, which is the risk flagged when Electrophorus turned out to start at U_am 8116, higher
+  than Drosophila's 5736 despite being much nearer in sequence. Cost scaled with U, not Hd.
+  BASIN TEST at 200 sequences/chain (fcd855e): T=1 +1.07 sd (within 35, cross 49), T=2 +0.39
+  (110 vs 115), everything that passes R-hat +0.04..+0.17, control at T=16 +1.82. So at T=2 the
+  two chains OVERLAP in sequence space while disagreeing in energy: not two distant basins, but
+  a higher-energy shell of the same region that the sampler does not leave in 300000 moves.
+  The statistic is only comparable at equal --n-seq (sd(within) grows with sampling).
+  MARCO KILLED THE COOLING TEST, correctly: cooling the T=2 homologue endpoint to T=1 makes
+  trapping MORE likely, so staying put is predicted by both hypotheses. The discriminating
+  experiment is a QUENCH FROM ABOVE -- several well-separated T=4 equilibrium sequences run
+  as independent replicas at T=2; splitting between <U> 302 and 365 would demonstrate
+  ergodicity breaking below T~3, converging on 302 would make 365 a trap of one trajectory.
+  Deferred to after round 4.
+  ROUND 4, for four unattended days: T=2 to 10^6 on both starts (the live question: 700000 more
+  moves is 35000 accepted against 15000 so far), T=1 and T=1.5 to 700000 on both. 10^6 on all
+  six is 78-98 h, the whole slot, so the rest goes to the hot end. ONLY chain0 of each reference
+  pair is extended: R-hat truncates both chains to the shorter one, so a long homologue chain
+  against a short reference partner is wasted, which is what limited T=48 and T=64. Part B
+  raises the hot cap to 400000 for T64.ref/rnd, T96.ref/rnd, T192.rnd, T500.ref. New in this
+  launcher: a DEADLINE_H guard that stops starting new chains after 88 h, and a refusal to
+  start at all while another run_nsites.py is alive, since round 3's T=1.5 may still be going
+  and two processes on one output directory would corrupt both.
