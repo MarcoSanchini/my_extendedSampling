@@ -1,0 +1,10 @@
+PID: 633217
+
+# reference: pten_1d5r (L=324 residues)
+Traceback (most recent call last):
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py", line 244, in <module>
+    main(create_parser().parse_args())
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py", line 186, in main
+    assert not changed, f"--resume: parameters differ from {out}/pars.txt: {changed}"
+           ^^^^^^^^^^^
+AssertionError: --resume: parameters differ from pten1d5r_study/equil_ref/T2/chain0/pars.txt: {'seed': (100, 300)}

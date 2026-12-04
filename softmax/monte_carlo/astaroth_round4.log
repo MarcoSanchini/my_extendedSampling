@@ -1,0 +1,10 @@
+nohup: ignoring input
+== host
+astaroth
+Fri  4 Dec 12:06:42 CET 2026
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23445 MiB
+
+===== PART A: the cold chains
+  launch T=2 -> pten1d5r_study/alt_ref/T2/chain0  (--resume, at 300000 of 1000000)  12:06
+  launch T=2 -> pten1d5r_study/equil_ref/T2/chain0  (--resume, at 790000 of 1000000)  12:07
