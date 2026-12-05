@@ -162,47 +162,71 @@ start from its own `start.txt`, cuts each at its own MSER plateau, and reports t
 comparisons side by side rather than pooling them, since pooling lets a frozen chain
 dominate the number and truncates every chain to the shortest partner.
 
-**Result, 2 December, with all ten homologue chains run:**
+**Result, 5 December, after the cold chains were extended (round 4). The 2 December
+column is kept beside it because the change at T = 2 is the point:**
 
-| T | ref | **ref+hom** | n per chain | ref+rnd | ⟨U⟩ hom vs ref |
-|---|---|---|---|---|---|
-| 2 | 1.012 | **1.822** | 75,001 | 149.5 | 483 vs 302 (390 vs 306 over the last 40,000) |
-| 3 | 1.000 | **1.012** | 208,001 | — | 682 vs 668 |
-| 4 | 1.009 | **1.000** | 205,201 | 276.7 | 1002 vs 1009 |
-| 6 | 1.007 | **1.001** | 143,001 | — | 1551 vs 1557 |
-| 8 | 1.004 | **1.035** | 143,701 | 86.2 | 1881 vs 1918 |
-| 16 | 1.019 | **1.029** | 110,901 | 99.8 | 2986 vs 2970 |
-| 24 | — | **1.019** | 36,701 | — | 3681 vs 3653 |
-| 32 | — | **1.024** | 27,101 | 95.9 | 4283 vs 4184 |
-| 48 | — | **1.052** | 17,701 | — | 5092 vs 5284 |
-| 64 | — | **1.087** | 27,801 | 62.2 | 5984 vs 5747 |
+| T | ref | **ref+hom** | ref+hom on 2 Dec | n per chain | ref+rnd | ⟨U⟩ hom vs ref |
+|---|---|---|---|---|---|---|
+| 1 | 1.001 | 2.593 | — | 204,701 | 156.3 | 140 vs 52 |
+| 1.5 | 1.000 | 5.102 | — | 196,901 | — | — |
+| 2 | 1.001 | **1.000** | 1.822 | 177,501 | 149.5 | 335 vs 302 |
+| 3 | 1.000 | **1.012** | 1.012 | 208,001 | — | 682 vs 668 |
+| 4 | 1.009 | **1.000** | 1.000 | 205,201 | 276.7 | 1002 vs 1009 |
+| 6 | 1.007 | **1.001** | 1.001 | 143,001 | — | 1551 vs 1557 |
+| 8 | 1.004 | **1.035** | 1.035 | 143,701 | 86.2 | 1881 vs 1918 |
+| 16 | 1.019 | **1.029** | 1.029 | 110,901 | 99.8 | 2986 vs 2970 |
+| 24 | — | **1.020** | 1.019 | 67,101 | — | 3681 vs 3653 |
+| 32 | — | **1.024** | 1.024 | 27,101 | 95.9 | 4283 vs 4184 |
+| 48 | — | **1.000** | 1.052 | 17,701 | — | 5092 vs 5284 |
+| 64 | — | **1.087** | 1.087 | 27,801 | 58.9 | 5984 vs 5747 |
 
-**T = 3 to 32 all pass the 1.05 cut**, and T = 3, 4 and 6 are under 1.02 on 143,000 to
+**T = 2 to 48 all pass the 1.05 cut**, and T = 2, 3, 4 and 6 are under 1.02 on 143,000 to
 208,000 post-plateau moves per chain. A chain that began 175 substitutions away, on a
 different branch of the energy, arrives at the same distribution as one that began at the
 human sequence. That is equilibrium demonstrated, not assumed, over the whole middle of the
 ladder.
 
-**T = 48 (1.052) and T = 64 (1.087) are limited by their partner, not by the homologue.**
-The reference chains there are only 30,000 moves long, so R-hat is computed on 17,701 and
-27,801 moves — a short window inflates the statistic. The homologue chains themselves sit at
-5092 and 5984 against 5284 and 5747, within 3% of each other. Extending the reference chains
-at T = 24, 32, 48 and 64 would settle these; it costs about two pairs.
+**T = 48 and T = 64 were limited by their partner, not by the homologue, and extending the
+partner settled T = 48.** R-hat truncates both chains to the shorter one, so a 150,000-move
+homologue chain against a 30,000-move reference chain is tested on 17,701 moves, and a short
+window inflates the statistic. With the reference chains at T = 24 and 48 extended, T = 48
+reads **1.000** (it was 1.052) and T = 24 reads 1.020 on 67,101 moves. T = 64 is still at
+1.087 on 27,801 and still needs its reference partner extended — that is Part B of the
+current run. Note that its homologue and reference chains already agree to 4% in ⟨U⟩
+(5984 against 5747), so this is a window-length problem, not a disagreement.
 
-**T = 2 fails at 1.822, and it is a real failure, not a slow one.** Read at 25,000-move
-resolution the homologue chain looks like it is still descending (2097, 1525, 1261, 636, 428,
-385), and that is what was first reported here. At 10,000-move resolution it is not: over
-moves 110,000–150,000 its ⟨U⟩ runs 407, 376, 383, 397 and its ⟨Hd⟩ runs 83.1, 84.3, 87.6,
-90.6, against the reference chain's 306 and 76.3. It descends until about move 120,000 and
-then **flattens roughly 25% above the reference in U and 11 substitutions further out in Hd**,
-and R-hat gets *worse* the later the truncation point is taken (1.694 at a 75,000 cut, 2.144
-at 100,000, 2.656 at 120,000, 3.239 at 130,000) — the signature of a chain settling somewhere
-else, not of one still arriving. Acceptance rules out freezing: 0.049–0.057 on the homologue
-chain against 0.050 on the reference, so it is moving as freely as its partner and simply not
-coming closer. So T = 2 is either a genuinely separate basin, or a last stretch much slower
-than anything seen at T = 3 and above. Extending to 300,000 moves distinguishes the two; it
-should no longer be expected to close the gap. This is the measurement that tells us where
-the wall actually bites, which is why T = 2 was included and T = 1 and T = 1.5 were not.
+**T = 2 was called a second basin on 2 December and it was not one: it was slow mixing,
+and it converged.** The history is worth keeping, because the mistake is one that is easy to
+repeat. At 25,000-move resolution the homologue chain looked like it was still descending
+(2097, 1525, 1261, 636, 428, 385). At 10,000-move resolution over moves 110,000–150,000 it
+looked flat instead — ⟨U⟩ 407, 376, 383, 397 and ⟨Hd⟩ 83.1, 84.3, 87.6, 90.6 against the
+reference chain's 306 and 76.3 — R-hat got *worse* the later the truncation (1.694 at a
+75,000 cut, 3.239 at 130,000), and acceptance ruled out freezing (0.049–0.057 against the
+reference's 0.050). Extended to 300,000 it moved only from 1.822 to 1.763. All of that was
+read as a chain settled somewhere else.
+
+It was not. Extended again, to about 674,500 moves, the homologue chain came down from
+⟨U⟩ 365 to 279 against the reference's 291, and **R-hat(ref, hom) is 1.000 on 177,501
+post-plateau moves per chain**. T = 2 is the coldest demonstrated temperature on the ladder.
+
+Two lessons, both about how to read a trace:
+
+- **Judge flatness in units of τ_U, not in moves.** τ_U at T = 2 is about 20,300 moves, so
+  the "flat" window of 110,000–150,000 was *two correlation times* long. Two correlation
+  times of agreement are no evidence of a plateau; the figure of merit should have been
+  "flat for 10 τ_U", which would have been 200,000 moves, which we did not have.
+- **The sequence-space test was the one telling the truth.** The basin test
+  (section 2.6) put the two T = 2 chains at +0.39 sd — overlapping — while R-hat
+  on U said 1.8 (at the same 200 sequences per chain it reads 0.20 now that both chains are
+  longer). A gap in energy with an overlap in sequence space is a higher-energy shell
+  of the same region, which is what a slowly mixing chain looks like, not two basins. Where
+  the two tests disagree, believe the one that measures what the question is about.
+
+**T = 1 and T = 1.5 are still not there.** T = 1 is at 2.593 after 700,000 moves from
+*Electrophorus* (Hd 63), down from 4.85, with ⟨U⟩ 140 against the reference's 52 and still
+falling; T = 1.5 is at 5.102 and its extension to 700,000 is running. Those two are
+reachability-limited, not sample-size-limited (222 of 324 sites never move at T = 1), and the
+cost per unit of Hamming distance closed is 79 accepted moves.
 
 **Either test is applied to U, not to the Hamming distance to the reference.** Above the
 transition Hd saturates: any two melted sequences both sit near Hd 300 of 324, because a
@@ -214,6 +238,42 @@ uninformative above the transition on 12 November — it read 3–9 while R-hat 
 differ: a homologue chain relaxes downward in U while a reference chain relaxes upward, and
 they take different numbers of moves to do it. Use each chain's own MSER cut, never a shared
 burn-in fraction.
+
+---
+
+### 2.6 The sequence-space check (the basin test)
+
+R-hat is computed on U, and two different regions of sequence space can share a value of U
+while two chains in the same region can differ in U because one of them is still relaxing.
+So U alone cannot say whether a disagreement is *two basins* or *one basin, not yet mixed*.
+The direct question — are the two chains sampling the same part of sequence space? — is
+answered on the sequences:
+
+> For each pair of chains, take `--n-seq` equilibrium sequences from each, measure the
+> pairwise Hamming distance **within** each chain and **across** the two, and report
+> `(median cross − median within) / sd(within)`.
+
+Zero means the two clouds are superimposed; a large positive value means the chains sit in
+separate regions. The scale is set by a control: the same statistic against the *random*-start
+chain, which is known to be in a different region.
+
+`plot_sweep.py` writes it to `pten1d5r_study/hot/plots/basin_test.{png,csv}`.
+**Result at 200 sequences per chain, 5 December:**
+
+| T | 1 | 1.5 | 2 | 3 | 4 | 6 | 8 | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| excess (sd) | 0.66 | 1.11 | 0.20 | 0.17 | 0.11 | 0.12 | 0.05 | 0.06 | 0.04 | 0.09 | 0.10 | 0.07 |
+| control vs random | — | — | — | — | — | — | — | 1.82 | — | 0.72 | — | 0.59 |
+
+Everywhere R-hat passes, the excess is 0.04–0.20 sd: the two clouds are on top of each other.
+The two temperatures that fail R-hat are also the two with a visible excess, which is the
+expected pattern for a chain still on its way in.
+
+**Two cautions.** The statistic is only comparable between runs at the **same `--n-seq`**,
+because `sd(within)` grows as more of the chain is sampled (T = 2 read +0.56 at 60 sequences
+and +0.39 at 200). And the control weakens with temperature — 1.82 sd at T = 16 but 0.59 at
+T = 64 — because Hamming distance saturates near 300 of 324 up there, so at the hot end a
+small excess is not evidence of agreement.
 
 ---
 

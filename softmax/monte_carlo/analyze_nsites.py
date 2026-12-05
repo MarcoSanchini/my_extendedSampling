@@ -81,20 +81,33 @@ def data_file(run):
 	Returns None when the run has neither.
 	"""
 	plain, packed = f"{run}/data.dat", f"{run}/data.dat.gz"
+	acc = f"{run}/data_acc.dat.gz"
 	if os.path.isfile(plain):
-		if os.path.isfile(packed) and os.path.getmtime(plain) > os.path.getmtime(packed):
-			print(f"NOTE: {packed} is older than data.dat; re-run `gzip -kf` on it before pushing")
+		newer = acc if os.path.isfile(acc) else (packed if os.path.isfile(packed) else None)
+		if newer and os.path.getmtime(plain) > os.path.getmtime(newer):
+			print(f"NOTE: {newer} is older than data.dat; re-run "
+				"`python compact_data.py <run>` on it before pushing")
 		return plain
-	return packed if os.path.isfile(packed) else None
+	if os.path.isfile(packed):
+		return packed
+	# the accepted-rows-only file (compact_data.py) is what long chains push;
+	# read_data expands it back to the exact per-move U, Hd and acceptance.
+	return acc if os.path.isfile(acc) else None
 
 
 def read_data(path):
 	"""data.dat (or data.dat.gz) as a dict of columns, one entry per move. A
 	move logged twice (possible around a restart) keeps its last row."""
-	rows, keys = {}, None
+	rows, keys, compact, total = {}, None, False, None
 	with (gzip.open(path, "rt") if path.endswith(".gz") else open(path)) as f:
 		for line in f:
-			if line.startswith("#") or not line.strip():
+			if line.startswith("#"):
+				if line.startswith("# compact: accepted-rows-only"):
+					compact = True
+				elif line.startswith("# total_moves:"):
+					total = int(line.split(":")[1])
+				continue
+			if not line.strip():
 				continue
 			parts = line.rstrip("\n").split("\t")
 			if keys is None:
@@ -103,13 +116,36 @@ def read_data(path):
 			rows[int(parts[0])] = parts
 	moves = sorted(rows)
 	col = {k: [rows[m][i] for m in moves] for i, k in enumerate(keys)}
-	return {
+	d = {
 		"move": np.array(moves),
 		"U": np.array(col["U"], dtype=float),
 		"Hd": np.array(col["Hd_to_ref"], dtype=int),
 		"site": col["site"], "cur": col["cur_aa"], "prop": col["proposed_aa"],
 		"acc": np.array([int(x) if x else 0 for x in col["accepted"]]),
 	}
+	return expand_compact(d, total) if compact else d
+
+
+def expand_compact(d, total):
+	"""The per-move series of an accepted-rows-only file (compact_data.py).
+
+	U and Hd_to_ref change ONLY on an accepted move -- a rejected row repeats
+	the current values -- and an accepted row carries the state AFTER the
+	acceptance. So forward-filling from the kept rows reproduces the full
+	per-move U, Hd and acceptance exactly. The site/cur_aa/proposed_aa of a
+	rejected proposal is not recoverable and comes back as "", which
+	reconstruct() and energy_vs_rmsd.replay() skip; it is the proposal, not
+	the state, so no sequence or statistic depends on it."""
+	if total is None:
+		total = int(d["move"][-1])
+	full = np.arange(total + 1)
+	idx = np.maximum(np.searchsorted(d["move"], full, side="right") - 1, 0)
+	acc = np.zeros(total + 1, dtype=int)
+	site, cur, prop = [""] * (total + 1), [""] * (total + 1), [""] * (total + 1)
+	for j, m in enumerate(d["move"]):
+		acc[m], site[m], cur[m], prop[m] = d["acc"][j], d["site"][j], d["cur"][j], d["prop"][j]
+	return {"move": full, "U": d["U"][idx], "Hd": d["Hd"][idx],
+		"site": site, "cur": cur, "prop": prop, "acc": acc}
 
 
 def read_start(run):
@@ -158,7 +194,9 @@ def reconstruct(d, start, stride, ref=None):
 		ref_arr = None
 	snaps, snap_moves, bad = [], [], 0
 	for i, m in enumerate(d["move"]):
-		if m > 0:
+		# an expanded compact file has no site for a rejected move (see
+		# expand_compact): nothing to check and nothing to apply
+		if m > 0 and d["site"][i] != "":
 			sites = [int(s) for s in d["site"][i].split(",")]
 			cur = d["cur"][i].split(",")
 			if any(state[s] != ord(c) for s, c in zip(sites, cur)):

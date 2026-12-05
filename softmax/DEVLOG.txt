@@ -8300,3 +8300,44 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   launcher: a DEADLINE_H guard that stops starting new chains after 88 h, and a refusal to
   start at all while another run_nsites.py is alive, since round 3's T=1.5 may still be going
   and two processes on one output directory would corrupt both.
+
+2026-12-05  T=2 CONVERGED (the second basin was slow mixing), and the trajectory files are
+  now pushed as accepted rows only (compact_data.py)
+  T=2, homologue chain at ~674500 of 10^6: <U> came down from 365 to 279 against the
+  reference's 291 (the reference chain finished at 10^6), <Hd> 70.1 vs 72.3, and
+  R-hat(ref,hom) = 1.000 on 177501 post-plateau moves per chain. So the 2026-12-02 "flat
+  disagreement, candidate second basin" call was WRONG and is corrected in
+  docs/pten_equilibrium.md section 2.5. Two lessons, both recorded there:
+  (1) judge flatness in units of tau_U, not moves -- tau_U at T=2 is 20300, so the "flat"
+  window of 110000-150000 was TWO correlation times, and two correlation times of agreement
+  are no evidence of anything; the bar should have been ~10 tau_U, i.e. 200000 moves.
+  (2) the basin test was right and R-hat on U was misleading: the two chains overlapped in
+  sequence space (+0.39 sd at 200 seqs, +0.20 sd now) while disagreeing 20% in U, which is a
+  higher-energy shell of one region, i.e. a slowly mixing chain, not two basins. Where the
+  tests disagree, believe the one measuring the question. The basin test now has its own
+  section in the doc (2.6), with the saturation caveat for T >= 64 and the equal-n-seq rule.
+  Validated set is now T = 2, 3, 4, 6, 8, 16, 24, 32, 48 (T=48 1.000 with its reference
+  partner extended, was 1.052). Still open: T=1 at 2.593 after 700000 moves (was 4.85, <U>
+  140 vs 52, still falling), T=1.5 at 5.102 with its extension running, T=64 at 1.087 and
+  window-limited at 27801 (Part B extends its reference partner).
+  PUSHED TRAJECTORY FILES: data.dat.gz is untracked from here on; the repository carries
+  data_acc.dat.gz, the ACCEPTED ROWS ONLY (compact_data.py, new). The whole-file .gz reached
+  59 MB at 10^6 moves -- past GitHub's 50 MB warning, which is the warning Marco saw -- and
+  gzip does not delta-compress, so every resume pushed a whole new 40-60 MB blob and .git
+  reached 1.8 GB. 95-99% of rows at T<=2 are rejections, and a rejected row repeats the
+  current U and Hd unchanged, so forward-filling the kept rows reproduces the per-move U, Hd
+  and acceptance series EXACTLY (analyze_nsites.expand_compact on read; data_file falls back
+  to it). Verified chain by chain with `compact_data.py --verify`: all four series identical,
+  and the same MSER cut, tau_U, <U>, <Hd>, acceptance and replayed sequences; end to end,
+  `hot_sweep.py rhat` with the full files removed printed a byte-identical table and
+  plot_sweep.py ran clean. 62 chains: 755 MB -> 142 MB, and the T=2 chain 59 MB -> 3.4 MB.
+  What is dropped is dU / log_a_* / log_ratio / time and the site/cur_aa/proposed_aa of the
+  REJECTED proposals; only summarize_sweep.py's mean_dU over all moves and plot_run.py's
+  dU/log_ratio panels read those, and both run on the machine that still has data.dat.
+  After every resume: `python compact_data.py --all pten1d5r_study` before pushing.
+  See pten1d5r_study/README.md (new) for the file layout.
+  NOT changed: astaroth_round4.sh, which is running right now. bash reads a script
+  incrementally by byte offset, so rewriting the file under a running shell can corrupt the
+  rest of the run, and a git pull rewrites it. Its gzip_all() therefore keeps writing
+  data.dat.gz; that file is now gitignored, so it only costs local disk. The compaction step
+  goes into the NEXT launcher.

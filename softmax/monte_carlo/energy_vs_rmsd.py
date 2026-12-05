@@ -156,7 +156,9 @@ def replay(d, start, want):
 	want = list(want)
 	out, bad, k = {}, 0, 0
 	for i, m in enumerate(d["move"]):
-		if m > 0:
+		# "" is a rejected move of an expanded compact file (see
+		# analyze_nsites.expand_compact): no state change, nothing to check
+		if m > 0 and d["site"][i] != "":
 			sites = [int(s) for s in d["site"][i].split(",")]
 			if any(state[s] != ord(c) for s, c in zip(sites, d["cur"][i].split(","))):
 				bad += 1
