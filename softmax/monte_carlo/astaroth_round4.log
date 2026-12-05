@@ -1,10 +1,14 @@
 nohup: ignoring input
 == host
 astaroth
-Fri  4 Dec 12:06:42 CET 2026
+Fri  4 Dec 12:53:31 CET 2026
 name, memory.total [MiB], memory.free [MiB]
-NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23445 MiB
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 18859 MiB
 
 ===== PART A: the cold chains
-  launch T=2 -> pten1d5r_study/alt_ref/T2/chain0  (--resume, at 300000 of 1000000)  12:06
-  launch T=2 -> pten1d5r_study/equil_ref/T2/chain0  (--resume, at 790000 of 1000000)  12:07
+  SKIP pten1d5r_study/alt_ref/T2/chain0: a sampler is already writing it.
+  launch T=2 -> pten1d5r_study/equil_ref/T2/chain0  (--resume, seed 100, at 790000 of 1000000)  12:53
+  launch T=1 -> pten1d5r_study/alt_ref/T1/chain0  (--resume, seed 300, at 350000 of 700000)  12:53
+  pair done 07:44
+  launch T=1 -> pten1d5r_study/equil_ref/T1/chain0  (--resume, seed 200, at 300000 of 700000)  07:46
+  launch T=1.5 -> pten1d5r_study/alt_ref/T1.5/chain0  (--resume, seed 300, at 250000 of 700000)  07:46
