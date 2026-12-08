@@ -57,10 +57,20 @@ softmax/monte_carlo/zero_polymer*/**/*.npy
 # `git rm --cached` on the machine that holds them), because the next resume
 # would not fit: these files grow ~170 bytes per move, so a 600000-move chain
 # is ~107 MB, over GitHub's 100 MB hard limit, and ~36 MB gzipped (3.0x).
-# analyze_nsites.py and pten_k_sites.py both read data.dat.gz when data.dat is
-# absent. After every resume, `gzip -kf` again before pushing, or the pushed
-# .gz is stale (analyze_nsites.py prints a NOTE when it sees that).
+# analyze_nsites.py and pten_k_sites.py both read the pushed file when data.dat
+# is absent.
+#
+# 2026-12-05: data.dat.gz is now untracked TOO, and what the repository carries
+# is data_acc.dat.gz -- the accepted rows only (compact_data.py). The whole-file
+# .gz hit 59 MB at 10^6 moves, past GitHub's 50 MB warning, and gzip does not
+# delta-compress, so every resume pushed another whole 40-60 MB blob; that is
+# what took .git to 1.8 GB. The accepted-rows file is 1-5% of the rows at T <= 2
+# and loses nothing we compute: see pten1d5r_study/README.md and
+# analyze_nsites.expand_compact(). After every resume run
+# `python compact_data.py --all pten1d5r_study` before pushing, or the pushed
+# file is stale (analyze_nsites.py prints a NOTE when it sees that).
 softmax/monte_carlo/pten1d5r_study/**/data.dat
+softmax/monte_carlo/pten1d5r_study/**/data.dat.gz
 
 # Plots (plot_run.py, plot_structural_metrics.py, identify_k_sites.py) are
 # generated locally from data.dat/eprot checkpoints -- local-only for the
