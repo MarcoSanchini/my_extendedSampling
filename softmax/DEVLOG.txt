@@ -8389,3 +8389,18 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   each) and the weakest part of the table.
   Doc: new section 2.7 (N_eff and the reporting rule), section 2.6 (basin test) and section 8
   rewritten as what has run and what the next slot would buy.
+  (second entry, figures) Three fixes to plot_sweep.py from Marco's reading of the output.
+  1. `fig_vs_T`'s panel loop rebound `name`, which is the FUNCTION'S FILENAME ARGUMENT, so
+  both calls wrote to the last panel's y-label -- "Rg over the CA atoms (A).png" -- and
+  neither vs_T.png nor vs_T_reference.png was ever written. Renamed the loop variable; the
+  reference-only version is vs_T_reference.png.
+  2. The per-temperature Hamming titles said "180001 equilibrium moves and 200 sequences".
+  The trailing 1 was a window counted inclusively at both ends, and "200 sequences" read as
+  200 INDEPENDENT ones, which they are not. The title now gives the move range, the span, the
+  spacing in units of tau_U and the honest count: e.g. T=2 "moves 440,000 to 1,000,000 past
+  the plateau (560,000); 200 sequences, one every 2,814 moves = 0.17 tau_U; tau_U 16,846, so
+  the window holds about 33 independent samples".
+  3. hd_distributions_reference.png still had orange curves: only_ref dropped the RANDOM
+  chains but not the HOMOLOGUE ones, and both were drawn in RND_C. only_ref now keeps the
+  reference branch alone, and a homologue chain elsewhere is drawn in HOM_C (green) as the
+  palette always intended.

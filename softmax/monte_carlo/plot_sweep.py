@@ -367,7 +367,10 @@ def fig_vs_T(chains, sc, out, base, rand, only_ref=False, name="vs_T.png"):
 	panels = [("U", "<U>", True), ("Hd", "<Hd> to the reference", False), ("C", "Var(U) / T^2", True),
 		("acc", "acceptance", False)] + [(c, n, False) for c, n in DECODED]
 	fig, axes = plt.subplots(2, 4, figsize=(15, 7))
-	for ax, (col, name, logy) in zip(axes.flat, panels):
+	# NOT `name`: the argument of that name is this figure's FILENAME, and rebinding it in
+	# the loop wrote both versions of this figure to the last panel's y-label --
+	# "Rg over the CA atoms (A).png" -- and no vs_T.png at all.
+	for ax, (col, ylab, logy) in zip(axes.flat, panels):
 		for br in (("ref",) if only_ref else ("ref", "rnd")):
 			kw = STYLE[br]
 			if col in st:
@@ -408,7 +411,7 @@ def fig_vs_T(chains, sc, out, base, rand, only_ref=False, name="vs_T.png"):
 		if logy:
 			ax.set_yscale("log")
 		ax.axvline(16, color=GRID, lw=3, zorder=0)
-		ax.set_title(name, loc="left", fontsize=9, color=INK)
+		ax.set_title(ylab, loc="left", fontsize=9, color=INK)
 		ax.set_xlabel("T")
 	from matplotlib.lines import Line2D
 	h = [Line2D([], [], color=REF_C, marker="o", ls="-", ms=5), Line2D([], [], color=RND_C, marker="s",
@@ -515,11 +518,14 @@ def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
 	replayed from data.dat (the protein G p(q) plot, as a distance).
 
 	A temperature whose label is RED is one where equilibrium is not demonstrated; `row_verdict`
-	says what the rule is and the label carries the reason. With only_ref, the random-started
-	chains are left out, which is the figure to read when the question is what the reference
-	branch looks like rather than whether the two branches meet.
+	says what the rule is and the label carries the reason. With only_ref, EVERY second start
+	is left out -- the random one and the homologue one -- so what remains is the reference
+	branch alone; that is the figure to read when the question is what the sampler's ensemble
+	looks like rather than whether two starts meet. (Before 8 December only_ref dropped the
+	random chains, and the homologue chains stayed on in the same orange, which is what the
+	surviving orange lines in hd_distributions_reference.png were.)
 	"""
-	use = [c for c in chains if c.eq().sum() >= 10 and not (only_ref and c.branch == "rnd")]
+	use = [c for c in chains if c.eq().sum() >= 10 and not (only_ref and c.branch != "ref")]
 	Ts = sorted({c.Tf for c in use})
 	if not Ts:
 		return
@@ -531,7 +537,9 @@ def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
 		for c in [c for c in use if c.Tf == T]:
 			e = c.eq()
 			kw = STYLE[c.branch]
-			col = t_color(T, Ts) if c.branch == "ref" else RND_C
+			# one colour per start kind, as everywhere else: a homologue chain is GREEN,
+			# not the random chain's orange (they were both orange here until 8 December)
+			col = t_color(T, Ts) if c.branch == "ref" else kw["color"]
 			h, _ = np.histogram(c.d["Hd"][e], bins=bins, density=True)
 			hs = h / h.max() * 0.9 if h.max() > 0 else h
 			x = np.arange(0, L + 1)
@@ -567,11 +575,12 @@ def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
 	h = [Line2D([], [], color=REF_C, lw=1.5)]
 	labels = ["reference start (filled)"]
 	if not only_ref:
-		h.append(Line2D([], [], color=RND_C, ls="--", lw=1.5))
-		labels.append("random start")
+		h += [Line2D([], [], color=RND_C, ls="--", lw=1.5),
+			Line2D([], [], color=HOM_C, ls="-.", lw=1.5)]
+		labels += ["random start", "homologue start"]
 	h += [Line2D([], [], color=INK2, ls=":", lw=1), Line2D([], [], color=RND_C, lw=0, marker="$T$", ms=8)]
 	labels += ["a random sequence, 95% different",
-		"red label: equilibrium not demonstrated (see docs/pten_equilibrium.md 2.5)"]
+		"red label: equilibrium not demonstrated (see docs/pten_equilibrium.md 2.5 and 2.7)"]
 	fig.legend(h, labels, loc="lower center", ncol=2 if only_ref else 4, bbox_to_anchor=(0.5, -0.03))
 	fig.tight_layout(rect=(0, 0.05, 1, 1))
 	fig.savefig(os.path.join(out, name))
@@ -589,6 +598,14 @@ def fig_hamming_per_T(chains, out, n_seq, seed, status=None, sub_dir="hamming"):
 	         of the ensemble itself rather than its distance from one point.
 	The title is red when equilibrium at that temperature is not demonstrated (`row_verdict`),
 	so a figure cannot be quoted without its status travelling with it.
+
+	It also states the window as a RANGE OF MOVES and the sampling as a SPACING IN UNITS OF
+	tau_U. Both were ambiguous before: the old title said "180001 equilibrium moves", which
+	is a 180000-move window counted inclusively at both ends (hence the trailing 1), and
+	"200 sequences", which reads as 200 independent ones. They are not independent -- they
+	are evenly spaced over the window, and the spacing is a fraction of tau_U at every
+	temperature, so the honest count of independent samples is window / tau_U, which this
+	title now gives as N_eff.
 	"""
 	d = os.path.join(out, sub_dir)
 	os.makedirs(d, exist_ok=True)
@@ -601,6 +618,16 @@ def fig_hamming_per_T(chains, out, n_seq, seed, status=None, sub_dir="hamming"):
 		c = sorted(here, key=lambda x: (".c" in x.label, x.label))[0]
 		hd = c.d["Hd"][c.eq()]
 		dist = pairwise_hd(eq_sequences(c, n_seq), rng)
+		from energy_vs_rmsd import tau_int
+		moves = c.d["move"][c.eq()]
+		span = int(moves[-1] - moves[0])
+		tau = tau_int(c.d["U"][c.eq()])
+		tau = float(tau[0]) if isinstance(tau, tuple) else float(tau)
+		gap = span / max(n_seq - 1, 1)
+		sampling = (f"{n_seq} sequences, one every {gap:,.0f} moves"
+			+ (f" = {gap / tau:.2f} tau_U" if np.isfinite(tau) and tau > 0 else "")
+			+ (f"; tau_U {tau:,.0f}, so the window holds about {span / tau:.0f} independent "
+				"samples" if np.isfinite(tau) and tau > 0 else ""))
 		ok, why = row_verdict(T, [x for x in chains if x.Tf == T], status)
 		fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4))
 		for ax, x, name, med in ((axes[0], hd, "Hamming distance to the reference", np.median(hd)),
@@ -612,10 +639,11 @@ def fig_hamming_per_T(chains, out, n_seq, seed, status=None, sub_dir="hamming"):
 			ax.set_xlabel(name)
 			ax.set_ylabel("density")
 			ax.set_title(f"median {med:.0f} of {L}", loc="left", fontsize=8.5, color=INK2)
-		fig.suptitle(f"T = {T:g}, reference start ({c.label}), {int(c.eq().sum())} equilibrium "
-			f"moves and {n_seq} sequences" + ("" if ok else f"\nEQUILIBRIUM NOT DEMONSTRATED: {why}"),
+		fig.suptitle(f"T = {T:g}, reference start ({c.label}), moves {moves[0]:,} to "
+			f"{moves[-1]:,} past the plateau ({span:,})\n{sampling}"
+			+ ("" if ok else f"\nEQUILIBRIUM NOT DEMONSTRATED: {why}"),
 			x=0.01, ha="left", fontsize=9.5, color=INK if ok else RND_C)
-		fig.tight_layout(rect=(0, 0, 1, 0.99 if ok else 0.9))
+		fig.tight_layout(rect=(0, 0, 1, 0.93 if ok else 0.87))
 		fig.savefig(os.path.join(d, f"T{T:g}.png"))
 		plt.close(fig)
 		print(f"  hamming/T{T:g}.png  Hd {np.median(hd):.0f}, pairwise {np.median(dist):.0f}"
