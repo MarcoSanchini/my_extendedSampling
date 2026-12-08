@@ -8341,3 +8341,13 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   rest of the run, and a git pull rewrites it. Its gzip_all() therefore keeps writing
   data.dat.gz; that file is now gitignored, so it only costs local disk. The compaction step
   goes into the NEXT launcher.
+
+2026-12-08  nsites_study's two long low-T chains compacted too
+  `git ls-files | grep data.dat.gz` still found nsites_study/equil_lowT/T12/chain0 (59.6 MB,
+  10^6 moves) and T5/chain0 (35.0 MB): the zero_polymer study, outside the pten1d5r_study
+  ignore rule, and the T12 file was over GitHub's 50 MB warning on its own. Both are
+  finished chains, both verified identical through compact_data.py (U, Hd, acceptance, MSER
+  cut, tau_U, means and replayed sequences), now carried as data_acc.dat.gz at 3.4 MB and
+  0.1 MB (T5 accepts 0.003, so 0.31% of its rows survive). The other 53 nsites chains keep
+  their PLAIN data.dat tracked: a few MB of text each, which git deltas well, and no gain in
+  compacting them.

@@ -72,6 +72,13 @@ softmax/monte_carlo/zero_polymer*/**/*.npy
 softmax/monte_carlo/pten1d5r_study/**/data.dat
 softmax/monte_carlo/pten1d5r_study/**/data.dat.gz
 
+# nsites_study (zero_polymer, 566 aa): its 53 SHORT chains keep their plain
+# data.dat tracked -- a few MB of text, which git deltas well -- but the two
+# long low-T chains were pushed as data.dat.gz and had grown to 59.6 MB (T12,
+# 10^6 moves) and 35.0 MB (T5), the same warning as the PTEN chains. Both are
+# finished, and both are now carried as data_acc.dat.gz (3.4 MB and 0.1 MB).
+softmax/monte_carlo/nsites_study/**/data.dat.gz
+
 # Plots (plot_run.py, plot_structural_metrics.py, identify_k_sites.py) are
 # generated locally from data.dat/eprot checkpoints -- local-only for the
 # same reason eprot/ itself is: regeneratable from data already gitignored,
