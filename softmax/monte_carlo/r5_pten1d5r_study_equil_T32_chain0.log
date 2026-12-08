@@ -1,0 +1,33 @@
+PID: 678792
+
+# reference: pten_1d5r (L=324 residues)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 19373.23it/s]
+
+
+############################################################
+# ExtendedProteinRateSampler parameters summary:           #
+#                                                          #
+# moves:                      1.5e+05                      #
+# sampling temperature:       3.2e+01                      #
+# step size (dt):             1.1e-01                      #
+# logits mass:                1.00                         #
+# softmax temperature:        0.10                         #
+# Gauss-Hermite nodes:        40                           #
+# sites per move:             1                            #
+# gradient mode:              one_pass                     #
+# attention multiplier:       1.0e+00                      #
+# structure_ce multiplier:    0.0e+00                      #
+# entropy multiplier:         0.0e+00                      #
+#                                                          #
+# results directory: pten1d5r_study/equil/T32/chain0       #
+# eprot directory:   pten1d5r_study/equil/T32/chain0/eprot #
+# restart:           True                                  #
+#                                                          #
+############################################################
+
+// ExtendedProteinRateSampler status register:
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|    move    |     U      |    U_am    |    U_ce    | Hd_to_ref  |    site    |     |     dU     | log_ratio  |  accepted  |  acc_rate  |
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|   30000    | 4272.00195 | 4272.00195 |  0.00000   |    259     |    239     |     |  58.23730  |  -1.87993  |     0      |   0.377    
+-------------------------------------------------------------------------------     -----------------------------------------------------
