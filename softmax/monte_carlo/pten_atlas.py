@@ -235,6 +235,7 @@ def domain_bands(ax, rmap, y=None):
 
 
 EQ_STATUS = os.path.join(HERE, "pten1d5r_study", "hot", "plots", "equilibrium_status.csv")
+POOLED_ROWS = ("sampler, all T", "random mutants, all N")   # kept in the TSVs, out of figure 6
 EQ_PASS = "PASS"   # plot_sweep writes "PASS" or "PASS (...)"; anything else is not a pass
 C_NOT_EQ = "#b2182b"
 
@@ -533,6 +534,13 @@ def cmd_figures(args):
 				("pairwise", "pten_atlas_hamming_pairwise.png",
 					"Pairwise Hamming distance inside each database")):
 			sub = h[h.which == which]
+			# The two POOLED rows are left out of these two figures (they stay in
+			# hamming_summary.tsv and hamming_distances.tsv.gz). Neither is a distribution
+			# of anything: "sampler, all T" mixes temperatures whose medians run from 19 to
+			# 272 substitutions, so its violin is the shape of the temperature grid rather
+			# than of an ensemble, and "random mutants, all N" pools the control's 18
+			# mutation levels, which were chosen to span the range by construction.
+			sub = sub[~sub.database.isin(POOLED_ROWS)]
 			present = set(sub.database)
 			kind = dict(zip(summary.database, summary.kind))
 			# Grouped bottom-up: alignments, then the variant databases, then the control,
@@ -542,7 +550,8 @@ def cmd_figures(args):
 					return (4, float(l.split("=")[1]))
 				return ({"alignment": 0, "single variants": 1, "tumour samples": 1,
 					"control": 2, "sampled": 3}.get(kind.get(l), 5), 0.)
-			labels = sorted([l for l in summary.database if l in present], key=grp)
+			labels = sorted([l for l in summary.database
+				if l in present and l not in POOLED_ROWS], key=grp)
 			fig, ax = plt.subplots(figsize=(11, 0.42 * len(labels) + 2.2), layout="constrained")
 			style(ax)
 			ax.grid(axis="x", color=GRID, lw=0.6)
@@ -579,11 +588,7 @@ def cmd_figures(args):
 			for tick, lab in zip(ax.get_yticklabels(), labels):
 				if not lab.startswith("sampler"):
 					continue
-				if lab == "sampler, all T":
-					ok = all(eq.get(float(l.split("=")[1]), False)
-						for l in labels if l.startswith("sampler T="))
-				else:
-					ok = eq.get(float(lab.split("=")[1]), False)
+				ok = eq.get(float(lab.split("=")[1]), False)
 				if not ok:
 					tick.set_color(C_NOT_EQ)
 					flagged.append(lab)
@@ -591,9 +596,10 @@ def cmd_figures(args):
 				fontsize=9.5, color=INK)
 			ax.set_title(title, fontsize=11.5, color=INK, loc="left")
 			if flagged:
-				fig.text(0.01, -0.012, "Red: equilibrium not demonstrated by R-hat across two "
-					"starts (threshold 1.05); see docs/pten_equilibrium.md section 2.5. "
-					"All frames are inside the post-$t_{eq}$ window either way.",
+				fig.text(0.01, -0.012, "Red: equilibrium not demonstrated across two starts "
+					"-- the two $\\langle U\\rangle$ differ by 2 s.e. or more, or R-hat is "
+					"over 1.05; see docs/pten_equilibrium.md sections 2.5 and 2.7. All frames "
+					"are inside the post-$t_{eq}$ window either way.",
 					fontsize=8, color=C_NOT_EQ, ha="left", va="top")
 			save(fig, name)
 
