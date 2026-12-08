@@ -1,0 +1,33 @@
+PID: 677961
+
+# reference: pten_1d5r (L=324 residues)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files:   5%|▍         | 1/22 [00:00<00:08,  2.60it/s]Fetching 22 files:   9%|▉         | 2/22 [00:00<00:04,  4.31it/s]Fetching 22 files:  45%|████▌     | 10/22 [00:00<00:00, 18.30it/s]Fetching 22 files:  73%|███████▎  | 16/22 [00:00<00:00, 25.43it/s]Fetching 22 files:  86%|████████▋ | 19/22 [00:00<00:00, 25.20it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 22.09it/s]
+
+
+############################################################
+# ExtendedProteinRateSampler parameters summary:           #
+#                                                          #
+# moves:                      1.5e+05                      #
+# sampling temperature:       6.4e+01                      #
+# step size (dt):             1.6e-01                      #
+# logits mass:                1.00                         #
+# softmax temperature:        0.10                         #
+# Gauss-Hermite nodes:        40                           #
+# sites per move:             1                            #
+# gradient mode:              one_pass                     #
+# attention multiplier:       1.0e+00                      #
+# structure_ce multiplier:    0.0e+00                      #
+# entropy multiplier:         0.0e+00                      #
+#                                                          #
+# results directory: pten1d5r_study/equil/T64/chain0       #
+# eprot directory:   pten1d5r_study/equil/T64/chain0/eprot #
+# restart:           True                                  #
+#                                                          #
+############################################################
+
+// ExtendedProteinRateSampler status register:
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|    move    |     U      |    U_am    |    U_ce    | Hd_to_ref  |    site    |     |     dU     | log_ratio  |  accepted  |  acc_rate  |
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|   30000    | 6007.61865 | 6007.61865 |  0.00000   |    273     |    239     |     |  2.16895   |  -0.12317  |     1      |   0.451    
+-------------------------------------------------------------------------------     -----------------------------------------------------
