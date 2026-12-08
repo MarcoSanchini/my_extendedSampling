@@ -10,18 +10,25 @@
 # skipped. Kill with
 #   pkill -f astaroth_round5.sh ; pkill -f run_nsites.py
 #
-# WHY. Round 4 settled T = 2 (10^6 moves on both starts, <U> 301 against 321, z -1.4) and left
+# WHY A. Round 4 settled T = 2 (10^6 moves on both starts, <U> 301 against 321, z -1.4) and left
 # the hot end lopsided: the homologue chains at T = 24, 32, 48 and 64 have 150000 moves each
 # while their REFERENCE partners are still at 30000, so R-hat and the <U> comparison run on
 # 17701-67101 moves -- the thinnest windows anywhere on the ladder. T = 64 currently reads a
 # 4.6 sigma disagreement in <U> (5747 against 5984) and T = 32 reads -2.3 sigma; both need a
 # partner of comparable length before that can be called a disagreement rather than a thin
-# window. Three chains at ~0.11-0.19 s/move for 120000 moves each is ~12 h.
+# window. Three chains of 120000 moves each, two at a time, is ~9 h. T = 24 is left out (its
+# partner has 70000 moves and z is -0.4, so it is the one that is not hurting); A24=1 adds it.
 #
-# PART B is OFF by default (DO_B=0). Turn it on for the cold end: T = 1 to 1.2M (its homologue
-# chain is descending fastest right at the end, <U> 78 over the last 50000 against 52) and
-# T = 1.5 to 1.5M (the slow one, ~2 U per 50000 moves with 50 to close). That is ~40 h on its
-# own, so it is a separate decision from Part A rather than a continuation of it.
+# PART B runs straight after Part A in the same launch, so nothing has to be started by hand at
+# midnight: T = 1 to T1_TARGET (its homologue chain is descending fastest right at the end,
+# <U> 78 over the last 50000 against the reference's 52) and T = 1.5 to T15_TARGET (the slow
+# one, ~2 U per 50000 moves with 50 to close). DO_B=0 stops after Part A.
+#
+# THE WHOLE QUEUE IS ABOUT 71 h: Part A ~9 h (two pairs: T64+T32, then T48 alone), Part B ~62 h
+# (T = 1 adds 500000 moves to each chain of its pair, ~24 h; T = 1.5 adds 800000, ~38 h). If
+# the supervisor meeting lands before that, Part A plus the T = 1 pair is the first ~33 h and
+# finishing early costs nothing -- every chain resumes in place. To aim at a shorter slot, set
+# T1_TARGET=1000000 T15_TARGET=1200000 (~14 h and ~24 h) instead of killing it mid-pair.
 #
 # PART C, also off by default: the quench from above at T = 2. Five well-separated T = 4
 # equilibrium sequences rerun as independent replicas at T = 2 (~10 h). Splitting between
@@ -34,10 +41,16 @@ cd "$(dirname "$(readlink -f "$0")")"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 NEED_MIB=${NEED_MIB:-11000}
-DEADLINE_H=${DEADLINE_H:-20}
+# A then B unattended is ~71 h, so the deadline has to clear it or B would be refused
+# halfway through; nothing new starts after it, chains already running are left to finish.
+DEADLINE_H=${DEADLINE_H:-96}
 DO_A=${DO_A:-1}
-DO_B=${DO_B:-0}
+DO_B=${DO_B:-1}
 DO_C=${DO_C:-0}
+A24=${A24:-0}             # 1 also tops up the T=24 reference chain (70000 -> 150000, ~4 h)
+HOT_TARGET=${HOT_TARGET:-150000}
+T1_TARGET=${T1_TARGET:-1200000}
+T15_TARGET=${T15_TARGET:-1500000}
 STARTED=$(date +%s)
 
 NEAR63=pten1d5r_study/alt_start/start_near63.txt
@@ -45,16 +58,19 @@ NEAR117=pten1d5r_study/alt_start/start_near117.txt
 
 # T  target  out_dir  start_file ("-" for a reference chain, which is always a resume here)
 PART_A=(
-	"64   150000  pten1d5r_study/equil/T64/chain0   -"
-	"32   150000  pten1d5r_study/equil/T32/chain0   -"
-	"48   150000  pten1d5r_study/hot/T48/chain0     -"
-	"24   150000  pten1d5r_study/hot/T24/chain0     -"
+	"64   $HOT_TARGET  pten1d5r_study/equil/T64/chain0   -"
+	"32   $HOT_TARGET  pten1d5r_study/equil/T32/chain0   -"
+	"48   $HOT_TARGET  pten1d5r_study/hot/T48/chain0     -"
 )
+[ "$A24" = 1 ] && PART_A+=("24   $HOT_TARGET  pten1d5r_study/hot/T24/chain0     -")
+# The cold end. Each pair runs concurrently, so the cost is the moves ADDED to one chain:
+# T = 1 adds 500000 (~24 h) and T = 1.5 adds 800000 (~38 h) at 0.17 s/move. Trim with
+# T1_TARGET / T15_TARGET if the slot is shorter than that.
 PART_B=(
-	"1    1200000 pten1d5r_study/alt_ref/T1/chain0     $NEAR63"
-	"1    1200000 pten1d5r_study/equil_ref/T1/chain0   -"
-	"1.5  1500000 pten1d5r_study/alt_ref/T1.5/chain0   $NEAR117"
-	"1.5  1500000 pten1d5r_study/equil_ref/T1.5/chain0 -"
+	"1    $T1_TARGET  pten1d5r_study/alt_ref/T1/chain0     $NEAR63"
+	"1    $T1_TARGET  pten1d5r_study/equil_ref/T1/chain0   -"
+	"1.5  $T15_TARGET pten1d5r_study/alt_ref/T1.5/chain0   $NEAR117"
+	"1.5  $T15_TARGET pten1d5r_study/equil_ref/T1.5/chain0 -"
 )
 
 echo "== host"; hostname; date
@@ -165,14 +181,23 @@ run_part() {  # name, then the specs
 	fi
 }
 
+echo
+echo "== queue: DO_A=$DO_A (hot partners -> $HOT_TARGET, A24=$A24)  DO_B=$DO_B (T=1 -> $T1_TARGET,"
+echo "          T=1.5 -> $T15_TARGET)  deadline ${DEADLINE_H} h from now"
+
 if [ "$DO_A" = 1 ]; then
 	run_part "A: the hot reference partners" "${PART_A[@]}"
 	python -u hot_sweep.py rhat --T 24 32 48 64 || true
 fi
 
+# Part B follows A in the same run. past_deadline only stops NEW launches, so A overrunning
+# cannot leave B half-started: each of its chains is checked again at its own launch.
 if [ "$DO_B" = 1 ] && ! past_deadline; then
 	run_part "B: the cold end" "${PART_B[@]}"
 	python -u hot_sweep.py rhat --T 1 1.5 2 || true
+elif [ "$DO_B" = 1 ]; then
+	echo; echo "===== PART B skipped: the deadline passed during Part A."
+	echo "      Re-launch with DO_A=0 to run it; every chain resumes in place."
 fi
 
 if [ "$DO_C" = 1 ]; then
