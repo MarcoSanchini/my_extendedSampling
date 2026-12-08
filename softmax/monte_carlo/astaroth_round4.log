@@ -12,3 +12,109 @@ NVIDIA RTX 4500 Ada Generation, 24570 MiB, 18859 MiB
   pair done 07:44
   launch T=1 -> pten1d5r_study/equil_ref/T1/chain0  (--resume, seed 200, at 300000 of 700000)  07:46
   launch T=1.5 -> pten1d5r_study/alt_ref/T1.5/chain0  (--resume, seed 300, at 250000 of 700000)  07:46
+  pair done 07:46
+  launch T=1.5 -> pten1d5r_study/equil_ref/T1.5/chain0  (--resume, seed 200, at 300000 of 700000)  07:47
+  last job done 15:37
+
+== Part A state
+  T=2 pten1d5r_study/alt_ref/T2/chain0  move 1000000 of 1000000
+  T=2 pten1d5r_study/equil_ref/T2/chain0  move 1000000 of 1000000
+  T=1 pten1d5r_study/alt_ref/T1/chain0  move 700000 of 700000
+  T=1 pten1d5r_study/equil_ref/T1/chain0  move 700000 of 700000
+  T=1.5 pten1d5r_study/alt_ref/T1.5/chain0  move 700000 of 700000
+  T=1.5 pten1d5r_study/equil_ref/T1.5/chain0  move 700000 of 700000
+# R-hat on U. Each chain cut at its own MSER plateau, then truncated to a common
+# length. ref = reference start (seeds 100/101), hom = homologue (Drosophila, Hd 175),
+# rnd = uniform random, warm = started from another chain's checkpoint.
+# QUOTE THE ref+hom COLUMN. 'ref' alone cannot see a basin; 'ref+rnd' is a frozen
+# chain below T = 64 and can never become a positive result.
+     T             chains      ref   ref+hom        n   ref+rnd  <U> by start
+     1  homx1 refx3 rndx1    1.027     2.593   204701   156.288  hom:140 ref:52 rnd:46691
+   1.5        homx1 refx2    1.054     2.374   387801         -  hom:212 ref:154
+     2  homx1 refx3 rndx1    1.001     1.001   177501   149.506  hom:321 ref:302 rnd:43838
+
+# R-hat < 1.05 is the usual cut, < 1.01 for a published number. A blank column means
+# that comparison has no chain pair at that temperature.
+
+===== PART B: the hot end, cap raised to 400000
+== Sun Dec  6 15:39:56 2026  6 chains, --random hot, segments of 20000, cap 400000 moves, test: plateau + max(1000, 20 tau_U) moves past it
+  T64.ref    resume pten1d5r_study/equil/T64/chain0
+  T64.rnd    resume pten1d5r_study/equil/T64/chain1
+  T96.ref    resume pten1d5r_study/hot/T96/chain0
+  T96.rnd    resume pten1d5r_study/hot/T96/chain1
+  T192.rnd   resume pten1d5r_study/hot/T192/chain1
+  T500.ref   resume pten1d5r_study/hot/T500/chain0
+  T64.ref    EQUILIBRATED at 30000 moves: plateau from 2200, 27801 moves past it = 106 tau_U, <U> 5747 +- 38
+  T64.rnd    EQUILIBRATED at 206000 moves: plateau from 85700, 120301 moves past it = 23 tau_U, <U> 38468 +- 97
+  T96.ref    EQUILIBRATED at 300000 moves: plateau from 1400, 298601 moves past it = 236 tau_U, <U> 7435 +- 43
+  T96.rnd    EQUILIBRATED at 250000 moves: plateau from 73200, 176801 moves past it = 36 tau_U, <U> 40763 +- 118
+  T192.rnd   at 300000 -> 320000: U still drifting (Geweke z +3.3)
+  T500.ref   at 300000 -> 320000: U still drifting (Geweke z -4.4)
+== round 1, Sun Dec  6 15:40:04 2026: 2 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 192 --moves 320000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T192/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T192_chain1.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 320000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Sun Dec  6 16:29:24 2026
+  T192.rnd   at 320000 -> 343500: U still drifting (Geweke z +3.8); 203301 moves past the plateau, 226663 wanted
+  T500.ref   at 320000 -> 340000: U still drifting (Geweke z -4.4)
+== round 2, Sun Dec  6 16:29:28 2026: 2 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 192 --moves 343500 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T192/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T192_chain1.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 340000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Sun Dec  6 17:22:52 2026
+  T192.rnd   at 343500 -> 400000: U still drifting (Geweke z +5.9); 226801 moves past the plateau, 320829 wanted
+  T500.ref   at 340000 -> 360000: U still drifting (Geweke z -3.4)
+== round 3, Sun Dec  6 17:22:56 2026: 2 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 192 --moves 400000 --seed 101 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T192/chain1 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T192_chain1.log
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 360000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Sun Dec  6 18:55:12 2026
+  T192.rnd   STOPPED at the cap of 400000 moves, not equilibrated: U still drifting (Geweke z +5.8); 283301 moves past the plateau, 361388 wanted
+  T500.ref   at 360000 -> 380000: U still drifting (Geweke z -2.3)
+== round 4, Sun Dec  6 18:55:16 2026: 1 chains to run, two at a time
+  launch /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py --ref pten_1d5r --T 500 --moves 380000 --seed 100 --grad-mode one_pass --log-step 500 --print-step 5000 --out /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/T500/chain0 --resume  > /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/hot/logs/T500_chain0.log
+   pair done Sun Dec  6 19:18:58 2026
+  T500.ref   EQUILIBRATED at 380000 moves: plateau from 3100, 376901 moves past it = 107 tau_U, <U> 24077 +- 322
+
+== sweep finished Sun Dec  6 19:19:00 2026
+
+chain        moves  plateau  past it  tau_U  N_eff  Geweke       <U>   s.e.   <Hd>    acc  verdict
+T16.ref     129000    18100   110901   1783   62.2   -0.36      2946     19  250.1  0.297  EQUILIBRATED
+T16.rnd      30000    14900    15101   2128    7.1  +11.32     45694    153  306.5  0.004  U still drifting (Geweke z +11.3); 15101 moves past the plateau, 42560 wanted
+T24.ref      70000     2900    67101   2752   24.4   -0.88      3653     44  258.8  0.343  EQUILIBRATED
+T24.rnd    (not run yet)
+T32.ref      30000     2900    27101    652   41.6   +0.82      4184     38  267.0  0.374  EQUILIBRATED
+T32.rnd      30000    15000    15001   2111    7.1   +5.68     44915    137  306.6  0.011  plateau not found (cut pinned at half the chain); U still drifting (Geweke z +5.7); 15001 moves past the plateau, 42212 wanted
+T48.ref      30000    12300    17701    303   58.4   +0.92      5284     31  272.4  0.406  EQUILIBRATED
+T48.rnd    (not run yet)
+T64.ref      30000     2200    27801    263  105.8   -1.24      5747     38  271.0  0.449  EQUILIBRATED
+T64.rnd     206000    85700   120301   5193   23.2   +1.76     38468     97  303.9  0.030  EQUILIBRATED
+T96.ref     300000     1400   298601   1263  236.4   -1.80      7435     43  279.7  0.489  EQUILIBRATED
+T96.rnd     250000    73200   176801   4902   36.1   +1.74     40763    118  305.8  0.131  EQUILIBRATED
+T128.ref    150000     2900   147101    947  155.3   -0.88      8769     62  283.9  0.516  EQUILIBRATED
+T128.rnd     78500    31500    47001   2250   20.9   +0.96     43987    164  307.5  0.399  EQUILIBRATED
+T192.ref     90000     1900    88101   1912   46.1   -1.54     11389    165  286.1  0.551  EQUILIBRATED
+T192.rnd    400000   116700   283301  18069   15.7   +5.77     35845    318  305.4  0.475  U still drifting (Geweke z +5.8); 283301 moves past the plateau, 361388 wanted
+T316.ref     74000     7200    66801   2969   22.5   -1.71     16444    392  290.2  0.576  EQUILIBRATED
+T316.rnd     50000     6900    43101   1724   25.0   +1.60     40031    288  306.1  0.600  EQUILIBRATED
+T500.ref    380000     3100   376901   3535  106.6   -1.73     24077    322  295.7  0.575  EQUILIBRATED
+T500.rnd     30000     1700    28301    426   66.5   +0.12     53175    226  307.3  0.629  EQUILIBRATED
+T700.ref    110000     6600   103401   1900   54.4   -1.54     31175    509  298.5  0.569  EQUILIBRATED
+T700.rnd     30000     1200    28801    339   85.0   +0.29     54251    236  308.6  0.517  EQUILIBRATED
+T1000.ref    31500    11600    19901    985   20.2   -0.36     44244    740  299.2  0.532  EQUILIBRATED
+T1000.rnd    50000    10400    39601   1071   37.0   -0.08     55085    509  307.0  0.565  EQUILIBRATED
+
+The two starts at each T: where both exist, do they agree? |gap| / s.e. below 3 means they do.
+  T=   16  <U> reference start     2946  random start    45694  gap   +42748 = +277.6 s.e.  APART
+  T=   32  <U> reference start     4184  random start    44915  gap   +40731 = +287.1 s.e.  APART
+  T=   64  <U> reference start     5747  random start    38468  gap   +32722 = +314.8 s.e.  APART
+  T=   96  <U> reference start     7435  random start    40763  gap   +33328 = +265.5 s.e.  APART
+  T=  128  <U> reference start     8769  random start    43987  gap   +35219 = +201.2 s.e.  APART
+  T=  192  <U> reference start    11389  random start    35845  gap   +24456 =  +68.2 s.e.  APART
+  T=  316  <U> reference start    16444  random start    40031  gap   +23587 =  +48.5 s.e.  APART
+  T=  500  <U> reference start    24077  random start    53175  gap   +29097 =  +74.0 s.e.  APART
+  T=  700  <U> reference start    31175  random start    54251  gap   +23076 =  +41.1 s.e.  APART
+  T= 1000  <U> reference start    44244  random start    55085  gap   +10840 =  +12.1 s.e.  APART
+
+== done Sun  6 Dec 19:20:24 CET 2026. Next:
+  python plot_sweep.py                       # all figures, including basin_test
+  python hot_sweep.py rhat                   # the table
+  find pten1d5r_study -name data.dat -execdir gzip -kf data.dat \;   # before pushing
+  git add -A pten1d5r_study && git commit -m 'round 4' && git push
