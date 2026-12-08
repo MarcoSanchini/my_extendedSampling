@@ -235,25 +235,28 @@ def domain_bands(ax, rmap, y=None):
 
 
 EQ_STATUS = os.path.join(HERE, "pten1d5r_study", "hot", "plots", "equilibrium_status.csv")
-EQ_PASS = "R-hat(ref,hom) PASS"
+EQ_PASS = "PASS"   # plot_sweep writes "PASS" or "PASS (...)"; anything else is not a pass
 C_NOT_EQ = "#b2182b"
 
 
 def equilibrium_verdicts(path=EQ_STATUS):
 	"""{temperature -> True if equilibrium is DEMONSTRATED} from plot_sweep.py's table.
 
-	The strong test is R-hat on U between a chain started from the reference and one
-	started from the Drosophila rhopaloa homologue at Hamming 175, threshold 1.05; it is
-	the only test that can tell a second basin from a slow arrival. A temperature with a
-	single start passes its own plateau test even when frozen (at T = 1, 222 of 324 sites
-	never move in the whole post-t_eq window), so "no homologue chain" is NOT a pass.
-	See docs/pten_equilibrium.md section 2.5. Missing file -> no temperature is marked,
-	which is the safe direction for a figure that is only labelling.
+	The test is agreement between a chain started from the reference and one started from
+	the Drosophila rhopaloa homologue at Hamming 175: |z| < 2 on the difference of the two
+	<U>, each standard error inflated by sqrt(tau_U/n), AND R-hat < 1.05 on at least one of
+	the two ways of forming the comparison. R-hat alone is not enough because N_eff is only
+	2-28 on this ladder, so its third digit is noise; <U> with a tau-corrected error is the
+	part that is resolved. A temperature with a single start passes its own plateau test even
+	when frozen (at T = 1, 222 of 324 sites never move in the whole post-t_eq window), so
+	"no homologue chain" is NOT a pass. See docs/pten_equilibrium.md sections 2.5 and 2.7.
+	Missing file -> no temperature is marked, which is the safe direction for a figure that
+	is only labelling.
 	"""
 	if not os.path.exists(path):
 		return {}
 	d = pd.read_csv(path)
-	return {float(r.T): (str(r.verdict) == EQ_PASS) for r in d.itertuples()}
+	return {float(r.T): str(r.verdict).startswith(EQ_PASS) for r in d.itertuples()}
 
 
 def profile(ax, x, y, colour, label, kind="bar", lw=0.9):

@@ -162,38 +162,56 @@ start from its own `start.txt`, cuts each at its own MSER plateau, and reports t
 comparisons side by side rather than pooling them, since pooling lets a frozen chain
 dominate the number and truncates every chain to the shortest partner.
 
-**Result, 5 December, after the cold chains were extended (round 4). The 2 December
-column is kept beside it because the change at T = 2 is the point:**
+**Result, 8 December, round 4 finished. Two readings of the same comparison are given,
+because at this resolution they are not interchangeable** (see 2.7): `ref+hom` uses every
+chain of each kind, as Gelman and Rubin ask, and is capped at the shortest chain's window;
+`pair` uses only the longest chain of each kind, so it runs on a longer window with fewer
+chains. `z` is the difference of the two means in units of its own standard error, each
+chain's s.e. already inflated by sqrt(τ_U/n).
 
-| T | ref | **ref+hom** | ref+hom on 2 Dec | n per chain | ref+rnd | ⟨U⟩ hom vs ref |
-|---|---|---|---|---|---|---|
-| 1 | 1.001 | 2.593 | — | 204,701 | 156.3 | 140 vs 52 |
-| 1.5 | 1.000 | 5.102 | — | 196,901 | — | — |
-| 2 | 1.001 | **1.000** | 1.822 | 177,501 | 149.5 | 335 vs 302 |
-| 3 | 1.000 | **1.012** | 1.012 | 208,001 | — | 682 vs 668 |
-| 4 | 1.009 | **1.000** | 1.000 | 205,201 | 276.7 | 1002 vs 1009 |
-| 6 | 1.007 | **1.001** | 1.001 | 143,001 | — | 1551 vs 1557 |
-| 8 | 1.004 | **1.035** | 1.035 | 143,701 | 86.2 | 1881 vs 1918 |
-| 16 | 1.019 | **1.029** | 1.029 | 110,901 | 99.8 | 2986 vs 2970 |
-| 24 | — | **1.020** | 1.019 | 67,101 | — | 3681 vs 3653 |
-| 32 | — | **1.024** | 1.024 | 27,101 | 95.9 | 4283 vs 4184 |
-| 48 | — | **1.000** | 1.052 | 17,701 | — | 5092 vs 5284 |
-| 64 | — | **1.087** | 1.087 | 27,801 | 58.9 | 5984 vs 5747 |
+| T | ref | **ref+hom** | n | N_eff | pair | n (pair) | **z(⟨U⟩)** | ref+rnd | ⟨U⟩ ref vs hom |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1.027 | 2.204 | 204,701 | 3 | 3.170 | 472,601 | −9.0 | 156.1 | 52 vs 140 |
+| 1.5 | 1.054 | 2.018 | 218,001 | 11 | 2.374 | 387,801 | −11.0 | — | 154 vs 212 |
+| 2 | 1.001 | **1.001** | 177,501 | 2 | 1.058 | 847,701 | **−1.4** | 149.2 | 301 vs 321 |
+| 3 | 1.000 | **1.011** | 208,001 | 22 | 1.012 | 208,001 | −0.9 | — | 668 vs 682 |
+| 4 | 1.009 | **1.007** | 205,201 | 9 | 1.003 | 234,901 | +0.8 | 255.2 | 1016 vs 1002 |
+| 6 | 1.007 | **1.007** | 143,001 | 22 | 1.001 | 143,001 | −0.1 | — | 1548 vs 1551 |
+| 8 | 1.004 | **1.034** | 143,701 | 16 | 1.064 | 143,701 | +1.6 | 83.5 | 1928 vs 1881 |
+| 16 | 1.019 | **1.014** | 110,901 | 24 | 1.000 | 147,401 | −0.4 | 91.4 | 2972 vs 2986 |
+| 24 | — | **1.020** | 67,101 | 9 | 1.020 | 67,101 | −0.4 | — | 3653 vs 3684 |
+| 32 | — | **1.024** | 27,101 | 27 | 1.024 | 27,101 | −2.3 | 95.9 | 4184 vs 4283 |
+| 48 | — | **1.000** | 17,701 | 8 | 1.000 | 17,701 | +1.9 | — | 5284 vs 5183 |
+| 64 | — | 1.087 | 27,801 | 28 | 1.087 | 27,801 | **−4.6** | 58.9 | 5747 vs 5984 |
 
-**T = 2 to 48 all pass the 1.05 cut**, and T = 2, 3, 4 and 6 are under 1.02 on 143,000 to
-208,000 post-plateau moves per chain. A chain that began 175 substitutions away, on a
-different branch of the energy, arrives at the same distribution as one that began at the
-human sequence. That is equilibrium demonstrated, not assumed, over the whole middle of the
-ladder.
+**T = 2 to 24 agree: |z| < 2 everywhere, and R-hat under 1.05 on the all-chain reading.** A
+chain that began 175 substitutions away, on a different branch of the energy, arrives at the
+same distribution as one that began at the human sequence, and it does so from T = 2 up.
+That is equilibrium demonstrated, not assumed, over the whole middle of the ladder.
 
-**T = 48 and T = 64 were limited by their partner, not by the homologue, and extending the
-partner settled T = 48.** R-hat truncates both chains to the shorter one, so a 150,000-move
-homologue chain against a 30,000-move reference chain is tested on 17,701 moves, and a short
-window inflates the statistic. With the reference chains at T = 24 and 48 extended, T = 48
-reads **1.000** (it was 1.052) and T = 24 reads 1.020 on 67,101 moves. T = 64 is still at
-1.087 on 27,801 and still needs its reference partner extended — that is Part B of the
-current run. Note that its homologue and reference chains already agree to 4% in ⟨U⟩
-(5984 against 5747), so this is a window-length problem, not a disagreement.
+Two of them, T = 2 (1.058) and T = 8 (1.064), sit just over the cut on the **longest-pair**
+reading. At N_eff 11 and 16 that is inside R-hat's own noise, and both have |z| of 1.4 and
+1.6, so the straddle is a statement about resolution, not about disagreement — which is
+exactly why the rule in 2.7 leads with z. The figures mark such a temperature black with the
+note "R-hat straddles the cut, ⟨U⟩ agrees".
+
+**T = 32 and T = 48 are marginal, and on the ⟨U⟩ test rather than on R-hat: |z| is −2.3 and
++1.9 while R-hat reads 1.024 and 1.000.** The gap is 2% of the value, but τ_U is short up
+there (300–2200 moves) so 2% is resolved, and T = 32 is therefore red on the figures and
+T = 48 only just black. Both still need their reference partner extended past 30,000 moves:
+at 27,101 and 17,701 moves these are the thinnest windows on the ladder, and the comparison
+is being limited by a chain that was never meant to be the long one.
+
+**T = 64 is a real disagreement, not a window-length problem — a correction to what this
+document said on 5 December.** ⟨U⟩ is 5747 against 5984, which is 4%, but the standard error
+is 51, so the difference is **4.6 σ**. Extending the reference partner would make the
+statistic *sharper*, not smaller. Two things to say about it. First, the homologue start is
+no longer overdispersed up there: it sits at Hd 175 while the T = 64 equilibrium sits near
+290, so the homologue chain approaches the ensemble **from inside** and the comparison tests
+reproducibility rather than bracketing (section 6). Second, a 4% bias in ⟨U⟩ at a
+temperature where the ensemble is already 90% different from the reference changes nothing
+about the transition result, which rests on T = 500–1000; it does mean T = 64 cannot be put
+in the demonstrated set.
 
 **T = 2 was called a second basin on 2 December and it was not one: it was slow mixing,
 and it converged.** The history is worth keeping, because the mistake is one that is easy to
@@ -274,6 +292,44 @@ because `sd(within)` grows as more of the chain is sampled (T = 2 read +0.56 at 
 and +0.39 at 200). And the control weakens with temperature — 1.82 sd at T = 16 but 0.59 at
 T = 64 — because Hamming distance saturates near 300 of 324 up there, so at the hot end a
 small excess is not evidence of agreement.
+
+---
+
+### 2.7 How precise is any of this? N_eff, and why ⟨U⟩ agreement is the number to quote
+
+R-hat is a ratio of variances estimated from the chains themselves, so it carries sampling
+noise of its own, of order 1/sqrt(2·N_eff) where N_eff is the number of *independent* samples
+per chain. Here N_eff is **2 to 28**, because τ_U runs from 300 moves at T = 48 to 74,000 on
+the T = 2 homologue chain (its own slow approach inflates τ_U for the whole window). At
+N_eff ≈ 10 the noise on R-hat is about ±0.2, so:
+
+> **The third digit of R-hat is not meaningful anywhere on this ladder, and the 1.05 cut
+> cannot separate 1.00 from 1.06.** T = 2 reads 1.001 on 177,501 moves with every chain
+> included and 1.058 on 847,701 moves on the longest pair; both are the same statement.
+
+What *is* resolved is the difference of the means, because its standard error is computed
+with τ_U rather than assuming independence (`plateau()['U_se']` = sd·sqrt(τ_U/n)). Hence the
+`z` column, and hence the reporting rule used from here on:
+
+1. **⟨U⟩ with a τ-corrected standard error, and z** — the primary statement.
+2. **The basin test** (2.6) — agreement in sequence space, which U cannot see.
+3. **R-hat, with N_eff beside it** — the familiar diagnostic, quoted as "consistent with
+   equilibrium at this resolution", never as a pass/fail oracle on the third digit.
+
+A temperature is in the demonstrated set when |z| < 2 and at least one R-hat reading is
+under 1.05 — that is the rule `plot_sweep.row_verdict` applies, so the black temperatures on
+every figure are exactly this set. On 8 December it is **T = 2, 3, 4, 6, 8, 16, 24, 48**.
+Outstanding: T = 1 and T = 1.5 (approaching), T = 32 (z −2.3), T = 64 (z −4.6), and
+everything above 64, which has no second start that can move.
+
+**T = 1 and T = 1.5 are still not there, and both are still moving.** T = 1 reads 2.204
+(3.170 on the long pair) with ⟨U⟩ 140 against 52, but its last six 50,000-move windows run
+155, 147, 142, 130, 122, 78: it is descending fast at the end, and Hd is already 25 against
+18. T = 1.5 improved from 5.102 to 2.018 with ⟨U⟩ 212 against 154, and its last six windows
+run 207, 233, 219, 219, 211, 200 — a drift of roughly 2 U per 50,000 moves with 50 to close,
+which is the slower of the two despite the warmer temperature. Neither is reachability-frozen
+(acceptance 0.013 and 0.031 on the homologue chains, against 0.010 and 0.027 on the
+reference), so both are a question of moves, not of a wall.
 
 ---
 
@@ -457,60 +513,37 @@ for the reason in section 9.
 
 ---
 
-## 8. What is running
+## 8. What has run, and what the next slot would buy
 
-`astaroth_round2.sh`, two chains at a time. Safe to stop and re-launch: every job resumes if
-its directory already holds a run. Timings in 8.1.
+Four rounds on astaroth, two chains at a time at **0.14–0.19 s/move each** (0.11 single).
+Round 2 built the homologue ladder (ten chains, T = 2 to 64, 150,000 moves each); round 3
+mined closer natural starts for the cold end (*Electrophorus*, Hd 63, at T = 1 and *Mytilus*,
+Hd 117, at T = 1.5, because *Drosophila* at Hd 175 would have cost 1.2 M moves there);
+**round 4 finished on 8 December** and took T = 2 to 10^6 moves on both starts and T = 1 and
+T = 1.5 to 700,000 on both. Its Part B reached only T = 192 (random, 400,000) and T = 500
+(reference, 380,000) before the 88-hour deadline guard stopped it.
 
-**Part A — homologue-started chains.** T = 3 and T = 4 extended to 300,000 moves; new chains
-at T = 2, 6, 8, 16, 32, 64 and then 24 and 48, at 150,000 each. Ten chains, five pairs.
+What is still missing, cheapest first:
 
-T = 1 and T = 1.5 are deliberately excluded. Acceptance is 0.010 and 0.027, so a start 175
-substitutions away cannot arrive — the same wall the random starts hit, and no amount of GPU
-time changes it. T = 2 is included precisely as the test of where that wall sits.
+| | what | moves | estimate | what it settles |
+|---|---|---|---|---|
+| 1 | T = 64 reference partner | 30,000 → 150,000 | ~4 h | sharpens the 4.6 σ gap at T = 64 instead of leaving it ambiguous |
+| 2 | T = 32 and T = 48 reference partners | 30,000 → 150,000 | ~8 h | the two marginal temperatures (z 2.3 and 1.9) on the thinnest windows |
+| 3 | T = 1 homologue chain | 700,000 → 1.2 M | ~16 h | it is descending fastest at the end (⟨U⟩ 78 over the last 50,000 against 52) |
+| 4 | T = 1.5 homologue chain | 700,000 → 1.5 M | ~25 h | the slow one: 2 U per 50,000 moves with 50 to close |
+| 5 | quench from above at T = 2 | 5 replicas × 150,000 | ~10 h | ergodicity below T ≈ 3, independently of one trajectory's history |
 
-**Part B — the sweep's unfinished chains, plus T = 700.** The cap rises from 150,000 to
-300,000 and `hot_sweep.py` extends only the chains that have not passed, in segments of
-20,000, stopping each one as soon as it does. T16.rnd and T32.rnd are skipped as frozen.
-T = 700 is new and splits the 500–1000 gap, which is where the fold is lost.
-
-### 8.1 Time
-
-Two 324-residue chains run concurrently on astaroth at **0.14–0.19 s/move each**. The spread
-is real and unexplained: the same script shape ran at 0.1516 s/move one week and 0.1912 the
-next, and the sweep of 29–30 November managed 0.135. Treat every figure below as a range and
-expect the top of it on a shared card.
-
-| | chains | moves each | estimate |
-|---|---|---|---|
-| **A1** | T = 3, 4 | 134,500 (resume from 165,500) | 5–7 h |
-| **A2** | T = 2, 6 | 150,000 | 6–8 h |
-| **A3** | T = 8, 16 | 150,000 | 6–8 h |
-| **A4** | T = 32, 64 | 150,000 | 6–8 h |
-| **A5** | T = 24, 48 | 150,000 | 6–8 h |
-| | | | **Part A: 29–39 h** |
-| **B** | T64.rnd, T96.ref, T96.rnd, T192.rnd, T500.ref | up to 150,000 more | 15–20 h |
-| **B** | T700.ref, T700.rnd | up to 300,000 | 6–16 h |
-| | | | **Part B: 20–36 h** |
-| | | | **Total: 2–3 days** |
-
-Part B's range is wider because `hot_sweep.py` stops a chain the moment it passes, and most
-will not reach the cap: T1000.ref passed at 31,500 moves and T500.rnd at 30,000, so the two
-new T = 700 chains will probably cost far less than their worst case. The five extensions are
-the opposite — they are on the list precisely because they have not settled, so budget the
-full amount.
-
-Stopping early is safe and leaves something complete: Part A alone answers the strictness
-question, Part B sharpens the transition.
-
----
+Items 1 and 2 are the cheap ones and they are what the current table is weakest on: every
+temperature from 24 up is tested on a 17,000–67,000-move window because its reference
+partner was never extended past 30,000 moves, while the homologue chains there have 150,000.
 
 ## 9. What will still be open afterwards
 
-- **T = 1 and T = 1.5 have no second start and will not get one.** The honest statement is
-  that equilibrium there rests on R-hat between two reference-started chains plus the
-  smoothness of ⟨U⟩(T), not on an independent start. Worth saying plainly rather than
-  leaving implicit.
+- **T = 1 and T = 1.5 now have a second start and have not yet converged on it** (2.204 and
+  2.018, |z| 9 and 11 on ⟨U⟩). The earlier version of this document said they would never get
+  one, on the grounds that *Drosophila* at Hd 175 cannot arrive at acceptance 0.010; a closer
+  natural homologue (Hd 63 and 117) can, and does move. Both chains are still descending, so
+  the statement to make today is "not demonstrated, and approaching", not "unreachable".
 - **Between T = 8 and T = 64 the homologue start is weaker**, for the reason in section 6.
 - **Whether the two branches truly merge at T = 1000** or merely come close: 12 s.e. apart is
   still apart. T = 700 will help; a longer T = 1000 pair would settle it.

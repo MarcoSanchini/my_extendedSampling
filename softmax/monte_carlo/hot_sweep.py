@@ -389,6 +389,22 @@ def chain_segments(min_eq=1000, k_tau=20.0, Ts=None):
 	return out
 
 
+def longest_first(segs):
+	"""These segments, longest first.
+
+	R-hat truncates every chain in a comparison to the shortest one, so WHICH chains go
+	into it decides how much of the data is used. At T = 2 the ladder holds an old
+	220000-move reference chain beside the two 10^6-move ones, and the comparison is
+	capped at 177501 moves by the old chain alone. The main `ref+hom` column uses ALL
+	chains of each kind, which is what Gelman-Rubin asks for and keeps the between-chain
+	variance better conditioned; the `pair` column uses only the LONGEST chain of each
+	kind, which costs chains but buys window. Report both, because where they disagree
+	(T = 2: 1.001 on 177501 against 1.058 on 847701) the honest reading is that R-hat is
+	not resolved at that temperature -- see the N_eff column, which says why.
+	"""
+	return sorted(segs, key=len, reverse=True)
+
+
 def rhat_of(segs):
 	"""R-hat over equal-length tails of these segments, and the length used."""
 	from analyze_nsites import rhat
@@ -419,7 +435,8 @@ def cmd_rhat(args):
 	the transients run in opposite directions and take different numbers of moves. The chains
 	in each comparison are then truncated from the end to a common length, since R-hat is
 	defined for equal-length chains -- so a short partner costs resolution, which is why the
-	columns are computed separately instead of pooling everything into one number.
+	columns are computed separately instead of pooling everything into one number, and why
+	each cross-start pair takes the LONGEST reference chain (see longest_first).
 	"""
 	found = chain_segments(args.min_eq, args.k_tau, set(args.T) if args.T else None)
 	want = sorted(found, key=float)
@@ -430,23 +447,52 @@ def cmd_rhat(args):
 	print("# rnd = uniform random, warm = started from another chain's checkpoint.")
 	print("# QUOTE THE ref+hom COLUMN. 'ref' alone cannot see a basin; 'ref+rnd' is a frozen")
 	print("# chain below T = 64 and can never become a positive result.")
-	print(f"{'T':>6s} {'chains':>18s} {'ref':>8s} {'ref+hom':>9s} {'n':>8s} {'ref+rnd':>9s}  <U> by start")
+	print(f"{'T':>6s} {'chains':>18s} {'ref':>7s} {'ref+hom':>8s} {'n':>8s} {'N_eff':>6s} "
+		f"{'pair':>7s} {'n_pair':>8s} {'z<U>':>6s} {'ref+rnd':>8s}  <U> by start")
 	for T in want:
-		by = {k: [seg for _, _, seg in v] for k, v in found[T].items()}
-		if not by:
+		segs = {k: [seg for _, _, seg in v] for k, v in found[T].items()}
+		taus = {k: [p["tau_U"] for _, p, _ in v] for k, v in found[T].items()}
+		# the difference of the two means in units of its own standard error, each chain's
+		# s.e. already inflated by sqrt(tau_U / n). This is the statement that survives a
+		# small N_eff, where R-hat's third digit does not: |z| < 2 means the two starts
+		# agree to within the precision the chains actually have.
+		best = {k: max(v, key=lambda t: len(t[2]))[1] for k, v in found[T].items()}
+		z_U = float("nan")
+		if "ref" in best and "hom" in best:
+			se = (best["ref"]["U_se"] ** 2 + best["hom"]["U_se"] ** 2) ** 0.5
+			z_U = (best["ref"]["U"] - best["hom"]["U"]) / se if se else float("nan")
+		if not segs:
 			print(f"{T:>6s} {'no usable chain':>18s}")
 			continue
-		refs, homs, rnds = by.get("ref", []), by.get("hom", []), by.get("rnd", [])
+		refs, homs, rnds = (segs.get(k, []) for k in ("ref", "hom", "rnd"))
 		r_ref, _ = rh(refs)
-		r_hom, n_hom = rh(refs[:1] + homs[:1])
-		r_rnd, _ = rh(refs[:1] + rnds[:1])
-		have = " ".join(f"{k}x{len(v)}" for k, v in sorted(by.items()))
-		means = " ".join(f"{k}:{np.mean([x.mean() for x in v]):.0f}" for k, v in sorted(by.items()))
+		# a comparison needs BOTH kinds: rh(refs + []) would silently report the ref column
+		cross = lambda a, b: rh(a + b) if a and b else (float("nan"), 0)
+		r_hom, n_hom = cross(refs, homs)          # every chain, as Gelman-Rubin asks
+		r_rnd, _ = cross(refs, rnds)
+		L, H = longest_first(refs), longest_first(homs)
+		r_pair, n_pair = cross(L[:1], H[:1])      # the longest chain of each kind
+		# the slowest chain in the ref+hom comparison sets the resolution: with tau_U of
+		# 20000-60000 moves, even 10^6 moves is only a few tens of independent samples,
+		# and R-hat's own sampling noise is then of order 1/sqrt(2*N_eff)
+		tau_max = max(taus.get("ref", [np.nan]) + taus.get("hom", [np.nan]))
+		neff = n_hom / tau_max if n_hom and np.isfinite(tau_max) and tau_max > 0 else float("nan")
+		have = " ".join(f"{k}x{len(v)}" for k, v in sorted(segs.items()))
+		means = " ".join(f"{k}:{np.mean([x.mean() for x in v]):.0f}" for k, v in sorted(segs.items()))
 		fmt = lambda v: "-" if not np.isfinite(v) else f"{v:.3f}"
-		print(f"{T:>6s} {have:>18s} {fmt(r_ref):>8s} {fmt(r_hom):>9s} "
-			f"{(n_hom or '-'):>8} {fmt(r_rnd):>9s}  {means}")
+		print(f"{T:>6s} {have:>18s} {fmt(r_ref):>7s} {fmt(r_hom):>8s} {(n_hom or '-'):>8} "
+			f"{('-' if not np.isfinite(neff) else f'{neff:.0f}'):>6} {fmt(r_pair):>7s} "
+			f"{(n_pair or '-'):>8} {('-' if not np.isfinite(z_U) else f'{z_U:+.1f}'):>6} "
+			f"{fmt(r_rnd):>8s}  {means}")
 	print("\n# R-hat < 1.05 is the usual cut, < 1.01 for a published number. A blank column means")
 	print("# that comparison has no chain pair at that temperature.")
+	print("# ref+hom uses EVERY chain of each kind; pair uses only the longest of each, so it")
+	print("# runs on a longer window with fewer chains. N_eff = n / tau_U of the slowest chain")
+	print("# in the ref+hom comparison: below ~50, R-hat's own noise is of order +-0.1 and the")
+	print("# third digit means nothing -- quote <U> agreement and the basin test alongside it.")
+	print("# z<U> is (<U>_ref - <U>_hom) / s.e., the longest chain of each kind, each s.e.")
+	print("# inflated by sqrt(tau_U/n). |z| < 2 is agreement AT THE PRECISION THE CHAINS HAVE,")
+	print("# and it is the statement to quote where N_eff is small.")
 
 
 def main():

@@ -175,18 +175,40 @@ def write_status(chains, out, min_eq, k_tau):
 	rows = []
 	for T in sorted({f"{c.Tf:g}" for c in chains}, key=float):
 		by = {k: [seg for _, _, seg in v] for k, v in found.get(T, {}).items()}
+		taus = {k: [q["tau_U"] for _, q, _ in v] for k, v in found.get(T, {}).items()}
+		# the difference of the two means over its own standard error (each s.e. already
+		# inflated by sqrt(tau_U/n)). With N_eff of 2-28 on this ladder this is the
+		# statement that is resolved; R-hat's third digit is not. See doc section 2.7.
+		best = {k: max(v, key=lambda t: len(t[2]))[1] for k, v in found.get(T, {}).items()}
+		z_U = np.nan
+		if "ref" in best and "hom" in best:
+			se = (best["ref"]["U_se"] ** 2 + best["hom"]["U_se"] ** 2) ** 0.5
+			z_U = (best["ref"]["U"] - best["hom"]["U"]) / se if se else np.nan
 		refs, homs, rnds = by.get("ref", []), by.get("hom", []), by.get("rnd", [])
-		r_hom, n_hom = hot_sweep.rhat_of(refs[:1] + homs[:1])
+		# a comparison needs BOTH kinds: rhat_of(refs + []) is the ref column, not a cross test
+		cross = lambda a, b: hot_sweep.rhat_of(a + b) if a and b else (np.nan, 0)
+		r_hom, n_hom = cross(refs, homs)                   # every chain, as Gelman-Rubin asks
 		r_ref, _ = hot_sweep.rhat_of(refs)
-		r_rnd, _ = hot_sweep.rhat_of(refs[:1] + rnds[:1])
+		r_rnd, _ = cross(refs, rnds)
+		# and the same comparison on the longest chain of each kind: fewer chains, longer
+		# window. Where the two disagree across the cut, R-hat is not resolved there.
+		L, H = hot_sweep.longest_first(refs), hot_sweep.longest_first(homs)
+		r_pair, n_pair = cross(L[:1], H[:1])
+		tau_max = max(taus.get("ref", [np.nan]) + taus.get("hom", [np.nan]))
+		neff = n_hom / tau_max if n_hom and np.isfinite(tau_max) and tau_max > 0 else np.nan
+		both = [r for r in (r_hom, r_pair) if np.isfinite(r)]
 		rows.append({"T": float(T), "n_chains": sum(len(v) for v in by.values()) or
 			sum(1 for c in chains if f"{c.Tf:g}" == T),
 			"starts": "+".join(k for k in ("ref", "hom", "rnd") if by.get(k)),
-			"rhat_ref_hom": r_hom, "n_moves": n_hom, "rhat_ref_ref": r_ref, "rhat_ref_rnd": r_rnd,
+			"rhat_ref_hom": r_hom, "n_moves": n_hom, "rhat_ref_hom_pair": r_pair,
+			"n_moves_pair": n_pair, "n_eff": neff, "z_U": z_U,
+			"rhat_ref_ref": r_ref, "rhat_ref_rnd": r_rnd,
 			"in_main_figures": T not in solo,
 			"verdict": "single chain, plateau test only" if T in solo else
-				("R-hat(ref,hom) PASS" if np.isfinite(r_hom) and r_hom < 1.05 else
-				("R-hat(ref,hom) NOT YET" if np.isfinite(r_hom) else "two starts, no homologue chain"))})
+				("two starts, no homologue chain" if not both else
+				("<U> differs by %.1f s.e." % z_U if np.isfinite(z_U) and abs(z_U) >= 2 else
+				("R-hat(ref,hom) NOT YET" if min(both) >= 1.05 else
+				("PASS (R-hat straddles the cut, <U> agrees)" if max(both) >= 1.05 else "PASS"))))})
 	df = pd.DataFrame(rows)
 	df.to_csv(os.path.join(out, "equilibrium_status.csv"), index=False)
 	return df
@@ -452,19 +474,29 @@ def row_verdict(T, chains_here, status):
 	if status is not None and len(status):
 		rows = status[np.isclose(status["T"], T)]
 		r = rows.iloc[0] if len(rows) else None
-	hom = rnd = float("nan")
+	hom = rnd = pair = z_U = float("nan")
 	if r is not None:
 		hom, rnd = r.get("rhat_ref_hom", np.nan), r.get("rhat_ref_rnd", np.nan)
+		pair, z_U = r.get("rhat_ref_hom_pair", np.nan), r.get("z_U", np.nan)
 	# R-hat FIRST, and it overrides the per-chain plateau verdict where it passes. Geweke is a
 	# one-chain heuristic and flags residual drift on a chain that is in fact already mixing
 	# with its partner; agreement between two chains started far apart is the stronger
 	# statement, so a passing R-hat is not vetoed by a failing Geweke.
-	if np.isfinite(hom) and hom < 1.05:
+	# Demonstrated means the two starts agree WHERE THE CHAINS CAN RESOLVE IT: |z| < 2 on
+	# the difference of the two <U>, with its tau-corrected standard error, AND an R-hat
+	# under 1.05 on at least one of the two ways of forming the comparison. N_eff is 2-28
+	# here, so R-hat's third digit is noise (doc 2.7) and z is the sharper test; a
+	# temperature where the two R-hat readings straddle the cut but <U> agrees is still
+	# black, and one where <U> differs by 2 s.e. or more is red whatever R-hat says.
+	both = [x for x in (hom, pair) if np.isfinite(x)]
+	if np.isfinite(z_U) and abs(z_U) >= 2:
+		return False, f"<U> differs by {abs(z_U):.1f} s.e."
+	if both and min(both) < 1.05:
 		return True, ""
 	if np.isfinite(rnd) and rnd < 1.05:
 		return True, ""
-	if np.isfinite(hom):
-		return False, f"R-hat(ref,hom) {hom:.2f}"
+	if both:
+		return False, f"R-hat(ref,hom) {min(both):.2f}"
 	if np.isfinite(rnd):
 		return False, "the two branches are apart"
 	if bad:
@@ -748,7 +780,9 @@ def fig_convergence_pairs(out, window, min_eq, k_tau, t_min=0.0):
 	fig, axes = plt.subplots(len(rows), 2, figsize=(11, 2.1 * len(rows)), squeeze=False)
 	for r, T in enumerate(rows):
 		by = found[T]
-		rh, n = hot_sweep.rhat_of([by["ref"][0][2], by["hom"][0][2]] if "ref" in by else [])
+		pair = [hot_sweep.longest_first([seg for _, _, seg in by[k]])[0] for k in ("ref", "hom")] \
+			if "ref" in by and "hom" in by else []
+		rh, n = hot_sweep.rhat_of(pair)
 		for kind in ("ref", "hom"):
 			for i, (run, p, _) in enumerate(by.get(kind, [])):
 				d = Chain(f"T{T}.{kind}", T, kind, "pair", run, p["plateau_at"], p["ok"]).d
@@ -858,8 +892,12 @@ def main():
 	if only_one:
 		print("single chain, so out of the main figures and into single_chain/: "
 			+ ", ".join(c.label for c in only_one))
-	passed = [f"{r.T:g}" for r in status.itertuples() if r.verdict == "R-hat(ref,hom) PASS"]
-	print("R-hat(ref, hom) < 1.05 at T = " + (", ".join(passed) if passed else "nowhere"))
+	passed = [f"{r.T:g}" for r in status.itertuples() if str(r.verdict).startswith("PASS")]
+	print("equilibrium demonstrated (|z| < 2 and R-hat < 1.05) at T = "
+		+ (", ".join(passed) if passed else "nowhere"))
+	for r in status.itertuples():
+		if not str(r.verdict).startswith("PASS") and "single chain" not in str(r.verdict):
+			print(f"  T={r.T:g}: {r.verdict}")
 
 	fig_alt_convergence(alt, a.out_dir, a.window)
 	fig_convergence_pairs(a.out_dir, a.window, a.min_eq, a.k_tau, a.pairs_t_min)

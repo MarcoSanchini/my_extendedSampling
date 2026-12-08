@@ -8351,3 +8351,41 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   0.1 MB (T5 accepts 0.003, so 0.31% of its rows survive). The other 53 nsites chains keep
   their PLAIN data.dat tracked: a few MB of text each, which git deltas well, and no gain in
   compacting them.
+
+2026-12-08  Round 4 read out, and the equilibrium verdict now leads with <U> rather than
+  R-hat's third digit (hot_sweep.py rhat, plot_sweep.py, pten_atlas.py)
+  FIRST, A BUG IN HOW THE COMPARISON WAS FORMED. `rhat` paired the homologue chain with
+  `refs[:1]` -- whichever reference chain came first off disk -- and R-hat truncates every
+  chain to the shortest, so at T=2 the OLD 220000-move chain capped the test at 177501 moves
+  while the extended pair supports 847701. Now reported two ways: `ref+hom` over EVERY chain
+  of each kind (what Gelman-Rubin asks) and `pair` over the LONGEST chain of each kind
+  (fewer chains, longer window). They disagree at T=2 (1.001 on 177501 vs 1.058 on 847701)
+  and T=8 (1.034 vs 1.064).
+  WHY THEY DISAGREE, AND THE LESSON: N_eff = n / tau_U is only 2-28 ANYWHERE on this ladder
+  (tau_U is 74345 on the T=2 homologue chain -- its own slow approach inflates tau for the
+  whole window -- against 20346 on the reference chain). R-hat's own noise goes as
+  1/sqrt(2*N_eff), so at N_eff ~ 10 it is +-0.2: THE THIRD DIGIT OF R-HAT IS MEANINGLESS
+  HERE AND THE 1.05 CUT CANNOT SEPARATE 1.00 FROM 1.06. What IS resolved is the difference
+  of the two means, because plateau()['U_se'] already inflates the s.e. by sqrt(tau_U/n).
+  So there is now a z column, z = (<U>_ref - <U>_hom)/s.e., and the verdict is |z| < 2 AND
+  at least one R-hat reading < 1.05. pten_atlas.equilibrium_verdicts follows the same
+  strings, so the red labels in the atlas and in plot_sweep stay identical.
+  ROUND 4 RESULT (T, z, R-hat ref+hom / pair): 1 -9.0 2.204/3.170 | 1.5 -11.0 2.018/2.374 |
+  2 -1.4 1.001/1.058 | 3 -0.9 1.011/1.012 | 4 +0.8 1.007/1.003 | 6 -0.1 1.007/1.001 |
+  8 +1.6 1.034/1.064 | 16 -0.4 1.014/1.000 | 24 -0.4 1.020 | 32 -2.3 1.024 | 48 +1.9 1.000 |
+  64 -4.6 1.087.
+  DEMONSTRATED: T = 2, 3, 4, 6, 8, 16, 24, 48. T=2 is the headline: 10^6 moves on both
+  starts, <U> 301 vs 321 (z -1.4), Hd bands overlapping (69-82 vs 68-86), basin test +0.10 sd.
+  T=64 IS A REAL DISAGREEMENT, NOT A SHORT WINDOW -- a correction to the 2026-12-05 entry.
+  <U> 5747 vs 5984 is only 4%, but s.e. is 51, so 4.6 sigma; extending the reference partner
+  makes it SHARPER, not smaller. Caveat that softens it: above T=16 the homologue (Hd 175)
+  sits INSIDE the ensemble (Hd ~290), so it is no longer an overdispersed start and the test
+  is reproducibility, not bracketing. T=32 likewise fails on z (-2.3) with R-hat 1.024.
+  T=1 2.204 (<U> 140 vs 52) is descending fastest at the end (last six 50k windows 155, 147,
+  142, 130, 122, 78); T=1.5 improved 5.102 -> 2.018 (212 vs 154) but drifts only ~2 U per
+  50k. Neither is frozen (acceptance 0.013 and 0.031). Part B only reached T=192.rnd (400000)
+  and T=500.ref (380000) before DEADLINE_H; T=64/32/48 reference partners are still 30000
+  moves, which is why those windows are 17701-27801 -- the cheapest thing left to buy (~4 h
+  each) and the weakest part of the table.
+  Doc: new section 2.7 (N_eff and the reporting rule), section 2.6 (basin test) and section 8
+  rewritten as what has run and what the next slot would buy.
