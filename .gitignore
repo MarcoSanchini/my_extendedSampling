@@ -129,3 +129,7 @@ generator.npy
 # Raw downloads of pten_k_sites.py fetch: re-fetchable, and the VAMP-seq scores are
 # (c) University of Washington, academic non-commercial licence, so not redistributed here.
 softmax/monte_carlo/pten_natural/raw/
+
+# scratch output of kset_all_T.sh: twelve copies of the same inputs, one per pass;
+# only the concatenated kset_*_all_T.tsv next to them is worth keeping
+softmax/monte_carlo/pten_variants/allT/
