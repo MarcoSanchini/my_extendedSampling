@@ -8404,3 +8404,18 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   chains but not the HOMOLOGUE ones, and both were drawn in RND_C. only_ref now keeps the
   reference branch alone, and a homologue chain elsewhere is drawn in HOM_C (green) as the
   palette always intended.
+
+2026-12-09  Atlas figures: every title now names its data source, and "density" is spelled out
+  Marco, reading docs/figures/: "where are the data taken from? add the database for each
+  figure in the title", and "do the bars represent entropy per site? what is variant
+  density?". Added SOURCES / source_of() to pten_atlas.py -- one line per panel naming the
+  file or MSA behind it (UniRef90/UniRef100/BFD/MGnify a3m and which tier, cBioPortal TSV,
+  ClinVar 2026-11-18, gnomAD v4.1, the merged table, or the sampler itself) -- printed under
+  the title of every per-database entropy figure and of the three contrast figures. The
+  contrast y-axis now reads "variant density [observed / SNV-reachable subs]" instead of
+  "Variant density per site": the quantity is NOT an entropy but, per site, the number of
+  distinct missense variants of that class observed there divided by the number of distinct
+  amino acids one base change can reach from that codon (5-7 of 19), so it is a fraction in
+  [0, 1] that the genetic code cannot bias the way a raw count can.
+  Re-rendered only the figures whose CONTENT changed (entropy_* and contrast_*); the other
+  figures differ by renderer noise in the cloud container and were left alone.
