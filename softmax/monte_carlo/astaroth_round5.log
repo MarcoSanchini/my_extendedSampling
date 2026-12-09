@@ -11,3 +11,150 @@ NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23746 MiB
 ===== PART A: the hot reference partners
   launch T=64 -> pten1d5r_study/equil/T64/chain0  (--resume, seed 100, at 30000 of 150000)  12:39
   launch T=32 -> pten1d5r_study/equil/T32/chain0  (--resume, seed 100, at 30000 of 150000)  12:39
+  pair done 17:44
+pten1d5r_study/alt_ref/T1.5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain0: 56367 kept of 150000 moves (37.58%)  25.6 MB -> 3.8 MB from data.dat
+pten1d5r_study/equil/T32/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain0: 67061 kept of 150000 moves (44.71%)  25.4 MB -> 4.5 MB from data.dat
+pten1d5r_study/equil/T64/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain1: data_acc.dat.gz is up to date
+  launch T=48 -> pten1d5r_study/hot/T48/chain0  (--resume, seed 100, at 30000 of 150000)  17:44
+  last job done 21:28
+pten1d5r_study/alt_ref/T1.5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T48/chain0: 62044 kept of 150000 moves (41.36%)  25.4 MB -> 4.2 MB from data.dat
+pten1d5r_study/hot/T500/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain1: data_acc.dat.gz is up to date
+# R-hat on U. Each chain cut at its own MSER plateau, then truncated to a common
+# length. ref = reference start (seeds 100/101), hom = homologue (Drosophila, Hd 175),
+# rnd = uniform random, warm = started from another chain's checkpoint.
+# QUOTE THE ref+hom COLUMN. 'ref' alone cannot see a basin; 'ref+rnd' is a frozen
+# chain below T = 64 and can never become a positive result.
+     T             chains     ref  ref+hom        n  N_eff    pair   n_pair   z<U>  ref+rnd  <U> by start
+    24        homx1 refx1       -    1.020    67101      9   1.020    67101   -0.4        -  hom:3684 ref:3653
+    32  homx1 refx1 rndx1       -    1.008   147101    117   1.008   147101   -1.4   90.091  hom:4283 ref:4239 rnd:44915
+    48        homx1 refx1       -    1.000   147701     47   1.000   147701   +0.1        -  hom:5183 ref:5193
+    64  homx1 refx1 rndx1       -    1.010   146401     54   1.010   146401   -1.3   50.217  hom:5984 ref:5897 rnd:38468
+
+# R-hat < 1.05 is the usual cut, < 1.01 for a published number. A blank column means
+# that comparison has no chain pair at that temperature.
+# ref+hom uses EVERY chain of each kind; pair uses only the longest of each, so it
+# runs on a longer window with fewer chains. N_eff = n / tau_U of the slowest chain
+# in the ref+hom comparison: below ~50, R-hat's own noise is of order +-0.1 and the
+# third digit means nothing -- quote <U> agreement and the basin test alongside it.
+# z<U> is (<U>_ref - <U>_hom) / s.e., the longest chain of each kind, each s.e.
+# inflated by sqrt(tau_U/n). |z| < 2 is agreement AT THE PRECISION THE CHAINS HAVE,
+# and it is the statement to quote where N_eff is small.
+
+===== PART B: the cold end
+  launch T=1 -> pten1d5r_study/alt_ref/T1/chain0  (--resume, seed 300, at 700000 of 1200000)  21:28
+  launch T=1 -> pten1d5r_study/equil_ref/T1/chain0  (--resume, seed 200, at 700000 of 1200000)  21:29
