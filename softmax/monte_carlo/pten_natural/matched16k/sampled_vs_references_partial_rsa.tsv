@@ -1,5 +1,5 @@
 chain	entropy vs RSA	orthologs entropy | RSA	family entropy | RSA	abundance mean | RSA	activity mean | RSA
-T1	0.2514	0.1100	-0.0023	0.0375	0.0474
+T1	0.2448	0.0815	-0.0071	0.0367	0.0448
 T1.c1	0.2570	0.0892	-0.0226	0.0718	0.0662
 T1.5	0.3503	0.1274	0.0442	0.0212	0.0950
 T1.5.c1	0.3476	0.1269	0.0609	0.0512	0.1070

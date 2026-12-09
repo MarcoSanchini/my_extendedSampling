@@ -1,61 +1,61 @@
 chain	quantity	orthologs entropy	family entropy	abundance mean	activity mean
-T1	entropy	0.1901	0.1613	0.2085	0.2149
-T1	-mean_dU				
-T1	-mean_dU_kept				
+T1	entropy	0.1733	0.1572	0.2059	0.2051
+T1	-mean_dU	0.0577	0.1719	0.3060	0.2673
+T1	-mean_dU_kept	0.0577	0.1719	0.3060	0.2673
 T1.c1	entropy	0.1730	0.1444	0.2337	0.2236
-T1.c1	-mean_dU				
-T1.c1	-mean_dU_kept				
+T1.c1	-mean_dU	0.0622	0.1721	0.3068	0.2698
+T1.c1	-mean_dU_kept	0.0622	0.1721	0.3068	0.2698
 T1.5	entropy	0.2286	0.2476	0.2389	0.2968
-T1.5	-mean_dU				
-T1.5	-mean_dU_kept				
+T1.5	-mean_dU	0.0682	0.1820	0.3130	0.2777
+T1.5	-mean_dU_kept	0.0676	0.1817	0.3121	0.2775
 T1.5.c1	entropy	0.2287	0.2592	0.2436	0.2955
-T1.5.c1	-mean_dU				
-T1.5.c1	-mean_dU_kept				
+T1.5.c1	-mean_dU	0.0736	0.1916	0.3152	0.2849
+T1.5.c1	-mean_dU_kept	0.0736	0.1916	0.3152	0.2849
 T2	entropy	0.2653	0.3860	0.3124	0.3923
-T2	-mean_dU				
-T2	-mean_dU_kept				
+T2	-mean_dU	0.0844	0.2157	0.3233	0.3060
+T2	-mean_dU_kept	0.0842	0.2218	0.3296	0.3093
 T2.c1	entropy	0.2571	0.3523	0.2990	0.3746
-T2.c1	-mean_dU				
-T2.c1	-mean_dU_kept				
+T2.c1	-mean_dU	0.0849	0.2112	0.3269	0.3026
+T2.c1	-mean_dU_kept	0.0820	0.2099	0.3255	0.3027
 T2.5	entropy	0.2494	0.3881	0.3063	0.4302
 T2.5	-mean_dU				
 T2.5	-mean_dU_kept				
 T3	entropy	0.2843	0.4975	0.3682	0.4924
-T3	-mean_dU				
-T3	-mean_dU_kept				
+T3	-mean_dU	0.1056	0.2549	0.3435	0.3450
+T3	-mean_dU_kept	0.1022	0.2532	0.3436	0.3463
 T3.c1	entropy	0.3038	0.4829	0.3827	0.4830
-T3.c1	-mean_dU				
-T3.c1	-mean_dU_kept				
+T3.c1	-mean_dU	0.1097	0.2636	0.3526	0.3461
+T3.c1	-mean_dU_kept	0.1122	0.2759	0.3527	0.3530
 T4	entropy	0.2674	0.4794	0.4001	0.5180
-T4	-mean_dU				
-T4	-mean_dU_kept				
+T4	-mean_dU	0.1058	0.2662	0.3479	0.3681
+T4	-mean_dU_kept	0.1131	0.2582	0.3465	0.3542
 T4.c1	entropy	0.2597	0.5082	0.3876	0.5415
-T4.c1	-mean_dU				
-T4.c1	-mean_dU_kept				
+T4.c1	-mean_dU	0.1086	0.2741	0.3551	0.3711
+T4.c1	-mean_dU_kept	0.1089	0.2806	0.3549	0.3762
 T5	entropy	0.3229	0.5621	0.4335	0.5729
-T5	-mean_dU				
-T5	-mean_dU_kept				
+T5	-mean_dU	0.1074	0.2836	0.3681	0.3850
+T5	-mean_dU_kept	0.1079	0.2955	0.3734	0.3957
 T5.c1	entropy	0.3079	0.5500	0.4213	0.5359
-T5.c1	-mean_dU				
-T5.c1	-mean_dU_kept				
+T5.c1	-mean_dU	0.1310	0.2971	0.3720	0.3902
+T5.c1	-mean_dU_kept	0.1274	0.3055	0.3714	0.3998
 T6	entropy	0.3569	0.5853	0.4255	0.5870
-T6	-mean_dU				
-T6	-mean_dU_kept				
+T6	-mean_dU	0.1259	0.3074	0.3791	0.4003
+T6	-mean_dU_kept	0.1378	0.3194	0.3838	0.4081
 T6.c1	entropy	0.3625	0.5919	0.4411	0.5917
-T6.c1	-mean_dU				
-T6.c1	-mean_dU_kept				
+T6.c1	-mean_dU	0.1199	0.2949	0.3803	0.3899
+T6.c1	-mean_dU_kept	0.1210	0.2923	0.3699	0.3906
 T7	entropy	0.2820	0.5770	0.4473	0.5825
 T7	-mean_dU				
 T7	-mean_dU_kept				
 T8	entropy	0.3140	0.5850	0.4221	0.6092
-T8	-mean_dU				
-T8	-mean_dU_kept				
+T8	-mean_dU	0.1337	0.3113	0.3791	0.4104
+T8	-mean_dU_kept	0.1326	0.2931	0.3499	0.4012
 T8.c1	entropy	0.3133	0.6021	0.4170	0.5987
-T8.c1	-mean_dU				
-T8.c1	-mean_dU_kept				
+T8.c1	-mean_dU	0.1546	0.3167	0.3988	0.4115
+T8.c1	-mean_dU_kept	0.1425	0.3212	0.3816	0.4148
 T16	entropy	0.3265	0.5954	0.4571	0.5829
-T16	-mean_dU				
-T16	-mean_dU_kept				
+T16	-mean_dU	0.1674	0.3760	0.4318	0.4457
+T16	-mean_dU_kept	0.1672	0.3509	0.4337	0.4205
 T16.c1	entropy	0.3046	0.5981	0.4303	0.5715
-T16.c1	-mean_dU				
-T16.c1	-mean_dU_kept				
+T16.c1	-mean_dU	0.1668	0.3940	0.4160	0.4425
+T16.c1	-mean_dU_kept	0.1476	0.3947	0.3968	0.4290
