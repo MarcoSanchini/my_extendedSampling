@@ -8419,3 +8419,28 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   [0, 1] that the genetic code cannot bias the way a raw count can.
   Re-rendered only the figures whose CONTENT changed (entropy_* and contrast_*); the other
   figures differ by renderer noise in the cloud container and were left alone.
+
+2026-12-09  Correlations and K-sets recomputed on the extended chains (Marco's ask).
+  pten_k_sites.chain_site_stats now reads data_acc.dat.gz (new data_file()): it works in MOVE
+  numbers instead of row indices, so the accepted-rows-only file gives exactly the same
+  entropy, native_frac and accepted counts as the full data.dat (verified on a synthetic
+  chain, max |diff| 0.0). The proposal columns (proposals, mean_dU, *_kept) come back NaN on
+  a compact file, because a rejected proposal leaves no trace there; run compare on astaroth
+  if the -mean_dU rows are wanted.
+  New kset_all_T.sh: the whole ladder through `pten_variants.py profiles`, 2 windows x 3
+  K-set rules x the 2 run directories, concatenated into kset_enrichment_all_T.tsv (now with
+  a `rule` column) and kset_density_correlations_all_T.tsv.
+  RESULTS. Sigma K-sets unchanged (matched 16000: 0 up to T=4, then 26/40/48/52; burn-in 0.8:
+  24/17/27/51/55) because only the cold chains grew. The lowest-10% sets shrink at the cold
+  end, 210/145/69 -> 191/124/58 at T=1/1.5/2. K_zambon 44 -> 40 sites: A34, 73, 85 and 310
+  accepted a substitution in the longer T=1/T=1.5/T=2 chains. Every Zambon enrichment rose
+  (recurrent tumour 2.88 -> 3.09, P/LP 1.86 -> 1.96, damaging 1.92 -> 2.02, gnomAD 0.84 ->
+  0.89), so the four carried no disease variants. T2/T2.5/T3 alone now give 41, the 40 plus
+  site 73, where they used to reproduce the full set exactly.
+  T=1.5 reaches 16000 accepted moves for the first time (window from 120526 of 700001); T=1
+  still holds only 7385 and stays the one attenuated row.
+  NEW tab:allTrho in docs/pten_variants.tex: Spearman of the sampled entropy against every
+  reference at all nine temperatures, raw and RSA-partialled -- abundance, activity, the two
+  alignment tiers, four variant densities, RSA itself. Activity +0.61 vs abundance +0.46
+  (+0.43 vs +0.14 given RSA); the family row plateaus at +0.56/+0.59/+0.58/+0.60 from T=5.
+  34 pages, PDF in /mnt/project-files/pten_variants/.

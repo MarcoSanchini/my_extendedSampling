@@ -434,6 +434,21 @@ def cmd_build(args):
 
 # ---------------------------------------------------------------- compare --- #
 
+def data_file(run_dir):
+	"""The trajectory of a run: the full per-move file where it exists, else the compact one.
+
+	Since 2026-12-05 the repository carries `data_acc.dat.gz`, the ACCEPTED ROWS ONLY
+	(monte_carlo/compact_data.py), because gzip does not delta-compress and every resume
+	pushed another 40-60 MB blob. The full `data.dat` stays on the machine that ran the
+	chain. Returns (path, opener, is_compact)."""
+	for name, opener, compact in (("data.dat", open, False), ("data.dat.gz", gzip.open, False),
+			("data_acc.dat.gz", gzip.open, True)):
+		path = os.path.join(run_dir, name)
+		if os.path.isfile(path):
+			return path, opener, compact
+	raise FileNotFoundError(f"{run_dir}: no data.dat, data.dat.gz or data_acc.dat.gz")
+
+
 def chain_site_stats(run_dir, ref, burn_in_frac, match_accepted=None):
 	"""Per-site statistics of one chain, rebuilt from start.txt and the accepted moves of data.dat.
 
@@ -463,19 +478,24 @@ def chain_site_stats(run_dir, ref, burn_in_frac, match_accepted=None):
 	"""
 	with open(os.path.join(run_dir, "start.txt")) as f:
 		start = [l.strip() for l in f if l.strip() and not l.startswith("#")][0]
-	path = os.path.join(run_dir, "data.dat")
-	opener = open
-	if not os.path.isfile(path) and os.path.isfile(path + ".gz"):
-		path, opener = path + ".gz", gzip.open
-	rows, seen = [], set()
+	path, opener, compact = data_file(run_dir)
+	rows, seen, total = [], set(), 0
 	with opener(path, "rt") as f:
 		for line in f:
+			if line.startswith("#"):
+				if line.startswith("# total_moves:"):
+					total = int(line.split(":")[1])
+				continue
 			s = line.rstrip("\n").split("\t")
-			if len(s) < 14 or not s[0].isdigit() or s[0] in seen:       # header, comments, resumed duplicates
+			if len(s) < 14 or not s[0].isdigit() or s[0] in seen:       # header, resumed duplicates
 				continue
 			seen.add(s[0])
-			rows.append((s[6], s[8], float(s[9]), s[13] == "1"))
-	L, N = len(ref), len(rows)
+			# The move NUMBER, not the row index: in the compact file the two differ, because
+			# only the accepted rows are stored.
+			rows.append((int(s[0]), s[6], s[8], float(s[9]), s[13] == "1"))
+	L = len(ref)
+	# Row count, not the last move number: the full file holds moves 0..total inclusive.
+	N = (total + 1) if compact else (rows[-1][0] + 1 if rows else 0)
 	if match_accepted is None:
 		first = int(burn_in_frac * N)
 	else:
@@ -483,10 +503,10 @@ def chain_site_stats(run_dir, ref, burn_in_frac, match_accepted=None):
 		# chain without that many in total keeps everything, and the caller is told so by
 		# the returned accepted_kept being short of the target.
 		seen_acc, first = 0, 0
-		for k in range(N - 1, -1, -1):
-			seen_acc += rows[k][3]
+		for k in range(len(rows) - 1, -1, -1):
+			seen_acc += rows[k][4]
 			if seen_acc >= match_accepted:
-				first = k
+				first = rows[k][0]
 				break
 	seq = np.frombuffer(start.encode(), dtype=np.uint8).copy()
 	ref_b = np.frombuffer(ref.encode(), dtype=np.uint8)
@@ -494,7 +514,9 @@ def chain_site_stats(run_dir, ref, burn_in_frac, match_accepted=None):
 	since = np.full(L, first)              # move at which each site took its current residue (clipped to burn-in)
 	prop, acc, dU = np.zeros(L), np.zeros(L), np.zeros(L)
 	prop_k, acc_k, dU_k = np.zeros(L), np.zeros(L), np.zeros(L)
-	for k, (sites, aas, du, ok) in enumerate(rows):
+	for k, sites, aas, du, ok in rows:
+		if not sites:                                   # move 0, which proposes nothing
+			continue
 		sites = [int(x) for x in sites.split(",")]
 		if len(sites) == 1:
 			prop[sites[0]] += 1; dU[sites[0]] += du; acc[sites[0]] += ok
@@ -510,12 +532,23 @@ def chain_site_stats(run_dir, ref, burn_in_frac, match_accepted=None):
 	p = counts / counts.sum(axis=1, keepdims=True)
 	with np.errstate(divide="ignore", invalid="ignore"):
 		H = -np.where(p > 0, p * np.log(p), 0.).sum(axis=1)
+	if compact:
+		# The compact file keeps the accepted rows only, so a REJECTED proposal leaves no
+		# trace: its site and its dU are both gone. Every proposal-based column would be
+		# computed over the accepted moves alone, which is a different and strongly biased
+		# quantity (accepted dU is negative by construction), so they are returned empty
+		# rather than silently wrong. The entropy, native_frac and the accepted counts are
+		# exact, because they are built from the accepted moves and their move numbers.
+		prop[:] = np.nan; dU[:] = np.nan; prop_k[:] = np.nan; dU_k[:] = np.nan
+	with np.errstate(invalid="ignore"):
+		mean_dU = np.where(prop > 0, dU / np.maximum(prop, 1), np.nan)
+		mean_dU_kept = np.where(prop_k > 0, dU_k / np.maximum(prop_k, 1), np.nan)
 	return pd.DataFrame({"entropy": H, "native_frac": p[np.arange(L), ref_b], "proposals": prop, "accepted": acc,
-		"mean_dU": np.where(prop > 0, dU / np.maximum(prop, 1), np.nan),
-		"proposals_kept": prop_k, "accepted_kept": acc_k,
-		"mean_dU_kept": np.where(prop_k > 0, dU_k / np.maximum(prop_k, 1), np.nan)}), {
+		"mean_dU": mean_dU, "proposals_kept": prop_k, "accepted_kept": acc_k,
+		"mean_dU_kept": mean_dU_kept}), {
 		"moves": N, "start_is_reference": start == ref, "final_Hd": int((seq != ref_b).sum()),
-		"accepted_kept": int(sum(r[3] for r in rows[first:])), "window_start": first}
+		"accepted_kept": int(sum(r[4] for r in rows if r[0] >= first)), "window_start": first,
+		"compact": compact}
 
 
 def partial_spearman(x, y, z):
@@ -567,7 +600,8 @@ def discover_runs(args):
 				m = re.fullmatch(r"chain(\d+)", cdir)
 				if not m or not os.path.isfile(os.path.join(path, "start.txt")):
 					continue
-				if not (os.path.isfile(os.path.join(path, "data.dat")) or os.path.isfile(os.path.join(path, "data.dat.gz"))):
+				if not any(os.path.isfile(os.path.join(path, f)) for f in
+						("data.dat", "data.dat.gz", "data_acc.dat.gz")):
 					continue
 				runs.setdefault(tdir if m.group(1) == "0" else f"{tdir}.c{m.group(1)}", path)
 	if not runs:
