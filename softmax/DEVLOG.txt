@@ -8444,3 +8444,22 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   alignment tiers, four variant densities, RSA itself. Activity +0.61 vs abundance +0.46
   (+0.43 vs +0.14 given RSA); the family row plateaus at +0.56/+0.59/+0.58/+0.60 from T=5.
   34 pages, PDF in /mnt/project-files/pten_variants/.
+
+2026-12-09 (later)  Marco ran compare_ladder.sh on astaroth and pushed (ec91c4b), so the
+  -mean_dU rows are filled in again. CHECK WORTH RECORDING: of the twenty chains, nineteen
+  entropy rows are bit-identical to the ones the cloud computed from data_acc.dat.gz, and the
+  only difference is T1/chain0 (max 0.017), the chain round 5 is extending right now, whose
+  data.dat on astaroth is already longer than the pushed snapshot. So the compact reader is
+  exact on real data, not only on the synthetic test.
+  tab:allTrho gained a fourth block, the energy side (-mean_dU_kept): abundance 0.31 -> 0.43
+  and activity 0.27 -> 0.42 across the ladder, nearly flat, and it prefers ABUNDANCE below
+  T=5 where the sampled entropy prefers activity. dU scores every proposal, the entropy only
+  what survives the Metropolis filter: the energy is a stability model, the ensemble it
+  generates tracks function.
+  T=1.5 EQUILIBRIUM, asked the same afternoon: NOT equilibrated and it now looks real rather
+  than unfinished. <U> 211.6 +- 4.4 (hom, 387801 moves past its plateau, tau_U 13378) vs
+  148.7 +- 3.6 (ref, 684901, tau_U 20415), z = -11.0, R-hat 2.02 ref+hom / 2.37 pair. The
+  homologue window is 29 tau_U and its last 300k moves have no trend, so this is the T=64
+  situation, not the T=2 one; most likely reachability at acceptance 0.027 (126/324 sites
+  never accept). A closer second start (Mytilus, Hd 117, ~136k moves) tests it for a tenth
+  of the cost of the 1.5M extension.
