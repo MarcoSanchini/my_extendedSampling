@@ -6,283 +6,285 @@ random-start chains 513 frames; controls 380
 
 == 1 pooled
    target                    set    n   rho  ci_lo  ci_hi
-rmsd_xtal                    all 6199 0.823  0.812  0.833
-rmsd_xtal              converged 4355 0.796  0.782  0.806
-rmsd_xtal           converged|Hd 4355 0.107  0.072  0.135
-rmsd_xtal Hd_vs_target_converged 4355 0.795  0.780  0.807
+rmsd_xtal                    all 6199 0.828  0.817  0.836
+rmsd_xtal              converged 4355 0.800  0.786  0.810
+rmsd_xtal           converged|Hd 4355 0.107  0.064  0.141
+rmsd_xtal Hd_vs_target_converged 4355 0.798  0.784  0.810
  rmsd_ref                    all 6199 0.963  0.960  0.966
- rmsd_ref              converged 4355 0.955  0.952  0.959
- rmsd_ref           converged|Hd 4355 0.330  0.285  0.367
+ rmsd_ref              converged 4355 0.955  0.952  0.958
+ rmsd_ref           converged|Hd 4355 0.328  0.282  0.367
  rmsd_ref Hd_vs_target_converged 4355 0.950  0.946  0.954
 
 == 2 per T
-   target      T        cls   n  Hd_med  target_med  target_iqr    rho  ci_lo  ci_hi  rho_given_Hd  rho_Hd
-rmsd_xtal    1.0  converged 500    19.0       2.010       0.045 -0.014 -0.179  0.152        -0.049   0.014
-rmsd_xtal    1.5       open 400    47.0       1.996       0.071  0.073 -0.069  0.215         0.086   0.015
-rmsd_xtal    2.0  converged 500    75.0       1.999       0.062  0.046 -0.045  0.139         0.037   0.029
-rmsd_xtal    2.5     single 200    98.0       2.019       0.076  0.013 -0.285  0.269        -0.082   0.149
-rmsd_xtal    3.0  converged 500   128.0       1.999       0.076 -0.052 -0.190  0.056        -0.101   0.019
-rmsd_xtal    4.0  converged 500   168.0       2.051       0.116 -0.014 -0.135  0.111        -0.021   0.003
-rmsd_xtal    5.0     single 400   190.0       2.061       0.142  0.188  0.017  0.300         0.181   0.077
-rmsd_xtal    6.0  converged 500   206.0       2.070       0.121  0.021 -0.094  0.155        -0.045   0.121
-rmsd_xtal    7.0     single 200   213.0       2.173       0.179  0.216  0.031  0.479        -0.033   0.308
-rmsd_xtal    8.0  converged 500   222.0       2.156       0.164  0.137  0.004  0.232         0.120   0.065
-rmsd_xtal   16.0  converged 586   253.0       2.298       0.241  0.127  0.027  0.210         0.106   0.082
-rmsd_xtal   24.0  converged 195   259.0       2.398       0.232  0.194  0.062  0.298         0.155   0.131
-rmsd_xtal   32.0  converged 190   266.0       2.506       0.270  0.121 -0.001  0.265         0.095   0.108
-rmsd_xtal   48.0  converged 194   270.0       2.694       0.390  0.355  0.224  0.468         0.315   0.249
-rmsd_xtal   64.0  converged 190   273.0       2.854       0.438  0.127 -0.031  0.269         0.100   0.116
-rmsd_xtal   96.0 metastable  99   279.0       3.067       0.463  0.289  0.110  0.457         0.231   0.413
-rmsd_xtal  128.0 metastable  98   284.5       3.298       0.563  0.459  0.297  0.635         0.473  -0.039
-rmsd_xtal  192.0 metastable  97   287.0       3.717       0.638  0.306  0.086  0.513         0.269   0.286
-rmsd_xtal  316.0 metastable  90   290.0       4.793       1.095  0.365  0.154  0.549         0.466  -0.047
-rmsd_xtal  500.0 metastable  97   296.0       6.246       1.474  0.529  0.352  0.682         0.532   0.060
-rmsd_xtal  700.0 metastable 100   299.0       8.746       2.811  0.609  0.455  0.725         0.609   0.019
-rmsd_xtal 1000.0 metastable  63   299.0      16.357       3.933  0.256 -0.011  0.440         0.240   0.091
- rmsd_ref    1.0  converged 500    19.0       0.484       0.094  0.214  0.120  0.293         0.057   0.218
- rmsd_ref    1.5       open 400    47.0       0.592       0.118  0.040 -0.171  0.207        -0.074   0.140
- rmsd_ref    2.0  converged 500    75.0       0.662       0.123  0.098 -0.004  0.214         0.089   0.057
- rmsd_ref    2.5     single 200    98.0       0.723       0.146  0.379  0.019  0.671         0.323   0.209
- rmsd_ref    3.0  converged 500   128.0       0.824       0.157  0.215  0.109  0.335         0.158   0.149
- rmsd_ref    4.0  converged 500   168.0       1.029       0.278  0.106 -0.040  0.238         0.096   0.050
- rmsd_ref    5.0     single 400   190.0       1.181       0.265  0.187  0.055  0.331         0.185   0.069
- rmsd_ref    6.0  converged 500   206.0       1.238       0.243  0.061 -0.079  0.172         0.031   0.071
- rmsd_ref    7.0     single 200   213.0       1.348       0.325  0.230 -0.004  0.406        -0.066   0.353
- rmsd_ref    8.0  converged 500   222.0       1.432       0.298  0.193  0.078  0.290         0.192   0.050
- rmsd_ref   16.0  converged 586   253.0       1.758       0.353  0.222  0.127  0.322         0.232   0.007
- rmsd_ref   24.0  converged 195   259.0       1.973       0.354  0.211  0.051  0.324         0.171   0.139
- rmsd_ref   32.0  converged 190   266.0       2.166       0.447  0.248  0.119  0.398         0.215   0.157
- rmsd_ref   48.0  converged 194   270.0       2.455       0.579  0.349  0.229  0.487         0.306   0.267
- rmsd_ref   64.0  converged 190   273.0       2.707       0.630  0.190  0.079  0.319         0.184   0.050
- rmsd_ref   96.0 metastable  99   279.0       3.159       1.005  0.261  0.051  0.425         0.251   0.079
- rmsd_ref  128.0 metastable  98   284.5       3.600       1.543  0.334  0.173  0.489         0.355  -0.079
- rmsd_ref  192.0 metastable  97   287.0       4.683       1.310  0.200 -0.030  0.402         0.182   0.122
- rmsd_ref  316.0 metastable  90   290.0       5.661       1.477  0.345  0.171  0.503         0.409   0.004
- rmsd_ref  500.0 metastable  97   296.0       6.967       1.538  0.460  0.253  0.603         0.441   0.146
- rmsd_ref  700.0 metastable 100   299.0       9.379       3.439  0.591  0.462  0.705         0.592  -0.006
- rmsd_ref 1000.0 metastable  63   299.0      16.904       3.648  0.277  0.018  0.477         0.255   0.112
+   target      T        cls  n  Hd_med  target_med  target_iqr    rho  ci_lo  ci_hi  rho_given_Hd  rho_Hd
+rmsd_xtal    1.0  converged 63    19.0       2.008       0.048  0.002 -0.164  0.197         0.077  -0.046
+rmsd_xtal    1.5       open 63    47.0       1.985       0.070  0.050 -0.139  0.250         0.044   0.033
+rmsd_xtal    2.0  converged 63    76.0       1.988       0.069  0.272  0.100  0.407         0.041   0.291
+rmsd_xtal    2.5     single 63    98.0       2.019       0.063 -0.091 -0.381  0.185        -0.224   0.181
+rmsd_xtal    3.0  converged 63   129.0       1.997       0.070  0.098 -0.263  0.146         0.082   0.060
+rmsd_xtal    4.0  converged 63   166.0       2.052       0.144  0.075 -0.007  0.287         0.040   0.079
+rmsd_xtal    5.0     single 63   190.0       2.037       0.122  0.372  0.228  0.534         0.392   0.111
+rmsd_xtal    6.0  converged 63   205.0       2.070       0.084 -0.076 -0.286  0.125        -0.098   0.014
+rmsd_xtal    7.0     single 63   213.0       2.176       0.189  0.235 -0.007  0.456        -0.005   0.311
+rmsd_xtal    8.0  converged 63   221.0       2.148       0.120  0.218  0.119  0.401         0.110   0.235
+rmsd_xtal   16.0  converged 63   251.0       2.286       0.191  0.018 -0.247  0.314         0.054  -0.097
+rmsd_xtal   24.0  converged 63   259.0       2.377       0.235  0.359  0.044  0.541         0.308   0.253
+rmsd_xtal   32.0  converged 63   266.0       2.536       0.252  0.133 -0.042  0.362         0.118   0.172
+rmsd_xtal   48.0  converged 63   270.0       2.736       0.432  0.353  0.127  0.582         0.285   0.335
+rmsd_xtal   64.0  converged 63   274.0       2.854       0.389  0.148 -0.092  0.393         0.124   0.091
+rmsd_xtal   96.0 metastable 63   278.0       3.010       0.379  0.237 -0.064  0.454         0.125   0.442
+rmsd_xtal  128.0 metastable 63   284.0       3.267       0.424  0.310  0.054  0.516         0.360  -0.187
+rmsd_xtal  192.0 metastable 63   287.0       3.701       0.731  0.312  0.073  0.519         0.262   0.368
+rmsd_xtal  316.0 metastable 63   290.0       4.786       1.093  0.374  0.214  0.509         0.489  -0.067
+rmsd_xtal  500.0 metastable 63   297.0       6.320       1.473  0.539  0.333  0.712         0.564  -0.014
+rmsd_xtal  700.0 metastable 63   299.0       8.915       2.233  0.580  0.321  0.753         0.577   0.070
+rmsd_xtal 1000.0 metastable 63   299.0      16.357       3.933  0.256 -0.014  0.437         0.240   0.091
+ rmsd_ref    1.0  converged 63    19.0       0.495       0.111  0.340  0.148  0.561         0.120   0.331
+ rmsd_ref    1.5       open 63    47.0       0.610       0.102  0.171  0.035  0.460         0.024   0.181
+ rmsd_ref    2.0  converged 63    76.0       0.678       0.122  0.235  0.087  0.291         0.210   0.153
+ rmsd_ref    2.5     single 63    98.0       0.710       0.115  0.347 -0.186  0.672         0.308   0.169
+ rmsd_ref    3.0  converged 63   129.0       0.824       0.148  0.403  0.263  0.478         0.302   0.284
+ rmsd_ref    4.0  converged 63   166.0       1.082       0.290  0.071 -0.042  0.283         0.043   0.068
+ rmsd_ref    5.0     single 63   190.0       1.179       0.212  0.254  0.059  0.464         0.186   0.178
+ rmsd_ref    6.0  converged 63   205.0       1.227       0.197 -0.007 -0.330  0.154         0.135  -0.224
+ rmsd_ref    7.0     single 63   213.0       1.395       0.334  0.270 -0.149  0.327        -0.011   0.361
+ rmsd_ref    8.0  converged 63   221.0       1.469       0.290  0.220  0.104  0.394         0.190   0.113
+ rmsd_ref   16.0  converged 63   251.0       1.765       0.366  0.066 -0.094  0.266         0.065   0.013
+ rmsd_ref   24.0  converged 63   259.0       1.949       0.407  0.252 -0.005  0.413         0.221   0.145
+ rmsd_ref   32.0  converged 63   266.0       2.226       0.502  0.274  0.041  0.448         0.259   0.206
+ rmsd_ref   48.0  converged 63   270.0       2.372       0.834  0.327  0.069  0.596         0.243   0.398
+ rmsd_ref   64.0  converged 63   274.0       2.878       0.638  0.234  0.048  0.457         0.228   0.063
+ rmsd_ref   96.0 metastable 63   278.0       3.044       0.918  0.166 -0.153  0.365         0.121   0.176
+ rmsd_ref  128.0 metastable 63   284.0       3.587       1.573  0.322  0.073  0.537         0.363  -0.152
+ rmsd_ref  192.0 metastable 63   287.0       4.679       1.592  0.222 -0.045  0.478         0.195   0.172
+ rmsd_ref  316.0 metastable 63   290.0       5.702       1.354  0.289  0.135  0.452         0.374  -0.047
+ rmsd_ref  500.0 metastable 63   297.0       7.008       1.311  0.510  0.267  0.675         0.513   0.065
+ rmsd_ref  700.0 metastable 63   299.0       9.561       3.072  0.549  0.283  0.730         0.546   0.078
+ rmsd_ref 1000.0 metastable 63   299.0      16.904       3.648  0.277  0.029  0.487         0.255   0.112
 
 == 3 vs Hd
    target              set  lo_edge   n  n_chains  T_min  T_max    rho  ci_lo  ci_hi  rho_Hd  target_iqr
-rmsd_xtal      all sampled        0 267         3    1.0    1.0 -0.103 -0.313  0.110  -0.060       0.044
-rmsd_xtal      all sampled       20 245         4    1.0    1.5 -0.069 -0.176  0.046  -0.021       0.046
-rmsd_xtal      all sampled       40 393         4    1.5    2.0  0.058 -0.100  0.212   0.000       0.072
-rmsd_xtal      all sampled       60 370         3    2.0    2.0 -0.010 -0.121  0.096  -0.026       0.062
-rmsd_xtal      all sampled       80 250         4    2.0    2.5  0.138 -0.023  0.291   0.144       0.072
-rmsd_xtal      all sampled      100 144         4    2.5    3.0 -0.297 -0.460 -0.098  -0.227       0.078
-rmsd_xtal      all sampled      120 394         3    3.0    3.0 -0.124 -0.286 -0.031  -0.049       0.076
-rmsd_xtal      all sampled      140  95         5    3.0    4.0  0.153  0.004  0.263   0.087       0.103
-rmsd_xtal      all sampled      160 441         5    4.0    5.0 -0.120 -0.237 -0.013  -0.090       0.118
-rmsd_xtal      all sampled      180 453         9    4.0    8.0  0.073 -0.063  0.151   0.019       0.135
-rmsd_xtal      all sampled      200 780         9    5.0    8.0  0.273  0.178  0.369   0.236       0.152
-rmsd_xtal      all sampled      220 391        11    6.0   48.0  0.103 -0.020  0.215  -0.001       0.170
-rmsd_xtal      all sampled      240 623        11   16.0   96.0  0.189  0.109  0.263   0.071       0.232
-rmsd_xtal      all sampled      260 759        16   16.0  316.0  0.648  0.607  0.691   0.513       0.487
+rmsd_xtal      all sampled        0 260         3    1.0    1.0 -0.088 -0.208  0.053  -0.022       0.044
+rmsd_xtal      all sampled       20 309         4    1.0    1.5 -0.181 -0.300 -0.054  -0.158       0.048
+rmsd_xtal      all sampled       40 339         4    1.5    2.0  0.012 -0.151  0.161  -0.067       0.072
+rmsd_xtal      all sampled       60 348         3    2.0    2.0 -0.023 -0.116  0.101  -0.044       0.072
+rmsd_xtal      all sampled       80 269         4    2.0    2.5  0.083 -0.072  0.215   0.103       0.075
+rmsd_xtal      all sampled      100 144         4    2.5    3.0 -0.297 -0.491 -0.097  -0.227       0.078
+rmsd_xtal      all sampled      120 394         3    3.0    3.0 -0.124 -0.287 -0.027  -0.049       0.076
+rmsd_xtal      all sampled      140  95         5    3.0    4.0  0.153 -0.017  0.262   0.087       0.103
+rmsd_xtal      all sampled      160 441         5    4.0    5.0 -0.120 -0.234  0.003  -0.090       0.118
+rmsd_xtal      all sampled      180 453         9    4.0    8.0  0.073 -0.071  0.140   0.019       0.135
+rmsd_xtal      all sampled      200 780         9    5.0    8.0  0.273  0.176  0.360   0.236       0.152
+rmsd_xtal      all sampled      220 391        11    6.0   48.0  0.103 -0.021  0.225  -0.001       0.170
+rmsd_xtal      all sampled      240 623        11   16.0   96.0  0.189  0.112  0.260   0.071       0.232
+rmsd_xtal      all sampled      260 759        16   16.0  316.0  0.648  0.608  0.698   0.513       0.487
 rmsd_xtal      all sampled      280 484        14   16.0 1000.0  0.931  0.921  0.940   0.701       2.862
-rmsd_xtal      all sampled      300 110         5  192.0 1000.0  0.904  0.881  0.924   0.046       7.813
-rmsd_xtal converged T only        0 267         3    1.0    1.0 -0.103 -0.302  0.102  -0.060       0.044
-rmsd_xtal converged T only       20 233         3    1.0    1.0 -0.016 -0.125  0.102   0.037       0.045
-rmsd_xtal converged T only       60 370         3    2.0    2.0 -0.010 -0.121  0.082  -0.026       0.062
-rmsd_xtal converged T only       80 125         3    2.0    2.0  0.117 -0.045  0.250   0.050       0.065
-rmsd_xtal converged T only      100  69         3    3.0    3.0 -0.148 -0.263  0.062  -0.064       0.071
-rmsd_xtal converged T only      120 394         3    3.0    3.0 -0.124 -0.270 -0.066  -0.049       0.076
-rmsd_xtal converged T only      140  95         5    3.0    4.0  0.153  0.016  0.258   0.087       0.103
-rmsd_xtal converged T only      160 418         3    4.0    4.0 -0.107 -0.222  0.015  -0.081       0.117
-rmsd_xtal converged T only      180 130         7    4.0    8.0 -0.051 -0.288  0.114  -0.058       0.107
-rmsd_xtal converged T only      200 570         6    6.0    8.0  0.206  0.106  0.309   0.220       0.139
-rmsd_xtal converged T only      220 347        10    6.0   48.0  0.160  0.035  0.271   0.034       0.167
-rmsd_xtal converged T only      240 622        10   16.0   48.0  0.185  0.103  0.265   0.075       0.232
-rmsd_xtal converged T only      260 668        12   16.0   64.0  0.571  0.517  0.639   0.430       0.430
-rmsd_xtal converged T only      280  42         7   16.0   64.0  0.308  0.157  0.447  -0.053       0.439
- rmsd_ref      all sampled        0 267         3    1.0    1.0  0.205  0.068  0.309   0.174       0.097
- rmsd_ref      all sampled       20 245         4    1.0    1.5  0.003 -0.131  0.166   0.031       0.094
- rmsd_ref      all sampled       40 393         4    1.5    2.0  0.005 -0.175  0.166   0.105       0.118
- rmsd_ref      all sampled       60 370         3    2.0    2.0  0.025 -0.100  0.162  -0.034       0.122
- rmsd_ref      all sampled       80 250         4    2.0    2.5  0.274  0.019  0.408   0.208       0.124
- rmsd_ref      all sampled      100 144         4    2.5    3.0  0.344 -0.060  0.467   0.145       0.159
- rmsd_ref      all sampled      120 394         3    3.0    3.0  0.182  0.035  0.291   0.108       0.162
- rmsd_ref      all sampled      140  95         5    3.0    4.0  0.429  0.250  0.548   0.271       0.303
- rmsd_ref      all sampled      160 441         5    4.0    5.0  0.113 -0.020  0.230   0.041       0.256
- rmsd_ref      all sampled      180 453         9    4.0    8.0  0.187  0.076  0.295   0.064       0.266
- rmsd_ref      all sampled      200 780         9    5.0    8.0  0.300  0.198  0.399   0.272       0.297
- rmsd_ref      all sampled      220 391        11    6.0   48.0  0.154  0.015  0.254  -0.038       0.285
- rmsd_ref      all sampled      240 623        11   16.0   96.0  0.343  0.250  0.416   0.059       0.389
- rmsd_ref      all sampled      260 759        16   16.0  316.0  0.719  0.681  0.752   0.550       0.796
- rmsd_ref      all sampled      280 484        14   16.0 1000.0  0.905  0.889  0.919   0.677       3.364
- rmsd_ref      all sampled      300 110         5  192.0 1000.0  0.880  0.843  0.910   0.043       8.093
- rmsd_ref converged T only        0 267         3    1.0    1.0  0.205  0.066  0.297   0.174       0.097
- rmsd_ref converged T only       20 233         3    1.0    1.0 -0.003 -0.142  0.173   0.028       0.094
- rmsd_ref converged T only       60 370         3    2.0    2.0  0.025 -0.093  0.142  -0.034       0.122
- rmsd_ref converged T only       80 125         3    2.0    2.0  0.097 -0.162  0.263  -0.028       0.122
- rmsd_ref converged T only      100  69         3    3.0    3.0  0.324 -0.011  0.525  -0.088       0.115
- rmsd_ref converged T only      120 394         3    3.0    3.0  0.182  0.058  0.324   0.108       0.162
- rmsd_ref converged T only      140  95         5    3.0    4.0  0.429  0.262  0.546   0.271       0.303
- rmsd_ref converged T only      160 418         3    4.0    4.0  0.067 -0.074  0.185   0.001       0.252
- rmsd_ref converged T only      180 130         7    4.0    8.0  0.145 -0.062  0.360   0.063       0.234
- rmsd_ref converged T only      200 570         6    6.0    8.0  0.309  0.232  0.415   0.269       0.286
- rmsd_ref converged T only      220 347        10    6.0   48.0  0.187  0.045  0.306  -0.014       0.286
- rmsd_ref converged T only      240 622        10   16.0   48.0  0.340  0.255  0.418   0.064       0.389
- rmsd_ref converged T only      260 668        12   16.0   64.0  0.648  0.595  0.689   0.472       0.672
- rmsd_ref converged T only      280  42         7   16.0   64.0  0.379  0.209  0.511  -0.158       0.576
+rmsd_xtal      all sampled      300 110         5  192.0 1000.0  0.904  0.878  0.921   0.046       7.813
+rmsd_xtal converged T only        0 260         3    1.0    1.0 -0.088 -0.231  0.053  -0.022       0.044
+rmsd_xtal converged T only       20 240         3    1.0    1.0  0.052 -0.072  0.196   0.083       0.046
+rmsd_xtal converged T only       60 348         3    2.0    2.0 -0.023 -0.103  0.113  -0.044       0.072
+rmsd_xtal converged T only       80 144         3    2.0    2.0  0.033 -0.119  0.167   0.047       0.078
+rmsd_xtal converged T only      100  69         3    3.0    3.0 -0.148 -0.258  0.058  -0.064       0.071
+rmsd_xtal converged T only      120 394         3    3.0    3.0 -0.124 -0.276 -0.048  -0.049       0.076
+rmsd_xtal converged T only      140  95         5    3.0    4.0  0.153 -0.011  0.274   0.087       0.103
+rmsd_xtal converged T only      160 418         3    4.0    4.0 -0.107 -0.231  0.002  -0.081       0.117
+rmsd_xtal converged T only      180 130         7    4.0    8.0 -0.051 -0.292  0.098  -0.058       0.107
+rmsd_xtal converged T only      200 570         6    6.0    8.0  0.206  0.072  0.317   0.220       0.139
+rmsd_xtal converged T only      220 347        10    6.0   48.0  0.160  0.036  0.270   0.034       0.167
+rmsd_xtal converged T only      240 622        10   16.0   48.0  0.185  0.102  0.259   0.075       0.232
+rmsd_xtal converged T only      260 668        12   16.0   64.0  0.571  0.516  0.638   0.430       0.430
+rmsd_xtal converged T only      280  42         7   16.0   64.0  0.308  0.156  0.452  -0.053       0.439
+ rmsd_ref      all sampled        0 260         3    1.0    1.0  0.260  0.115  0.359   0.296       0.100
+ rmsd_ref      all sampled       20 309         4    1.0    1.5  0.265  0.122  0.347   0.290       0.095
+ rmsd_ref      all sampled       40 339         4    1.5    2.0  0.025 -0.084  0.148   0.047       0.115
+ rmsd_ref      all sampled       60 348         3    2.0    2.0  0.094 -0.036  0.244   0.062       0.116
+ rmsd_ref      all sampled       80 269         4    2.0    2.5  0.223 -0.034  0.354   0.192       0.130
+ rmsd_ref      all sampled      100 144         4    2.5    3.0  0.344 -0.066  0.493   0.145       0.159
+ rmsd_ref      all sampled      120 394         3    3.0    3.0  0.182  0.045  0.315   0.108       0.162
+ rmsd_ref      all sampled      140  95         5    3.0    4.0  0.429  0.241  0.551   0.271       0.303
+ rmsd_ref      all sampled      160 441         5    4.0    5.0  0.113 -0.028  0.225   0.041       0.256
+ rmsd_ref      all sampled      180 453         9    4.0    8.0  0.187  0.053  0.311   0.064       0.266
+ rmsd_ref      all sampled      200 780         9    5.0    8.0  0.300  0.212  0.417   0.272       0.297
+ rmsd_ref      all sampled      220 391        11    6.0   48.0  0.154  0.023  0.258  -0.038       0.285
+ rmsd_ref      all sampled      240 623        11   16.0   96.0  0.343  0.245  0.411   0.059       0.389
+ rmsd_ref      all sampled      260 759        16   16.0  316.0  0.719  0.680  0.750   0.550       0.796
+ rmsd_ref      all sampled      280 484        14   16.0 1000.0  0.905  0.892  0.920   0.677       3.364
+ rmsd_ref      all sampled      300 110         5  192.0 1000.0  0.880  0.845  0.907   0.043       8.093
+ rmsd_ref converged T only        0 260         3    1.0    1.0  0.260  0.094  0.369   0.296       0.100
+ rmsd_ref converged T only       20 240         3    1.0    1.0  0.102  0.009  0.225   0.129       0.085
+ rmsd_ref converged T only       60 348         3    2.0    2.0  0.094 -0.029  0.238   0.062       0.116
+ rmsd_ref converged T only       80 144         3    2.0    2.0  0.152 -0.026  0.330   0.128       0.118
+ rmsd_ref converged T only      100  69         3    3.0    3.0  0.324 -0.012  0.500  -0.088       0.115
+ rmsd_ref converged T only      120 394         3    3.0    3.0  0.182  0.055  0.307   0.108       0.162
+ rmsd_ref converged T only      140  95         5    3.0    4.0  0.429  0.234  0.547   0.271       0.303
+ rmsd_ref converged T only      160 418         3    4.0    4.0  0.067 -0.073  0.192   0.001       0.252
+ rmsd_ref converged T only      180 130         7    4.0    8.0  0.145 -0.047  0.357   0.063       0.234
+ rmsd_ref converged T only      200 570         6    6.0    8.0  0.309  0.219  0.429   0.269       0.286
+ rmsd_ref converged T only      220 347        10    6.0   48.0  0.187  0.033  0.291  -0.014       0.286
+ rmsd_ref converged T only      240 622        10   16.0   48.0  0.340  0.258  0.406   0.064       0.389
+ rmsd_ref converged T only      260 668        12   16.0   64.0  0.648  0.601  0.692   0.472       0.672
+ rmsd_ref converged T only      280  42         7   16.0   64.0  0.379  0.217  0.541  -0.158       0.576
 
 == 4 cells (T x Hd bin)
    target      T  lo_edge   n    rho  ci_lo  ci_hi  target_iqr
-rmsd_xtal    1.0        0 267 -0.103 -0.278  0.089       0.044
-rmsd_xtal    1.0       20 233 -0.016 -0.150  0.104       0.045
-rmsd_xtal    1.5       40 388  0.063 -0.077  0.217       0.072
-rmsd_xtal    2.0       60 370 -0.010 -0.123  0.097       0.062
-rmsd_xtal    2.0       80 125  0.117 -0.025  0.234       0.065
-rmsd_xtal    2.5       80 125 -0.025 -0.355  0.216       0.069
-rmsd_xtal    2.5      100  75 -0.000 -0.360  0.289       0.080
-rmsd_xtal    3.0      100  69 -0.148 -0.264  0.067       0.071
-rmsd_xtal    3.0      120 394 -0.124 -0.288 -0.061       0.076
-rmsd_xtal    3.0      140  37 -0.313 -0.502  0.273       0.095
-rmsd_xtal    4.0      140  58  0.123 -0.182  0.158       0.109
-rmsd_xtal    4.0      160 418 -0.107 -0.210  0.017       0.117
-rmsd_xtal    5.0      180 323  0.242  0.044  0.366       0.147
-rmsd_xtal    5.0      200  54 -0.047 -0.262  0.282       0.134
-rmsd_xtal    6.0      180 105  0.077 -0.276  0.256       0.110
-rmsd_xtal    6.0      200 392 -0.047 -0.171  0.100       0.120
-rmsd_xtal    7.0      200 156  0.098 -0.120  0.325       0.181
-rmsd_xtal    7.0      220  44  0.150 -0.361  0.301       0.167
-rmsd_xtal    8.0      200 178  0.086 -0.104  0.188       0.172
-rmsd_xtal    8.0      220 321  0.124 -0.019  0.280       0.160
-rmsd_xtal   16.0      240 498  0.064 -0.040  0.160       0.233
-rmsd_xtal   16.0      260  68  0.162  0.117  0.504       0.275
-rmsd_xtal   24.0      240 101  0.141 -0.073  0.324       0.264
-rmsd_xtal   24.0      260  91  0.195 -0.015  0.344       0.219
-rmsd_xtal   32.0      260 169  0.126 -0.014  0.280       0.284
-rmsd_xtal   48.0      260 178  0.348  0.226  0.483       0.380
-rmsd_xtal   64.0      260 162  0.095 -0.033  0.289       0.457
-rmsd_xtal   96.0      260  53  0.161 -0.139  0.434       0.321
-rmsd_xtal   96.0      280  45  0.341  0.019  0.552       0.418
-rmsd_xtal  128.0      280  77  0.447  0.246  0.611       0.601
-rmsd_xtal  192.0      280  80  0.245  0.040  0.438       0.599
-rmsd_xtal  316.0      280  87  0.341  0.119  0.523       1.074
-rmsd_xtal  500.0      280  68  0.552  0.298  0.699       1.566
-rmsd_xtal  700.0      280  53  0.571  0.406  0.761       2.508
-rmsd_xtal  700.0      300  47  0.640  0.410  0.799       3.410
-rmsd_xtal 1000.0      280  32  0.363 -0.106  0.590       4.404
-rmsd_xtal 1000.0      300  31  0.129 -0.034  0.380       3.434
- rmsd_ref    1.0        0 267  0.205  0.065  0.277       0.097
- rmsd_ref    1.0       20 233 -0.003 -0.142  0.135       0.094
- rmsd_ref    1.5       40 388 -0.003 -0.188  0.165       0.118
- rmsd_ref    2.0       60 370  0.025 -0.098  0.159       0.122
- rmsd_ref    2.0       80 125  0.097 -0.084  0.268       0.122
- rmsd_ref    2.5       80 125  0.282 -0.131  0.508       0.135
- rmsd_ref    2.5      100  75  0.470 -0.062  0.694       0.196
- rmsd_ref    3.0      100  69  0.324 -0.020  0.501       0.115
- rmsd_ref    3.0      120 394  0.182  0.059  0.303       0.162
- rmsd_ref    3.0      140  37 -0.023 -0.127  0.228       0.133
- rmsd_ref    4.0      140  58  0.222 -0.146  0.287       0.362
- rmsd_ref    4.0      160 418  0.067 -0.078  0.190       0.252
- rmsd_ref    5.0      180 323  0.215  0.038  0.341       0.275
- rmsd_ref    5.0      200  54 -0.280 -0.474  0.267       0.261
- rmsd_ref    6.0      180 105  0.132 -0.118  0.397       0.225
- rmsd_ref    6.0      200 392  0.008 -0.147  0.129       0.241
- rmsd_ref    7.0      200 156  0.131 -0.067  0.305       0.310
- rmsd_ref    7.0      220  44 -0.199 -0.438  0.018       0.234
- rmsd_ref    8.0      200 178  0.262  0.083  0.388       0.336
- rmsd_ref    8.0      220 321  0.085 -0.101  0.223       0.289
- rmsd_ref   16.0      240 498  0.206  0.110  0.307       0.341
- rmsd_ref   16.0      260  68  0.194  0.141  0.511       0.305
- rmsd_ref   24.0      240 101  0.176 -0.033  0.370       0.332
- rmsd_ref   24.0      260  91  0.185 -0.024  0.344       0.350
- rmsd_ref   32.0      260 169  0.273  0.122  0.393       0.471
- rmsd_ref   48.0      260 178  0.344  0.208  0.489       0.576
- rmsd_ref   64.0      260 162  0.162  0.036  0.303       0.673
- rmsd_ref   96.0      260  53  0.194 -0.095  0.481       1.018
- rmsd_ref   96.0      280  45  0.330  0.061  0.549       0.995
- rmsd_ref  128.0      280  77  0.326  0.131  0.494       1.530
- rmsd_ref  192.0      280  80  0.150 -0.077  0.375       1.276
- rmsd_ref  316.0      280  87  0.316  0.157  0.483       1.450
- rmsd_ref  500.0      280  68  0.468  0.191  0.610       1.619
- rmsd_ref  700.0      280  53  0.575  0.364  0.761       2.926
- rmsd_ref  700.0      300  47  0.617  0.417  0.778       3.726
- rmsd_ref 1000.0      280  32  0.372  0.005  0.596       4.807
- rmsd_ref 1000.0      300  31  0.130 -0.056  0.398       3.004
+rmsd_xtal    1.0        0 260 -0.088 -0.228  0.055       0.044
+rmsd_xtal    1.0       20 240  0.052 -0.064  0.213       0.046
+rmsd_xtal    1.5       20  69  0.045 -0.231  0.331       0.040
+rmsd_xtal    1.5       40 331  0.018 -0.162  0.158       0.073
+rmsd_xtal    2.0       60 348 -0.023 -0.116  0.108       0.072
+rmsd_xtal    2.0       80 144  0.033 -0.128  0.198       0.078
+rmsd_xtal    2.5       80 125 -0.025 -0.348  0.243       0.069
+rmsd_xtal    2.5      100  75 -0.000 -0.356  0.334       0.080
+rmsd_xtal    3.0      100  69 -0.148 -0.295  0.031       0.071
+rmsd_xtal    3.0      120 394 -0.124 -0.274 -0.045       0.076
+rmsd_xtal    3.0      140  37 -0.313 -0.525  0.285       0.095
+rmsd_xtal    4.0      140  58  0.123 -0.199  0.171       0.109
+rmsd_xtal    4.0      160 418 -0.107 -0.219  0.019       0.117
+rmsd_xtal    5.0      180 323  0.242  0.049  0.355       0.147
+rmsd_xtal    5.0      200  54 -0.047 -0.281  0.296       0.134
+rmsd_xtal    6.0      180 105  0.077 -0.281  0.258       0.110
+rmsd_xtal    6.0      200 392 -0.047 -0.187  0.084       0.120
+rmsd_xtal    7.0      200 156  0.098 -0.073  0.327       0.181
+rmsd_xtal    7.0      220  44  0.150 -0.338  0.345       0.167
+rmsd_xtal    8.0      200 178  0.086 -0.102  0.197       0.172
+rmsd_xtal    8.0      220 321  0.124 -0.011  0.251       0.160
+rmsd_xtal   16.0      240 498  0.064 -0.034  0.155       0.233
+rmsd_xtal   16.0      260  68  0.162  0.131  0.503       0.275
+rmsd_xtal   24.0      240 101  0.141 -0.040  0.312       0.264
+rmsd_xtal   24.0      260  91  0.195  0.006  0.338       0.219
+rmsd_xtal   32.0      260 169  0.126 -0.010  0.273       0.284
+rmsd_xtal   48.0      260 178  0.348  0.217  0.472       0.380
+rmsd_xtal   64.0      260 162  0.095 -0.062  0.226       0.457
+rmsd_xtal   96.0      260  53  0.161 -0.113  0.488       0.321
+rmsd_xtal   96.0      280  45  0.341  0.062  0.554       0.418
+rmsd_xtal  128.0      280  77  0.447  0.250  0.620       0.601
+rmsd_xtal  192.0      280  80  0.245  0.038  0.424       0.599
+rmsd_xtal  316.0      280  87  0.341  0.175  0.536       1.074
+rmsd_xtal  500.0      280  68  0.552  0.321  0.706       1.566
+rmsd_xtal  700.0      280  53  0.571  0.382  0.756       2.508
+rmsd_xtal  700.0      300  47  0.640  0.434  0.800       3.410
+rmsd_xtal 1000.0      280  32  0.363 -0.076  0.543       4.404
+rmsd_xtal 1000.0      300  31  0.129 -0.028  0.372       3.434
+ rmsd_ref    1.0        0 260  0.260  0.085  0.385       0.100
+ rmsd_ref    1.0       20 240  0.102 -0.002  0.212       0.085
+ rmsd_ref    1.5       20  69  0.115 -0.178  0.346       0.086
+ rmsd_ref    1.5       40 331  0.026 -0.082  0.169       0.115
+ rmsd_ref    2.0       60 348  0.094 -0.030  0.229       0.116
+ rmsd_ref    2.0       80 144  0.152 -0.033  0.331       0.118
+ rmsd_ref    2.5       80 125  0.282 -0.154  0.533       0.135
+ rmsd_ref    2.5      100  75  0.470  0.069  0.701       0.196
+ rmsd_ref    3.0      100  69  0.324  0.028  0.505       0.115
+ rmsd_ref    3.0      120 394  0.182  0.058  0.314       0.162
+ rmsd_ref    3.0      140  37 -0.023 -0.142  0.217       0.133
+ rmsd_ref    4.0      140  58  0.222 -0.176  0.276       0.362
+ rmsd_ref    4.0      160 418  0.067 -0.075  0.181       0.252
+ rmsd_ref    5.0      180 323  0.215  0.027  0.360       0.275
+ rmsd_ref    5.0      200  54 -0.280 -0.515  0.289       0.261
+ rmsd_ref    6.0      180 105  0.132 -0.132  0.374       0.225
+ rmsd_ref    6.0      200 392  0.008 -0.139  0.141       0.241
+ rmsd_ref    7.0      200 156  0.131 -0.079  0.326       0.310
+ rmsd_ref    7.0      220  44 -0.199 -0.443  0.008       0.234
+ rmsd_ref    8.0      200 178  0.262  0.100  0.365       0.336
+ rmsd_ref    8.0      220 321  0.085 -0.084  0.212       0.289
+ rmsd_ref   16.0      240 498  0.206  0.128  0.312       0.341
+ rmsd_ref   16.0      260  68  0.194  0.129  0.500       0.305
+ rmsd_ref   24.0      240 101  0.176 -0.022  0.371       0.332
+ rmsd_ref   24.0      260  91  0.185 -0.016  0.362       0.350
+ rmsd_ref   32.0      260 169  0.273  0.137  0.401       0.471
+ rmsd_ref   48.0      260 178  0.344  0.222  0.476       0.576
+ rmsd_ref   64.0      260 162  0.162  0.035  0.306       0.673
+ rmsd_ref   96.0      260  53  0.194 -0.080  0.502       1.018
+ rmsd_ref   96.0      280  45  0.330  0.037  0.575       0.995
+ rmsd_ref  128.0      280  77  0.326  0.128  0.470       1.530
+ rmsd_ref  192.0      280  80  0.150 -0.107  0.366       1.276
+ rmsd_ref  316.0      280  87  0.316  0.155  0.509       1.450
+ rmsd_ref  500.0      280  68  0.468  0.174  0.605       1.619
+ rmsd_ref  700.0      280  53  0.575  0.381  0.758       2.926
+ rmsd_ref  700.0      300  47  0.617  0.388  0.765       3.726
+ rmsd_ref 1000.0      280  32  0.372 -0.030  0.574       4.807
+ rmsd_ref 1000.0      300  31  0.130 -0.056  0.423       3.004
 
 == 5 with random
    target              set    n   rho  ci_lo  ci_hi  rho_given_Hd
-rmsd_xtal          sampled 6199 0.823  0.812  0.831         0.098
-rmsd_xtal      random only  893 0.665  0.636  0.701         0.616
-rmsd_xtal sampled + random 7092 0.877  0.869  0.883         0.651
- rmsd_ref          sampled 6199 0.963  0.959  0.966         0.270
- rmsd_ref      random only  893 0.664  0.626  0.704         0.614
- rmsd_ref sampled + random 7092 0.973  0.971  0.975         0.877
+rmsd_xtal          sampled 6199 0.828  0.817  0.835         0.099
+rmsd_xtal      random only  893 0.665  0.630  0.702         0.616
+rmsd_xtal sampled + random 7092 0.881  0.873  0.886         0.656
+ rmsd_ref          sampled 6199 0.963  0.960  0.966         0.273
+ rmsd_ref      random only  893 0.664  0.625  0.696         0.614
+ rmsd_ref sampled + random 7092 0.974  0.971  0.975         0.878
 
    target              set  lo_edge   n    rho  ci_lo  ci_hi
-rmsd_xtal     sampled only        0 267 -0.103 -0.291  0.104
-rmsd_xtal     sampled only       20 245 -0.069 -0.189  0.048
-rmsd_xtal     sampled only       40 393  0.058 -0.099  0.206
-rmsd_xtal     sampled only       60 370 -0.010 -0.139  0.094
-rmsd_xtal     sampled only       80 250  0.138  0.011  0.285
-rmsd_xtal     sampled only      100 144 -0.297 -0.471 -0.114
-rmsd_xtal     sampled only      120 394 -0.124 -0.295 -0.048
-rmsd_xtal     sampled only      140  95  0.153 -0.009  0.265
-rmsd_xtal     sampled only      160 441 -0.120 -0.225 -0.015
-rmsd_xtal     sampled only      180 453  0.073 -0.060  0.144
-rmsd_xtal     sampled only      200 780  0.273  0.174  0.384
-rmsd_xtal     sampled only      220 391  0.103 -0.031  0.214
-rmsd_xtal     sampled only      240 623  0.189  0.107  0.267
-rmsd_xtal     sampled only      260 759  0.648  0.609  0.689
-rmsd_xtal     sampled only      280 484  0.931  0.921  0.941
+rmsd_xtal     sampled only        0 260 -0.088 -0.222  0.038
+rmsd_xtal     sampled only       20 309 -0.181 -0.317 -0.060
+rmsd_xtal     sampled only       40 339  0.012 -0.137  0.163
+rmsd_xtal     sampled only       60 348 -0.023 -0.114  0.088
+rmsd_xtal     sampled only       80 269  0.083 -0.072  0.214
+rmsd_xtal     sampled only      100 144 -0.297 -0.443 -0.082
+rmsd_xtal     sampled only      120 394 -0.124 -0.276 -0.047
+rmsd_xtal     sampled only      140  95  0.153  0.006  0.269
+rmsd_xtal     sampled only      160 441 -0.120 -0.230 -0.008
+rmsd_xtal     sampled only      180 453  0.073 -0.044  0.158
+rmsd_xtal     sampled only      200 780  0.273  0.184  0.378
+rmsd_xtal     sampled only      220 391  0.103 -0.021  0.211
+rmsd_xtal     sampled only      240 623  0.189  0.109  0.269
+rmsd_xtal     sampled only      260 759  0.648  0.608  0.686
+rmsd_xtal     sampled only      280 484  0.931  0.920  0.941
 rmsd_xtal     sampled only      300 110  0.904  0.879  0.925
-rmsd_xtal sampled + random        0 287 -0.048 -0.221  0.123
-rmsd_xtal sampled + random       20 265  0.019 -0.095  0.139
-rmsd_xtal sampled + random       40 413  0.188  0.053  0.300
-rmsd_xtal sampled + random       60 370 -0.010 -0.115  0.096
-rmsd_xtal sampled + random       80 250  0.138 -0.039  0.281
-rmsd_xtal sampled + random      100 224  0.651  0.605  0.703
-rmsd_xtal sampled + random      120 474  0.354  0.266  0.400
-rmsd_xtal sampled + random      140 155  0.791  0.753  0.818
-rmsd_xtal sampled + random      160 441 -0.120 -0.245 -0.017
-rmsd_xtal sampled + random      180 453  0.073 -0.065  0.153
-rmsd_xtal sampled + random      200 800  0.327  0.229  0.414
-rmsd_xtal sampled + random      220 391  0.103 -0.011  0.229
-rmsd_xtal sampled + random      240 643  0.262  0.200  0.330
-rmsd_xtal sampled + random      260 759  0.648  0.609  0.688
+rmsd_xtal sampled + random        0 280 -0.030 -0.165  0.114
+rmsd_xtal sampled + random       20 329 -0.078 -0.208  0.042
+rmsd_xtal sampled + random       40 359  0.168  0.031  0.291
+rmsd_xtal sampled + random       60 348 -0.023 -0.106  0.094
+rmsd_xtal sampled + random       80 269  0.083 -0.062  0.217
+rmsd_xtal sampled + random      100 224  0.651  0.603  0.707
+rmsd_xtal sampled + random      120 474  0.354  0.263  0.393
+rmsd_xtal sampled + random      140 155  0.791  0.749  0.817
+rmsd_xtal sampled + random      160 441 -0.120 -0.242  0.001
+rmsd_xtal sampled + random      180 453  0.073 -0.083  0.149
+rmsd_xtal sampled + random      200 800  0.327  0.237  0.410
+rmsd_xtal sampled + random      220 391  0.103 -0.008  0.231
+rmsd_xtal sampled + random      240 643  0.262  0.184  0.328
+rmsd_xtal sampled + random      260 759  0.648  0.617  0.690
 rmsd_xtal sampled + random      280 509  0.939  0.931  0.947
-rmsd_xtal sampled + random      300 638  0.666  0.636  0.705
-rmsd_xtal      random only      100  80  0.896  0.823  0.936
-rmsd_xtal      random only      120  80  0.853  0.781  0.918
-rmsd_xtal      random only      140  60  0.763  0.612  0.866
-rmsd_xtal      random only      300 528  0.497  0.445  0.559
- rmsd_ref     sampled only        0 267  0.205  0.074  0.305
- rmsd_ref     sampled only       20 245  0.003 -0.123  0.167
- rmsd_ref     sampled only       40 393  0.005 -0.181  0.176
- rmsd_ref     sampled only       60 370  0.025 -0.099  0.151
- rmsd_ref     sampled only       80 250  0.274  0.016  0.408
- rmsd_ref     sampled only      100 144  0.344 -0.046  0.479
- rmsd_ref     sampled only      120 394  0.182  0.032  0.308
- rmsd_ref     sampled only      140  95  0.429  0.270  0.554
- rmsd_ref     sampled only      160 441  0.113 -0.022  0.206
- rmsd_ref     sampled only      180 453  0.187  0.056  0.297
- rmsd_ref     sampled only      200 780  0.300  0.203  0.415
- rmsd_ref     sampled only      220 391  0.154  0.021  0.256
- rmsd_ref     sampled only      240 623  0.343  0.259  0.416
- rmsd_ref     sampled only      260 759  0.719  0.680  0.748
- rmsd_ref     sampled only      280 484  0.905  0.890  0.920
- rmsd_ref     sampled only      300 110  0.880  0.846  0.912
- rmsd_ref sampled + random        0 287  0.345  0.219  0.412
- rmsd_ref sampled + random       20 265  0.212  0.102  0.326
- rmsd_ref sampled + random       40 413  0.142 -0.009  0.290
- rmsd_ref sampled + random       60 370  0.025 -0.094  0.150
- rmsd_ref sampled + random       80 250  0.274 -0.009  0.429
- rmsd_ref sampled + random      100 224  0.821  0.723  0.860
- rmsd_ref sampled + random      120 474  0.529  0.464  0.601
- rmsd_ref sampled + random      140 155  0.855  0.813  0.883
- rmsd_ref sampled + random      160 441  0.113 -0.032  0.225
- rmsd_ref sampled + random      180 453  0.187  0.068  0.309
- rmsd_ref sampled + random      200 800  0.351  0.252  0.448
- rmsd_ref sampled + random      220 391  0.154  0.016  0.264
- rmsd_ref sampled + random      240 643  0.403  0.333  0.467
- rmsd_ref sampled + random      260 759  0.719  0.685  0.750
- rmsd_ref sampled + random      280 509  0.917  0.903  0.930
- rmsd_ref sampled + random      300 638  0.662  0.626  0.699
- rmsd_ref      random only      100  80  0.892  0.826  0.931
- rmsd_ref      random only      120  80  0.849  0.752  0.911
- rmsd_ref      random only      140  60  0.774  0.636  0.863
- rmsd_ref      random only      300 528  0.491  0.430  0.548
+rmsd_xtal sampled + random      300 638  0.666  0.631  0.706
+rmsd_xtal      random only      100  80  0.896  0.826  0.935
+rmsd_xtal      random only      120  80  0.853  0.762  0.910
+rmsd_xtal      random only      140  60  0.763  0.615  0.879
+rmsd_xtal      random only      300 528  0.497  0.448  0.556
+ rmsd_ref     sampled only        0 260  0.260  0.101  0.373
+ rmsd_ref     sampled only       20 309  0.265  0.128  0.337
+ rmsd_ref     sampled only       40 339  0.025 -0.089  0.148
+ rmsd_ref     sampled only       60 348  0.094 -0.029  0.250
+ rmsd_ref     sampled only       80 269  0.223 -0.051  0.354
+ rmsd_ref     sampled only      100 144  0.344 -0.113  0.482
+ rmsd_ref     sampled only      120 394  0.182  0.063  0.302
+ rmsd_ref     sampled only      140  95  0.429  0.263  0.541
+ rmsd_ref     sampled only      160 441  0.113 -0.030  0.218
+ rmsd_ref     sampled only      180 453  0.187  0.067  0.295
+ rmsd_ref     sampled only      200 780  0.300  0.197  0.393
+ rmsd_ref     sampled only      220 391  0.154  0.009  0.272
+ rmsd_ref     sampled only      240 623  0.343  0.251  0.405
+ rmsd_ref     sampled only      260 759  0.719  0.681  0.747
+ rmsd_ref     sampled only      280 484  0.905  0.892  0.920
+ rmsd_ref     sampled only      300 110  0.880  0.847  0.913
+ rmsd_ref sampled + random        0 280  0.391  0.254  0.476
+ rmsd_ref sampled + random       20 329  0.391  0.272  0.446
+ rmsd_ref sampled + random       40 359  0.179  0.093  0.287
+ rmsd_ref sampled + random       60 348  0.094 -0.028  0.233
+ rmsd_ref sampled + random       80 269  0.223 -0.043  0.359
+ rmsd_ref sampled + random      100 224  0.821  0.719  0.863
+ rmsd_ref sampled + random      120 474  0.529  0.435  0.604
+ rmsd_ref sampled + random      140 155  0.855  0.811  0.882
+ rmsd_ref sampled + random      160 441  0.113 -0.018  0.225
+ rmsd_ref sampled + random      180 453  0.187  0.089  0.302
+ rmsd_ref sampled + random      200 800  0.351  0.256  0.453
+ rmsd_ref sampled + random      220 391  0.154  0.016  0.269
+ rmsd_ref sampled + random      240 643  0.403  0.320  0.459
+ rmsd_ref sampled + random      260 759  0.719  0.680  0.749
+ rmsd_ref sampled + random      280 509  0.917  0.904  0.930
+ rmsd_ref sampled + random      300 638  0.662  0.631  0.704
+ rmsd_ref      random only      100  80  0.892  0.804  0.929
+ rmsd_ref      random only      120  80  0.849  0.767  0.902
+ rmsd_ref      random only      140  60  0.774  0.628  0.873
+ rmsd_ref      random only      300 528  0.491  0.440  0.551
 
 figures and tables -> /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/uam_vs_rmsd
