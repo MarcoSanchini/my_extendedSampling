@@ -474,7 +474,7 @@ def main():
 	ap.add_argument("--seed", type=int, default=0)
 	a = ap.parse_args()
 	if a.extra is None:
-		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in ("extra_scores.csv", "extra2_scores.csv"))
+		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in ("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv"))
 			if os.path.isfile(x)]
 	os.makedirs(a.out, exist_ok=True)
 	rng = np.random.default_rng(a.seed)
@@ -486,13 +486,12 @@ def main():
 
 	pooled = fig_pooled(samp, a.out, a.n_boot, rng)
 	perT = pd.concat([fig_per_T(samp, t, a.out, a.n_boot, rng) for t in TARGETS], ignore_index=True)
-	vs_hd = fig_vs_hd(samp, a.out, edges, a.min_n, a.n_boot, rng)
+	# figure 3 (rho vs Hd, pooled) is superseded by plot_rho_vs_hd_merged.py
 	whole, cells = fig_vs_hd_per_T(samp, a.out, edges, a.min_n, a.n_boot, rng)
 	wr, wr_bins = fig_with_random(samp, rnd, ctrl, a.out, edges, a.min_n, a.n_boot, rng)
 
 	pooled.to_csv(os.path.join(a.out, "1_pooled.csv"), index=False)
 	perT.to_csv(os.path.join(a.out, "2_per_T.csv"), index=False)
-	vs_hd.to_csv(os.path.join(a.out, "3_rho_vs_hd.csv"), index=False)
 	cells.to_csv(os.path.join(a.out, "4_rho_vs_hd_per_T_cells.csv"), index=False)
 	wr.to_csv(os.path.join(a.out, "5_with_random.csv"), index=False)
 	wr_bins.to_csv(os.path.join(a.out, "5_with_random_bins.csv"), index=False)
@@ -501,8 +500,6 @@ def main():
 	print("\n== 1 pooled\n" + pooled.round(3).to_string(index=False))
 	print("\n== 2 per T\n" + perT[["target", "T", "cls", "n", "Hd_med", "target_med", "target_iqr", "rho", "ci_lo",
 		"ci_hi", "rho_given_Hd", "rho_Hd"]].round(3).to_string(index=False))
-	print("\n== 3 vs Hd\n" + vs_hd[["target", "set", "lo_edge", "n", "n_chains", "T_min", "T_max", "rho", "ci_lo",
-		"ci_hi", "rho_Hd", "target_iqr"]].round(3).to_string(index=False))
 	if len(cells):
 		print("\n== 4 cells (T x Hd bin)\n" + cells[["target", "T", "lo_edge", "n", "rho", "ci_lo", "ci_hi",
 			"target_iqr"]].round(3).to_string(index=False))
