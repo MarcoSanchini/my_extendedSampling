@@ -1,0 +1,36 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 168692.30it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 1020 frames, 0 already in energy_rmsd/matched_random_scores.csv, 1020 to do; 1020 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/1020  0.2 min, 0.188 s/frame, 3.0 min left; mutbal0_49: RMSD 2.04 TM 0.935 U_ce_ref 2.8167 E_ref 0.051
+# 100/1020  0.3 min, 0.185 s/frame, 2.8 min left; mutbal20_39: RMSD 2.03 TM 0.938 U_ce_ref 3.0714 E_ref 0.042
+# 150/1020  0.5 min, 0.187 s/frame, 2.7 min left; mutbal40_29: RMSD 2.31 TM 0.930 U_ce_ref 3.5006 E_ref 0.094
+# 200/1020  0.6 min, 0.189 s/frame, 2.6 min left; mutbal60_19: RMSD 2.87 TM 0.870 U_ce_ref 3.8776 E_ref 0.147
+# 250/1020  0.8 min, 0.190 s/frame, 2.4 min left; mutbal80_9: RMSD 2.59 TM 0.902 U_ce_ref 4.1302 E_ref 0.109
+# 300/1020  1.0 min, 0.191 s/frame, 2.3 min left; mutbal80_59: RMSD 6.24 TM 0.795 U_ce_ref 5.5536 E_ref 0.317
+# 350/1020  1.1 min, 0.192 s/frame, 2.1 min left; mutbal100_49: RMSD 2.62 TM 0.898 U_ce_ref 4.1988 E_ref 0.135
+# 400/1020  1.3 min, 0.193 s/frame, 2.0 min left; mutbal120_39: RMSD 6.84 TM 0.736 U_ce_ref 5.5140 E_ref 0.372
+# 450/1020  1.4 min, 0.193 s/frame, 1.8 min left; mutbal140_29: RMSD 21.53 TM 0.180 U_ce_ref 8.1821 E_ref 0.836
+# 500/1020  1.6 min, 0.194 s/frame, 1.7 min left; mutbal160_19: RMSD 24.28 TM 0.149 U_ce_ref 8.1619 E_ref 0.775
+# 550/1020  1.8 min, 0.194 s/frame, 1.5 min left; mutbal180_9: RMSD 29.33 TM 0.091 U_ce_ref 8.1332 E_ref 0.725
+# 600/1020  1.9 min, 0.194 s/frame, 1.4 min left; mutbal180_59: RMSD 25.70 TM 0.130 U_ce_ref 8.3033 E_ref 0.784
+# 650/1020  2.1 min, 0.195 s/frame, 1.2 min left; mutbal200_49: RMSD 20.77 TM 0.155 U_ce_ref 8.1298 E_ref 0.739
+# 700/1020  2.3 min, 0.194 s/frame, 1.0 min left; mutbal220_39: RMSD 21.09 TM 0.176 U_ce_ref 8.3818 E_ref 0.819
+# 750/1020  2.4 min, 0.195 s/frame, 0.9 min left; mutbal240_29: RMSD 35.37 TM 0.051 U_ce_ref 8.6060 E_ref 0.723
+# 800/1020  2.6 min, 0.195 s/frame, 0.7 min left; mutbal260_19: RMSD 28.31 TM 0.082 U_ce_ref 8.5139 E_ref 0.666
+# 850/1020  2.8 min, 0.195 s/frame, 0.6 min left; mutbal280_9: RMSD 20.51 TM 0.146 U_ce_ref 8.4394 E_ref 0.764
+# 900/1020  2.9 min, 0.195 s/frame, 0.4 min left; mutbal280_59: RMSD 22.92 TM 0.142 U_ce_ref 8.2944 E_ref 0.823
+# 950/1020  3.1 min, 0.195 s/frame, 0.2 min left; mutbal300_49: RMSD 22.38 TM 0.134 U_ce_ref 8.6297 E_ref 0.731
+# 1000/1020  3.3 min, 0.195 s/frame, 0.1 min left; mutbal320_39: RMSD 29.29 TM 0.085 U_ce_ref 8.3745 E_ref 0.742
+# 1020/1020  3.3 min, 0.195 s/frame, 0.0 min left; mutbal320_59: RMSD 23.72 TM 0.132 U_ce_ref 8.5600 E_ref 0.871
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/matched_random_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/matched_random_scores.csv
