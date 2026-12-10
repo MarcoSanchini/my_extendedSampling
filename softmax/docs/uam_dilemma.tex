@@ -1,0 +1,506 @@
+% ---------------------------------------------------------------------------
+% Is U_am the right energy to SAMPLE sequence space with? The three claims the
+% supervisor put to Marco on 2026-12-10, measured. 2026-12-10.
+%
+% Every number here is measured in the cloud from data already in the repository;
+% no new GPU time was spent. Sources, with the script that wrote each:
+%   energy_rmsd/uam_vs_rmsd/additivity.csv      <- monte_carlo/uam_additivity.py
+%   energy_rmsd/uam_vs_rmsd/randomforest.csv    <- monte_carlo/uam_vs_randomforest.py
+%   energy_rmsd/uam_vs_rmsd/uam_landscape.png   <- monte_carlo/plot_uam_landscape.py
+%   pten1d5r_study/alt_start/bands_scores.csv, pten_natural/pten_single_mutants.csv,
+%   pten_natural/pten_site_table.csv, pten_natural/pten_mutants_variant_level_*.csv
+% Companions: energy_rmsd.tex (the fold is kept), pten_variants.tex (the K-sets),
+% pten_k_sites_explained.md 6.6-6.6j (the energies), pten_atlas.tex (per site).
+%
+% Build:  cd softmax/docs && pdflatex uam_dilemma.tex && pdflatex uam_dilemma.tex
+% ---------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[hidelinks]{hyperref}
+\sloppy
+
+\newcommand{\Uam}{U_{am}}
+
+\title{Is the attention-map energy the right energy to \emph{sample} with?\\
+\large Three claims, measured}
+\author{Marco Sanchini}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The supervisor's objection is confirmed and is sharper than stated. Natural PTEN homologues
+that fold correctly do not merely carry a higher energy than the human reference: each of the
+eight that have been scored sits above \textbf{99.7--100\%} of the sampler's own equilibrium
+frames at its own Hamming distance, by a factor of 3 to 40. The \emph{Drosophila} homologue at
+175 substitutions carries the energy of the $T=64$ ensemble, which lives at 271. The cause is
+structural and no parameter repairs it: $\Uam$ is a squared distance from one sequence, so its
+Boltzmann measure is a single basin around the human protein at every temperature, while a
+protein family is multi-modal; and a quadratic distance cannot credit the compensating
+substitutions that make real divergence viable. One correction to the diagnosis runs the other
+way, and it should be claimed: the sampler mutates the \emph{same positions} natural evolution
+does (mean RSA 34.4 against 34.8 for the homologues, with 25.7 for random mutants), so the
+energy is right about \emph{where} and wrong about \emph{how much}. The variant and K-site
+performance is no longer a mystery either: a random forest trained on burial, alignment
+entropy and residue identity, with no energy at all, reaches $+0.50$ and $+0.59$ against the
+two deep-mutational scans while $\Uam$ reaches $+0.345$ and $+0.365$ -- so the site-level
+signal is burial plus conservation -- but \emph{within} a site $\Uam$ scores $+0.32/+0.34$
+against that trained forest's $+0.26/+0.28$, so the substitution-level signal is genuine and
+unsupervised. A forest is therefore the right control and the wrong instrument: it carries no
+energy, hence no ensemble, no temperature and no K-sites. Finally, an unrequested result that
+may outlast the rest: inside the folded regime $\Uam$ is \textbf{almost exactly an
+independent-site model}, the sum of the $324\times19$ single-mutant costs predicting the
+measured energy with $\rho=+0.993$ pooled and $+0.92$ at $T\le2$ at a near-constant ratio of
+$0.40\pm0.02$, while random mutants are super-additive by up to $7\times$. If that survives at
+the level of individual moves, the GPU leaves the Monte Carlo loop.
+\end{abstract}
+
+\tableofcontents
+
+\section{What the energy is, and why the form matters}
+
+The sampler's energy is
+\begin{equation}
+\Uam(s) \;=\; \sum_{i<j}\Bigl[\log A_{ij}(s) - \log A_{ij}(\mathrm{ref})\Bigr]^{2},
+\label{eq:uam}
+\end{equation}
+summed over ESM3's symmetrised final-layer attention map. No experimental structure enters it;
+the reference map is computed by the model from the reference \emph{sequence}, so
+$\Uam(\mathrm{ref})=0$ is the global minimum by construction. That single fact drives most of
+what follows, and it is worth stating plainly before any measurement: an energy of the form
+\eqref{eq:uam} is a \emph{restraint toward one sequence}. Whatever temperature is chosen, the
+measure $e^{-\Uam/T}$ is unimodal about the human protein.
+
+Everything below was measured in the cloud from data already in the repository. No new GPU time
+was spent. The three scripts are \texttt{monte\_carlo/uam\_additivity.py},
+\texttt{monte\_carlo/uam\_vs\_randomforest.py} and \texttt{monte\_carlo/plot\_uam\_landscape.py},
+on \texttt{main} at commits \texttt{eb95368} and \texttt{ee782a8}.
+
+\paragraph{Summary of the verdicts.}
+\begin{itemize}
+\item \emph{``The energy preserves the fold.''} Confirmed, and strongly (\S\ref{sec:fold}).
+\item \emph{``Folding homologues have a much higher energy than the reference, so it is the
+  wrong energy to sample sequence space.''} Confirmed, and worse than stated, with one
+  correction in the sampler's favour (\S\ref{sec:homologues}).
+\item \emph{``It predicts tumour variants and K-sites but we do not know why.''} Now largely
+  explained, and it splits in two (\S\ref{sec:why}).
+\item \emph{``A random forest would do the job better.''} True for ranking variants pooled,
+  false within a site, and the wrong instrument for the thesis (\S\ref{sec:forest}).
+\end{itemize}
+
+\section{``The energy preserves the fold'' -- confirmed}
+\label{sec:fold}
+
+This was settled in \texttt{energy\_rmsd.tex} and re-confirmed this morning. Every sampled
+sequence decodes onto the PTEN fold, 2.01\,\AA{} at $T=1$ to 2.30\,\AA{} at $T=16$, against
+1.98\,\AA{} for the reference's own decode, over 10 to 268 mutations of 324 residues. Random
+mutants lose the fold at a fitted midpoint of 55 substitutions, 95\% interval $[48,64]$, and
+none of twenty survives from 105 up. At matched Hamming distance $\Uam$ separates random from
+sampled with AUC $1.000$ in every band. Today's balanced re-measurement, with equal numbers of
+sampled and random sequences in each 20-wide distance bin, gives $\rho(\Uam,\mathrm{RMSD})$
+between $+0.75$ and $+0.9$ at every distance.
+
+As a \emph{folded versus not-folded} discriminator the energy is therefore excellent. The
+dilemma concerns what it does \emph{inside} the folded set.
+
+\section{Folding homologues are outliers of the sampler's own ensemble}
+\label{sec:homologues}
+
+\subsection{The measurement}
+
+Table~\ref{tab:homologues} gives the eight natural PTEN homologues that were scored for the
+alternative-start work. All of them fold: RMSD 2.0--3.2\,\AA{} to the crystal, TM 0.88--0.94,
+pLDDT 79--89. Beside each is the median energy of the sampler's own equilibrium frames in the
+same distance band ($\pm8$ substitutions), and the median of random mutants there.
+
+\begin{table}[htbp]
+\centering
+\caption{The eight scored natural homologues against the two reference populations at matched
+Hamming distance. ``Percentile'' is the share of sampled frames in the band that the homologue
+outscores. Sources: \texttt{pten1d5r\_study/alt\_start/bands\_scores.csv} and
+\texttt{energy\_rmsd/uam\_vs\_rmsd/additivity.csv}.}
+\label{tab:homologues}
+\begin{tabular}{lrrrrr}
+\toprule
+Organism & $H_d$ & $\Uam$ & sampled median & random median & percentile \\
+\midrule
+\emph{Oreochromis} & 47 & 5803 & 154 & 4198 & 100.0 \\
+\emph{Solea senegalensis} & 55 & 6229 & 164 & 5387 & 100.0 \\
+\emph{Electrophorus electricus} & 63 & 8116 & 260 & 6802 & 100.0 \\
+\emph{Periophthalmus magnuspinnatus} & 94 & 1475 & 443 & 18809 & 100.0 \\
+\emph{Mytilus} & 117 & 2077 & 610 & 31582 & 100.0 \\
+\emph{Macrostomum lignano} & 168 & 4577 & 1004 & 72151 & 99.8 \\
+\emph{Maniola jurtina} & 169 & 4713 & 1006 & 72151 & 99.8 \\
+\emph{Drosophila rhopaloa} & 175 & 5736 & 1036 & 72441 & 99.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two readings follow, and both matter.
+
+\paragraph{(a) Against the sampler's own ensemble the homologues are off the scale.}
+Every one of them outscores 99.7--100\% of the sampled frames at its own distance, by a factor
+of 3 to 40. A real, folding, functional PTEN is an energetic outlier of the ensemble that the
+energy generates. Put the other way: the \emph{Drosophila} protein at $H_d=175$ has the energy
+of the $T=64$ ensemble, which sits at $H_d=271$. \textbf{The energy charges a natural homologue
+what it charges a sequence a hundred substitutions further out.}
+
+\paragraph{(b) Against random mutants they are rescued only far away.}
+At $H_d=94$--175 the homologues sit far below the random cloud, which is a success. At
+$H_d=47$--63 the three fish homologues sit \emph{above} 62 to 66 percent of random mutants
+carrying the same number of substitutions. At short range the energy prefers random damage to
+real evolution. Those same three are the ones whose divergence arrives in \emph{contiguous
+blocks} -- longest runs of 15, 11 and 20 consecutive positions, against 3.8 for a sampled frame
+at a comparable distance -- and they carry the lowest pLDDT of the eight. That gives a concrete
+sub-hypothesis, H3 below, which one short GPU run settles.
+
+Figure~\ref{fig:landscape} puts the three populations on one axis.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../monte_carlo/energy_rmsd/uam_vs_rmsd/uam_landscape.png}
+\caption{\textbf{Left:} $\Uam$ against Hamming distance for the sampler's equilibrium frames
+(blue, coloured by temperature), random mutants of the reference (orange) and the eight natural
+homologues (green stars), all of which fold. The homologues sit in or above the random cloud at
+short range and between the two clouds further out, never within the sampled band.
+\textbf{Right:} the same sequences divided by the additive prediction of
+\S\ref{sec:additivity}. Sampled frames are sub-additive at a near-constant 0.4; random
+mutations cost up to seven times more together than apart.}
+\label{fig:landscape}
+\end{figure}
+
+\subsection{The correction: the sampler picks the right positions}
+
+The energy is not wrong about \emph{which} sites may change. The mutated positions of the
+sampler and of the natural homologues have statistically the same character, and both differ
+sharply from chance (Table~\ref{tab:where}).
+
+\begin{table}[htbp]
+\centering
+\caption{Where the substitutions land. Relative solvent accessibility and PTEN-like family
+entropy of the mutated positions, averaged over sequences in the band $H_d=75$--125.}
+\label{tab:where}
+\begin{tabular}{lrr}
+\toprule
+ & mean RSA of mutated sites & mean family entropy (nats) \\
+\midrule
+sampler & 34.4 & 1.92 \\
+natural homologues & 34.8 & 2.13 \\
+random mutants & 25.7 & 1.65 \\
+all 324 sites (baseline) & 25.6 & 1.66 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+So $\Uam$-driven sampling reproduces evolution's choice of positions well, and the agreement is
+not a trivial one: random mutation sits exactly on the all-site baseline, as it must, while the
+sampler and the homologues are both displaced toward exposed, variable positions by the same
+amount. What the energy gets wrong is the \emph{price}: it has no way to make a real homologue
+cheap.
+
+\subsection{Why, mechanically, and why no parameter can fix it}
+\label{sec:mechanism}
+
+\paragraph{H1, reference-anchored unimodality.} $\Uam$ is a squared distance in map space from
+one particular sequence, so its Boltzmann measure is a single basin centred on the human protein
+at every temperature. A protein family is multi-modal: the fish PTEN and the \emph{Drosophila}
+PTEN are minima of the real evolutionary landscape in their own right, and no
+distance-from-one-member energy can place them at the bottom. This is a property of the
+functional form \eqref{eq:uam}, not of a parameter. Raising $T$ widens the basin; it does not
+create new ones. The measured consequence is exactly what the supervisor noticed.
+
+\paragraph{H2, a quadratic distance cannot credit compensation.} Natural divergence is full of
+coevolving pairs: a buried substitution tolerated because a partner changed too. Function is
+restored but the \emph{reference's} attention map is not, so $\Uam$ charges for both
+substitutions. Every mechanism that makes real homologues viable is invisible to it.
+
+\paragraph{H3, clustering is punished super-additively.} Evidence in \S\ref{sec:homologues}(b)
+and the right panel of Figure~\ref{fig:landscape}; experiment B in \S\ref{sec:experiments}
+settles it.
+
+\paragraph{A caution on how this is said.} ``The homologue has a higher energy than the
+reference'' is not by itself an indictment -- in any reference-anchored energy it must. The
+indictment is the comparison with the \emph{sampler's own frames at the same distance}, which
+is the percentile column of Table~\ref{tab:homologues} and the number to put in front of the
+supervisor.
+
+\section{Why it predicts tumour variants and K-sites}
+\label{sec:why}
+
+Two separate mechanisms, and they can now be told apart. Everything in this section is
+cross-validated with \textbf{5-fold GroupKFold by site}: no site appears in both the training
+and the test fold. The grouping is not optional. Both experimental labels are strongly
+site-structured -- a buried site tolerates nothing -- so a random split lets a forest memorise
+site means from other substitutions at the same site and report a figure no predictor could
+reach on an unseen site.
+
+\begin{table}[htbp]
+\centering
+\caption{Spearman correlation with the two deep-mutational scans, pooled over all variants and
+averaged within sites. ``Cheap'' features are RSA, family / ortholog / phosphatase-domain
+alignment entropy, domain, position, the identity of the wild-type and mutant residue, and
+hydropathy, volume, charge and polarity differences: 54 features, no energy. Source:
+\texttt{energy\_rmsd/uam\_vs\_rmsd/randomforest.csv}.}
+\label{tab:forest}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{VAMP-seq abundance (4079)} & \multicolumn{2}{c}{Mighell activity (5324)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & pooled & within site & pooled & within site \\
+\midrule
+$\Uam$, unsupervised & $+0.345$ & $\mathbf{+0.316}$ & $+0.365$ & $\mathbf{+0.339}$ \\
+random forest, cheap features only & $+0.503$ & $+0.260$ & $+0.591$ & $+0.283$ \\
+random forest, cheap $+\ \Uam$ & $\mathbf{+0.519}$ & $+0.283$ & $\mathbf{+0.611}$ & $+0.319$ \\
+random forest, cheap $+\ \Uam+U_{ce}$ & $+0.526$ & $+0.286$ & $+0.615$ & $+0.323$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The site level is burial plus conservation.} A forest trained on cheap features and
+no energy at all reaches $+0.503$ against abundance and $+0.591$ against activity. Adding
+$\Uam$ moves those to $+0.519$ and $+0.611$. Almost everything the energy knows about
+\emph{which site} is already contained in burial and the alignment. That is not a criticism: it
+is the correct null, and $\Uam$ arrives there with no training data at all.
+
+\paragraph{The substitution level is real and is not reproducible from cheap features.} Asking
+instead ``at this site, which substitution is worse'', $\Uam$ scores $+0.316$ and $+0.339$
+while the supervised forest manages only $+0.260$ and $+0.283$ \emph{with thousands of labels}.
+This is where the energy genuinely adds something, and it is consistent with the ProteinGym
+picture recorded in \texttt{pten\_k\_sites\_explained.md} 6.6d: $\Uam$'s $+0.345/+0.365$ sit
+just under the zero-shot state of the art of 0.39--0.46.
+
+\paragraph{So the answer to ``we do not know why''} is that $\Uam$ behaves as an ordinary
+zero-shot variant-effect predictor of the sequence-model family, because an attention map is a
+structure-sensitive readout of the \emph{sequence} model. The K-site enrichment follows with no
+extra magic: at low temperature the Boltzmann measure freezes exactly those sites whose
+nineteen single mutants are all expensive; those are the sites at which the fold is sensitive;
+and that is where damaging variants concentrate. The asymmetry that rules out the deflationary
+reading ``it merely marks buried residues'' is already measured in \texttt{pten\_atlas.tex}:
+sampled entropy against damaging-variant density is $-0.47$, while against gnomAD density it is
+$+0.10$.
+
+\section{Should a random forest replace it?}
+\label{sec:forest}
+
+For predicting variants, a forest would win on the pooled ranking, lose within a site, and
+still not do what the thesis needs.
+
+\begin{itemize}
+\item It wins pooled, $+0.50/+0.59$ against $+0.345/+0.365$, using no energy at all.
+\item It loses within a site, $+0.26/+0.28$ against $+0.32/+0.34$, which is the comparison that
+  is not trivially burial.
+\item It is partly circular. Training on ClinVar and VAMP-seq to predict ClinVar and VAMP-seq
+  produces a predictor, not a result; fifteen such predictor columns already sit in our own
+  \texttt{PTEN\_variant\_data.tsv}, and AlphaMissense, REVEL and CADD are better-trained
+  versions of the same idea. Beating them is not the thesis.
+\item Decisively, \textbf{a random forest carries no energy, so it has no ensemble, no
+  temperature, no entropy and no K-sites.} The K-site definition of Zambon \emph{et al.}\ is a
+  statement about a Boltzmann measure below a structural transition. A forest cannot produce
+  one, so the question it answers is a different question.
+\end{itemize}
+
+What the forest \emph{is} good for here is the decomposition of \S\ref{sec:why}, as a control in
+the thesis. ``A supervised model on burial and conservation reaches $+0.50$; our unsupervised
+energy reaches $+0.345$ overall and beats that model within a site'' is a stronger and more
+honest sentence than either number alone.
+
+\section{The unrequested result: \texorpdfstring{$\Uam$}{U\_am} is nearly an independent-site model}
+\label{sec:additivity}
+
+Using the $324\times19$ single-mutant scan to predict each sequence's energy as
+\begin{equation}
+U_{\mathrm{add}}(s) \;=\; \sum_{i\,:\,s_i \neq \mathrm{ref}_i} \mathrm{d}U\bigl(i, s_i\bigr),
+\label{eq:uadd}
+\end{equation}
+where $\mathrm{d}U$ is the measured energy of that single mutant, gives
+Table~\ref{tab:additivity}.
+
+\begin{table}[htbp]
+\centering
+\caption{Measured $\Uam$ against the additive prediction \eqref{eq:uadd}, by provenance and
+Hamming band. Medians. Source: \texttt{energy\_rmsd/uam\_vs\_rmsd/additivity.csv}, 11\,813
+sampled frames, 1400 random mutants, 8 homologues.}
+\label{tab:additivity}
+\begin{tabular}{lrrrr}
+\toprule
+group & median $H_d$ & measured $\Uam$ & additive prediction & ratio \\
+\midrule
+sampled & 19 & 52 & 130 & 0.41 \\
+sampled & 124 & 629 & 1647 & 0.38 \\
+sampled & 216 & 1799 & 5041 & 0.36 \\
+\midrule
+random & 60 & 6118 & 3347 & 1.72 \\
+random & 123 & 35408 & 7182 & 5.17 \\
+random & 170 & 70945 & 9913 & 6.87 \\
+\midrule
+natural & 94--175 & --- & --- & 0.56--0.83 \\
+natural (block-divergent) & 47--63 & --- & --- & 1.52--3.31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{On the sampler's own frames the ratio is 0.35--0.41 with a standard deviation of
+  0.02}, and the rank agreement between \eqref{eq:uadd} and the measured energy is $+0.993$
+  pooled, $+0.92$ at $T=1$--2, $+0.75$--0.79 at $T=3$--4 and $+0.44$--0.53 at $T=5$--8.
+\item \textbf{On random mutants it explodes to $7\times$.} The same additive model that is
+  nearly exact for the sampler is wrong by an order of magnitude for random damage. That is the
+  cooperative collapse of the fold, and it is why $\Uam$ separates folded from unfolded so
+  cleanly (\S\ref{sec:fold}).
+\item Natural homologues are intermediate, and the three block-divergent fish sequences are
+  super-additive, which is the evidence for H3.
+\end{itemize}
+
+Two consequences follow.
+
+\paragraph{A caution.} In the regime where the K-sites are defined, the sampler explores a
+landscape that is almost the sum of its single-mutant costs. ``Does the chain tell us anything
+the $324\times19$ scan does not?'' is now a quantitative question, and a cheap one.
+
+\paragraph{A speed-up, and it is the thesis's stated aim.} If the near-additivity also holds for
+the move-level $\mathrm{d}U$, the Monte Carlo loop needs no GPU at all: precompute the table
+once, in four and a half minutes, then run millions of moves per second on the CPU. The
+eleven-temperature ladder, which has cost weeks, becomes minutes, and the discrepancy between
+the surrogate and the real chain \emph{measures} the epistasis.
+
+The caveat is real and is what experiment C tests: the agreement above is between \emph{totals},
+while Metropolis uses $\mathrm{d}U(i,a \mid \text{current state})$ and the table holds
+$\mathrm{d}U(i,a\mid\mathrm{reference})$.
+
+\section{If not \texorpdfstring{$\Uam$}{U\_am}, what?}
+\label{sec:alternatives}
+
+Four options, in the order I would try them.
+
+\paragraph{(a) Keep $\Uam$, and say what it is.} It is a structure-restraint energy, in the
+spirit of fixed-backbone design: \emph{sequences whose ESM3 attention map stays near this
+protein's}. The ensemble it generates answers a well-posed question that is not ``what does
+this family look like''. Most of the thesis stands, and the homologue result becomes a
+characterisation rather than a flaw. Cost: nothing. This is the minimum move and belongs in the
+write-up whatever else is done.
+
+\paragraph{(b) Add a family-likelihood term, $U = \Uam + \lambda\,U_{\mathrm{pll}}$.} The
+pseudo-likelihood $U_{\mathrm{pll}}(s) = -\sum_i \log p(s_i \mid s_{\setminus i})$ from ESM3's
+own sequence head is a proper evolutionary energy with no reference anchor, and natural
+homologues are low in it by construction. A single-site conditional costs one forward pass, the
+same as a move costs now, so the sampler's speed is unchanged. This keeps the whole framework --
+an energy, a temperature, a structural transition, K-sites -- while curing the unimodality of
+H1. \textbf{This is the one I would recommend}, with the diagnostic of (d) fixing $\lambda$.
+
+\paragraph{(c) Fit a Potts / DCA model on the PTEN family alignment} (2716 sequences, already in
+the repository). This is the classical statistical-physics energy of exactly this literature, it
+is multi-modal by construction, it puts no GPU in the loop at all, and natural homologues are
+low-energy in it by definition. It is also the honest baseline for whatever is kept: if a Potts
+model reproduces the K-sites as well as the ESM3 sampler does, that is an important negative
+result; if it does not, the ESM3 energy has earned its cost.
+
+\paragraph{(d) A standing acceptance test for any candidate energy.} \emph{Are natural
+homologues typical of the ensemble it generates at some temperature, rather than outliers of
+it?} Concretely: their percentile within the ensemble at matched Hamming distance. $\Uam$ scores
+99.7--100\%, which is a failure. The test costs one scoring run and should appear in the thesis
+as a criterion.
+
+\section{Experiments proposed}
+\label{sec:experiments}
+
+Three GPU jobs, about twelve minutes of card time in total. The frame files for A and B are
+written and pushed; the code change for C is in. All run from \texttt{softmax/monte\_carlo}
+after \texttt{git pull}.
+
+\paragraph{A. The natural-homologue curve: 127 homologues, $H_d$ 2 to 175 ($\sim$1 min).}
+Twelve homologues per 10-wide Hamming band, mined from the family alignment, turning
+Table~\ref{tab:homologues} into a curve. This is the figure that answers the supervisor
+directly.
+{\small\begin{verbatim}
+nohup python -u energy_vs_rmsd.py score --ref pten_1d5r \
+    --frames energy_rmsd/natural_frames.tsv \
+    --out energy_rmsd/natural_scores.csv --recheck-am 200 > natural_score.log 2>&1 &
+\end{verbatim}}
+\noindent
+\texttt{--recheck-am 200} is required: these sequences carry no logged $U$, so $\Uam$ has to be
+computed rather than copied.
+
+\paragraph{B. Block against scattered divergence: 300 sequences ($\sim$1 min).} Tests H3.
+Twenty-five scattered and twenty-five block-clustered random mutants at each of
+$N=25,50,75,100,150,200$, same mutation counts, same draw.
+{\small\begin{verbatim}
+nohup python -u energy_vs_rmsd.py score --ref pten_1d5r \
+    --frames energy_rmsd/block_frames.tsv \
+    --out energy_rmsd/block_scores.csv --recheck-am 300 > block_score.log 2>&1 &
+\end{verbatim}}
+
+\paragraph{C. Does the additive surrogate survive at move level? ($\sim$10 min).}
+\texttt{scan\_single\_mutants.py} now takes \texttt{--from-seq}: it scans the nineteen
+substitutions of every site from an equilibrated background instead of the reference, while
+still measuring $\Uam$ against the reference, so the output is the $\mathrm{d}U$ a Monte Carlo
+move would actually see, and it may be negative.
+{\small\begin{verbatim}
+nohup python -u scan_single_mutants.py --ref pten_1d5r --batch 1 \
+    --from-seq pten1d5r_study/alt_start/start_near63.txt \
+    --out pten_natural/pten_single_mutants_fromT2.csv > scan_fromT2.log 2>&1 &
+\end{verbatim}}
+\noindent
+If the rank agreement with the reference's own table is high, the GPU-free sampler of
+\S\ref{sec:additivity} is on and worth a week of the thesis. If it is low, the epistasis has
+been measured and the expensive sampler is justified, which is also a result.
+
+Order: A answers the supervisor, C decides a large methodological question, B explains a detail.
+
+\section{What to put in front of the supervisor}
+
+\begin{enumerate}
+\item The energy is an excellent foldability discriminator and a competent zero-shot variant
+  predictor, but it is a \emph{restraint toward one sequence}, not a model of a family. Its
+  ensemble is unimodal by construction, so folding homologues \emph{must} be outliers of it.
+  Table~\ref{tab:homologues} is the measurement, and it is more damning than expected: the
+  99.7--100th percentile.
+\item The sampler nonetheless selects the \emph{same positions} natural evolution does
+  (Table~\ref{tab:where}). That part works and should be claimed.
+\item The variant and K-site performance is not a mystery: site level is burial plus
+  conservation, substitution level is a genuine sequence-model signal that a supervised forest
+  does not match (Table~\ref{tab:forest}).
+\item A random forest is the right control and the wrong instrument: it has no ensemble, so it
+  cannot produce K-sites at all.
+\item The concrete proposal is $\Uam$ plus a pseudo-likelihood term, with a Potts model on the
+  family as the baseline, and a standing test that natural homologues be typical of the
+  ensemble rather than outliers of it.
+\item Independently of all this, the energy is nearly additive in the folded regime, which may
+  remove the GPU from the sampling loop -- directly on the thesis's stated aim of making the
+  method faster.
+\end{enumerate}
+
+\section*{Caveats}
+\addcontentsline{toc}{section}{Caveats}
+
+\begin{enumerate}
+\item \textbf{Only eight homologues carry a measured $\Uam$.} They span $H_d$ 47 to 175 and
+  agree with each other, but eight is eight; experiment A raises it to 127.
+\item \textbf{The additive prediction \eqref{eq:uadd} uses the reference-background table.} At
+  $H_d\approx200$ that is an extrapolation of a single-mutant measurement far outside the state
+  it was measured in. The constancy of the ratio is evidence that it survives, not proof;
+  experiment C is the proof.
+\item \textbf{The $\rho=+0.993$ is inflated by the Hamming spread.} Within one temperature it is
+  $+0.92$ at $T\le2$ and falls to $+0.44$ at $T=8$. Quote the within-temperature column for any
+  claim about a single ensemble.
+\item \textbf{The forest's feature set is what the cloud container could build.} RSA, alignment
+  entropies, residue identity and four physico-chemical differences; no substitution matrix and
+  no contact counts beyond burial. A better feature set would raise the cheap-features row of
+  Table~\ref{tab:forest}, which would strengthen the conclusion of \S\ref{sec:why}, not weaken
+  it.
+\item \textbf{The three block-divergent fish homologues may be partly annotation artefacts.}
+  They carry the lowest pLDDT of the eight and their substitutions arrive in long runs. Whether
+  that is biology (variable loops, the disordered tail) or a fragmentary genome annotation is not
+  settled here, and the $H_d=47$--63 reading of \S\ref{sec:homologues}(b) rests on them.
+\end{enumerate}
+
+\end{document}
