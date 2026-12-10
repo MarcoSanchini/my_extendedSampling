@@ -1,0 +1,114 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 117099.86it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 1827 frames, 0 already in energy_rmsd/extra3_scores.csv, 1827 to do; 1823 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/1827  0.1 min, 0.158 s/frame, 4.7 min left; T2@812012: RMSD 1.95 TM 0.943 U_ce_ref 2.5978 E_ref 0.035
+# 100/1827  0.3 min, 0.152 s/frame, 4.4 min left; T2@822022: RMSD 2.01 TM 0.938 U_ce_ref 2.5863 E_ref 0.038
+# 150/1827  0.4 min, 0.152 s/frame, 4.2 min left; T2@834434: RMSD 2.11 TM 0.935 U_ce_ref 2.6357 E_ref 0.043
+# 200/1827  0.5 min, 0.151 s/frame, 4.1 min left; T2@861662: RMSD 1.95 TM 0.944 U_ce_ref 2.5676 E_ref 0.036
+# 250/1827  0.6 min, 0.150 s/frame, 3.9 min left; T2@872472: RMSD 2.06 TM 0.936 U_ce_ref 2.6945 E_ref 0.041
+# 300/1827  0.8 min, 0.150 s/frame, 3.8 min left; T2@900300: RMSD 2.03 TM 0.937 U_ce_ref 2.6960 E_ref 0.034
+# 350/1827  0.9 min, 0.150 s/frame, 3.7 min left; T2@993594: RMSD 2.01 TM 0.941 U_ce_ref 2.6288 E_ref 0.044
+# 400/1827  1.0 min, 0.149 s/frame, 3.6 min left; T2.c1@657622: RMSD 2.05 TM 0.937 U_ce_ref 2.6879 E_ref 0.028
+# 450/1827  1.1 min, 0.150 s/frame, 3.4 min left; T2.c1@703962: RMSD 2.04 TM 0.939 U_ce_ref 2.6362 E_ref 0.033
+# 500/1827  1.2 min, 0.150 s/frame, 3.3 min left; T2.c1@724206: RMSD 2.07 TM 0.936 U_ce_ref 2.6728 E_ref 0.034
+# 550/1827  1.4 min, 0.149 s/frame, 3.2 min left; T3@236276: RMSD 1.93 TM 0.945 U_ce_ref 2.7313 E_ref 0.036
+# 600/1827  1.5 min, 0.149 s/frame, 3.1 min left; T3@239135: RMSD 2.02 TM 0.939 U_ce_ref 2.7809 E_ref 0.042
+# 650/1827  1.6 min, 0.149 s/frame, 2.9 min left; T3@245413: RMSD 2.03 TM 0.939 U_ce_ref 2.7879 E_ref 0.044
+# 700/1827  1.7 min, 0.149 s/frame, 2.8 min left; T3@266603: RMSD 2.06 TM 0.939 U_ce_ref 2.7554 E_ref 0.048
+# 750/1827  1.9 min, 0.149 s/frame, 2.7 min left; T3@269910: RMSD 2.01 TM 0.942 U_ce_ref 2.8480 E_ref 0.051
+# 800/1827  2.0 min, 0.149 s/frame, 2.6 min left; T3.c1@231063: RMSD 2.02 TM 0.941 U_ce_ref 2.8656 E_ref 0.051
+# 850/1827  2.1 min, 0.149 s/frame, 2.4 min left; T3.c1@266883: RMSD 1.99 TM 0.940 U_ce_ref 2.7393 E_ref 0.042
+# 900/1827  2.2 min, 0.149 s/frame, 2.3 min left; T4@370130: RMSD 2.06 TM 0.938 U_ce_ref 2.8537 E_ref 0.046
+# 950/1827  2.4 min, 0.149 s/frame, 2.2 min left; T4.c1@377417: RMSD 2.35 TM 0.916 U_ce_ref 3.0330 E_ref 0.053
+# 1000/1827  2.5 min, 0.149 s/frame, 2.1 min left; T4.c1@383504: RMSD 2.14 TM 0.934 U_ce_ref 3.0102 E_ref 0.046
+# 1050/1827  2.6 min, 0.149 s/frame, 1.9 min left; T4.c1@388629: RMSD 1.97 TM 0.941 U_ce_ref 2.9963 E_ref 0.053
+# 1100/1827  2.7 min, 0.149 s/frame, 1.8 min left; T2.hom@718919: RMSD 2.00 TM 0.942 U_ce_ref 2.6567 E_ref 0.036
+# 1150/1827  2.9 min, 0.149 s/frame, 1.7 min left; T2.hom@761361: RMSD 2.04 TM 0.940 U_ce_ref 2.6566 E_ref 0.037
+# 1200/1827  3.0 min, 0.150 s/frame, 1.6 min left; T2.hom@784985: RMSD 1.97 TM 0.942 U_ce_ref 2.6270 E_ref 0.045
+# 1250/1827  3.1 min, 0.150 s/frame, 1.4 min left; T2.hom@862663: RMSD 1.92 TM 0.946 U_ce_ref 2.5869 E_ref 0.037
+# 1300/1827  3.2 min, 0.150 s/frame, 1.3 min left; T2.hom@921121: RMSD 2.04 TM 0.939 U_ce_ref 2.6358 E_ref 0.037
+# 1350/1827  3.4 min, 0.150 s/frame, 1.2 min left; T2.hom@991592: RMSD 1.93 TM 0.945 U_ce_ref 2.5757 E_ref 0.033
+# 1400/1827  3.5 min, 0.150 s/frame, 1.1 min left; T3.hom@201502: RMSD 2.02 TM 0.938 U_ce_ref 2.9449 E_ref 0.045
+# 1450/1827  3.6 min, 0.150 s/frame, 0.9 min left; T3.hom@222763: RMSD 2.19 TM 0.932 U_ce_ref 2.7390 E_ref 0.046
+# 1500/1827  3.7 min, 0.150 s/frame, 0.8 min left; T3.hom@228769: RMSD 1.99 TM 0.941 U_ce_ref 2.6940 E_ref 0.041
+# 1550/1827  3.9 min, 0.150 s/frame, 0.7 min left; T3.hom@257598: RMSD 1.95 TM 0.942 U_ce_ref 2.8462 E_ref 0.042
+# 1600/1827  4.0 min, 0.150 s/frame, 0.6 min left; T3.hom@287988: RMSD 2.02 TM 0.941 U_ce_ref 2.8341 E_ref 0.050
+# 1650/1827  4.1 min, 0.150 s/frame, 0.4 min left; T3.hom@293994: RMSD 1.97 TM 0.940 U_ce_ref 3.0147 E_ref 0.052
+# 1700/1827  4.2 min, 0.150 s/frame, 0.3 min left; T4.hom@195495: RMSD 2.01 TM 0.941 U_ce_ref 2.9779 E_ref 0.056
+# 1750/1827  4.4 min, 0.150 s/frame, 0.2 min left; T4.hom@266126: RMSD 2.03 TM 0.938 U_ce_ref 2.9086 E_ref 0.047
+# 1800/1827  4.5 min, 0.150 s/frame, 0.1 min left; T4.hom@276817: RMSD 2.02 TM 0.939 U_ce_ref 2.9449 E_ref 0.055
+# 1827/1827  4.6 min, 0.150 s/frame, 0.0 min left; T4.hom@280661: RMSD 1.98 TM 0.941 U_ce_ref 2.9165 E_ref 0.050
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/extra3_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/extra3_scores.csv
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 81299.28it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 2380 frames, 0 already in energy_rmsd/matched_random2_scores.csv, 2380 to do; 2380 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/2380  0.2 min, 0.185 s/frame, 7.2 min left; mutbal0_109: RMSD 2.03 TM 0.939 U_ce_ref 2.7383 E_ref 0.044
+# 100/2380  0.3 min, 0.182 s/frame, 6.9 min left; mutbal0_159: RMSD 2.12 TM 0.933 U_ce_ref 2.6000 E_ref 0.041
+# 150/2380  0.5 min, 0.183 s/frame, 6.8 min left; mutbal20_69: RMSD 2.13 TM 0.928 U_ce_ref 3.0484 E_ref 0.046
+# 200/2380  0.6 min, 0.182 s/frame, 6.6 min left; mutbal20_119: RMSD 1.93 TM 0.945 U_ce_ref 3.0369 E_ref 0.047
+# 250/2380  0.8 min, 0.182 s/frame, 6.4 min left; mutbal20_169: RMSD 1.99 TM 0.942 U_ce_ref 3.0253 E_ref 0.036
+# 300/2380  0.9 min, 0.181 s/frame, 6.3 min left; mutbal40_79: RMSD 2.21 TM 0.931 U_ce_ref 3.5442 E_ref 0.073
+# 350/2380  1.1 min, 0.181 s/frame, 6.1 min left; mutbal40_129: RMSD 2.68 TM 0.899 U_ce_ref 3.5885 E_ref 0.109
+# 400/2380  1.2 min, 0.181 s/frame, 6.0 min left; mutbal40_179: RMSD 2.55 TM 0.892 U_ce_ref 3.5907 E_ref 0.092
+# 450/2380  1.4 min, 0.181 s/frame, 5.8 min left; mutbal60_89: RMSD 2.90 TM 0.891 U_ce_ref 4.1540 E_ref 0.187
+# 500/2380  1.5 min, 0.180 s/frame, 5.7 min left; mutbal60_139: RMSD 7.25 TM 0.751 U_ce_ref 4.4763 E_ref 0.324
+# 550/2380  1.7 min, 0.180 s/frame, 5.5 min left; mutbal60_189: RMSD 2.33 TM 0.915 U_ce_ref 3.7481 E_ref 0.074
+# 600/2380  1.8 min, 0.180 s/frame, 5.4 min left; mutbal80_99: RMSD 14.00 TM 0.436 U_ce_ref 5.4065 E_ref 0.427
+# 650/2380  2.0 min, 0.181 s/frame, 5.2 min left; mutbal80_149: RMSD 4.53 TM 0.843 U_ce_ref 4.7142 E_ref 0.188
+# 700/2380  2.1 min, 0.182 s/frame, 5.1 min left; mutbal80_199: RMSD 9.69 TM 0.603 U_ce_ref 6.0684 E_ref 0.399
+# 750/2380  2.3 min, 0.182 s/frame, 4.9 min left; mutbal100_109: RMSD 9.56 TM 0.542 U_ce_ref 5.3075 E_ref 0.421
+# 800/2380  2.4 min, 0.183 s/frame, 4.8 min left; mutbal100_159: RMSD 7.41 TM 0.740 U_ce_ref 5.5521 E_ref 0.307
+# 850/2380  2.6 min, 0.183 s/frame, 4.7 min left; mutbal120_69: RMSD 21.84 TM 0.149 U_ce_ref 7.9731 E_ref 0.832
+# 900/2380  2.7 min, 0.183 s/frame, 4.5 min left; mutbal120_119: RMSD 19.79 TM 0.170 U_ce_ref 8.0783 E_ref 0.868
+# 950/2380  2.9 min, 0.183 s/frame, 4.4 min left; mutbal120_169: RMSD 23.49 TM 0.123 U_ce_ref 8.0027 E_ref 0.733
+# 1000/2380  3.1 min, 0.183 s/frame, 4.2 min left; mutbal140_79: RMSD 14.89 TM 0.416 U_ce_ref 6.6543 E_ref 0.578
+# 1050/2380  3.2 min, 0.183 s/frame, 4.1 min left; mutbal140_129: RMSD 6.88 TM 0.679 U_ce_ref 6.2804 E_ref 0.399
+# 1100/2380  3.3 min, 0.183 s/frame, 3.9 min left; mutbal140_179: RMSD 21.58 TM 0.135 U_ce_ref 8.1954 E_ref 0.753
+# 1150/2380  3.5 min, 0.182 s/frame, 3.7 min left; mutbal160_89: RMSD 22.48 TM 0.123 U_ce_ref 8.0516 E_ref 0.759
+# 1200/2380  3.6 min, 0.182 s/frame, 3.6 min left; mutbal160_139: RMSD 24.38 TM 0.111 U_ce_ref 8.0840 E_ref 0.733
+# 1250/2380  3.8 min, 0.182 s/frame, 3.4 min left; mutbal160_189: RMSD 27.42 TM 0.111 U_ce_ref 8.1645 E_ref 0.718
+# 1300/2380  4.0 min, 0.183 s/frame, 3.3 min left; mutbal180_99: RMSD 21.12 TM 0.132 U_ce_ref 8.0816 E_ref 0.777
+# 1350/2380  4.1 min, 0.182 s/frame, 3.1 min left; mutbal180_149: RMSD 23.85 TM 0.117 U_ce_ref 8.1215 E_ref 0.718
+# 1400/2380  4.2 min, 0.182 s/frame, 3.0 min left; mutbal180_199: RMSD 21.80 TM 0.134 U_ce_ref 8.1461 E_ref 0.698
+# 1450/2380  4.4 min, 0.182 s/frame, 2.8 min left; mutbal200_109: RMSD 26.59 TM 0.119 U_ce_ref 8.3274 E_ref 0.762
+# 1500/2380  4.5 min, 0.182 s/frame, 2.7 min left; mutbal200_159: RMSD 23.97 TM 0.145 U_ce_ref 8.1730 E_ref 0.850
+# 1550/2380  4.7 min, 0.182 s/frame, 2.5 min left; mutbal220_69: RMSD 19.87 TM 0.159 U_ce_ref 8.3198 E_ref 0.817
+# 1600/2380  4.8 min, 0.182 s/frame, 2.4 min left; mutbal220_119: RMSD 22.61 TM 0.120 U_ce_ref 8.2703 E_ref 0.761
+# 1650/2380  5.0 min, 0.182 s/frame, 2.2 min left; mutbal220_169: RMSD 19.75 TM 0.190 U_ce_ref 8.2991 E_ref 0.718
+# 1700/2380  5.1 min, 0.182 s/frame, 2.1 min left; mutbal240_79: RMSD 21.32 TM 0.153 U_ce_ref 8.2449 E_ref 0.756
+# 1750/2380  5.3 min, 0.182 s/frame, 1.9 min left; mutbal240_129: RMSD 21.56 TM 0.147 U_ce_ref 8.3515 E_ref 0.702
+# 1800/2380  5.5 min, 0.182 s/frame, 1.8 min left; mutbal240_179: RMSD 21.61 TM 0.132 U_ce_ref 8.5324 E_ref 0.800
+# 1850/2380  5.6 min, 0.182 s/frame, 1.6 min left; mutbal260_89: RMSD 23.13 TM 0.127 U_ce_ref 8.3315 E_ref 0.764
+# 1900/2380  5.8 min, 0.182 s/frame, 1.5 min left; mutbal260_139: RMSD 21.14 TM 0.135 U_ce_ref 8.4456 E_ref 0.697
+# 1950/2380  5.9 min, 0.182 s/frame, 1.3 min left; mutbal260_189: RMSD 35.94 TM 0.065 U_ce_ref 8.4460 E_ref 0.749
+# 2000/2380  6.1 min, 0.182 s/frame, 1.2 min left; mutbal280_99: RMSD 22.30 TM 0.154 U_ce_ref 8.5055 E_ref 0.763
+# 2050/2380  6.2 min, 0.182 s/frame, 1.0 min left; mutbal280_149: RMSD 27.16 TM 0.095 U_ce_ref 8.4680 E_ref 0.695
+# 2100/2380  6.4 min, 0.182 s/frame, 0.8 min left; mutbal280_199: RMSD 29.55 TM 0.091 U_ce_ref 8.5046 E_ref 0.708
+# 2150/2380  6.5 min, 0.181 s/frame, 0.7 min left; mutbal300_109: RMSD 33.56 TM 0.059 U_ce_ref 8.5069 E_ref 0.787
+# 2200/2380  6.7 min, 0.181 s/frame, 0.5 min left; mutbal300_159: RMSD 23.55 TM 0.121 U_ce_ref 8.5215 E_ref 0.802
+# 2250/2380  6.8 min, 0.181 s/frame, 0.4 min left; mutbal320_69: RMSD 29.04 TM 0.102 U_ce_ref 8.4765 E_ref 0.778
+# 2300/2380  7.0 min, 0.181 s/frame, 0.2 min left; mutbal320_119: RMSD 23.32 TM 0.115 U_ce_ref 8.5618 E_ref 0.830
+# 2350/2380  7.1 min, 0.181 s/frame, 0.1 min left; mutbal320_169: RMSD 21.70 TM 0.157 U_ce_ref 8.5224 E_ref 0.823
+# 2380/2380  7.2 min, 0.181 s/frame, 0.0 min left; mutbal320_199: RMSD 25.73 TM 0.116 U_ce_ref 8.7898 E_ref 0.693
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/matched_random2_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/matched_random2_scores.csv

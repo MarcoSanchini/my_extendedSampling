@@ -1,0 +1,134 @@
+nohup: ignoring input
+hot sweep: kept 1412 of 2000 frames past each chain's plateau
+extra: 1300 frames from /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/extra_scores.csv
+extra: 5177 frames from /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/extra2_scores.csv
+extra: 1827 frames from /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/extra3_scores.csv
+random mutants: 3400 from matched_random2_scores.csv, matched_random_scores.csv
+
+== converged temperatures only: N = 130 sampled + 130 random per bin, 14 bins; left out: 40-60 (8 sampled, 200 random); 300-320 (0 sampled, 200 random); 320-340 (0 sampled, 200 random)
+
+== all sampled temperatures (converged + not): N = 200 sampled + 200 random per bin, 16 bins; left out: 320-340 (0 sampled, 200 random)
+
+                                       set    target             line  lo_edge   N    rho  ci_lo  ci_hi
+               converged temperatures only rmsd_xtal          sampled        0 130 -0.139 -0.330  0.018
+               converged temperatures only rmsd_xtal          sampled       20 130  0.073 -0.114  0.272
+               converged temperatures only rmsd_xtal          sampled       60 130 -0.074 -0.282  0.088
+               converged temperatures only rmsd_xtal          sampled       80 130 -0.094 -0.255  0.111
+               converged temperatures only rmsd_xtal          sampled      100 130  0.047 -0.160  0.249
+               converged temperatures only rmsd_xtal          sampled      120 130  0.023 -0.190  0.199
+               converged temperatures only rmsd_xtal          sampled      140 130  0.374  0.168  0.556
+               converged temperatures only rmsd_xtal          sampled      160 130 -0.133 -0.320  0.054
+               converged temperatures only rmsd_xtal          sampled      180 130 -0.051 -0.287  0.089
+               converged temperatures only rmsd_xtal          sampled      200 130  0.242  0.088  0.405
+               converged temperatures only rmsd_xtal          sampled      220 130  0.187  0.032  0.332
+               converged temperatures only rmsd_xtal          sampled      240 130  0.198  0.048  0.365
+               converged temperatures only rmsd_xtal          sampled      260 130  0.640  0.535  0.731
+               converged temperatures only rmsd_xtal          sampled      280 130  0.187  0.015  0.341
+               converged temperatures only rmsd_xtal sampled + random        0 130  0.385  0.225  0.471
+               converged temperatures only rmsd_xtal sampled + random       20 130  0.724  0.657  0.782
+               converged temperatures only rmsd_xtal sampled + random       60 130  0.844  0.815  0.873
+               converged temperatures only rmsd_xtal sampled + random       80 130  0.852  0.823  0.871
+               converged temperatures only rmsd_xtal sampled + random      100 130  0.872  0.844  0.897
+               converged temperatures only rmsd_xtal sampled + random      120 130  0.857  0.825  0.883
+               converged temperatures only rmsd_xtal sampled + random      140 130  0.872  0.844  0.897
+               converged temperatures only rmsd_xtal sampled + random      160 130  0.771  0.740  0.806
+               converged temperatures only rmsd_xtal sampled + random      180 130  0.757  0.726  0.788
+               converged temperatures only rmsd_xtal sampled + random      200 130  0.768  0.738  0.793
+               converged temperatures only rmsd_xtal sampled + random      220 130  0.768  0.746  0.798
+               converged temperatures only rmsd_xtal sampled + random      240 130  0.795  0.759  0.819
+               converged temperatures only rmsd_xtal sampled + random      260 130  0.837  0.812  0.860
+               converged temperatures only rmsd_xtal sampled + random      280 130  0.771  0.747  0.800
+               converged temperatures only  rmsd_ref          sampled        0 130  0.185 -0.015  0.325
+               converged temperatures only  rmsd_ref          sampled       20 130  0.143 -0.014  0.308
+               converged temperatures only  rmsd_ref          sampled       60 130  0.064 -0.087  0.242
+               converged temperatures only  rmsd_ref          sampled       80 130  0.092 -0.096  0.274
+               converged temperatures only  rmsd_ref          sampled      100 130  0.384  0.179  0.610
+               converged temperatures only  rmsd_ref          sampled      120 130  0.180 -0.023  0.347
+               converged temperatures only  rmsd_ref          sampled      140 130  0.443  0.230  0.582
+               converged temperatures only  rmsd_ref          sampled      160 130  0.038 -0.156  0.238
+               converged temperatures only  rmsd_ref          sampled      180 130  0.145 -0.065  0.306
+               converged temperatures only  rmsd_ref          sampled      200 130  0.258  0.102  0.409
+               converged temperatures only  rmsd_ref          sampled      220 130  0.230  0.042  0.439
+               converged temperatures only  rmsd_ref          sampled      240 130  0.204  0.051  0.364
+               converged temperatures only  rmsd_ref          sampled      260 130  0.639  0.527  0.732
+               converged temperatures only  rmsd_ref          sampled      280 130  0.230  0.077  0.382
+               converged temperatures only  rmsd_ref sampled + random        0 130  0.804  0.755  0.839
+               converged temperatures only  rmsd_ref sampled + random       20 130  0.856  0.829  0.878
+               converged temperatures only  rmsd_ref sampled + random       60 130  0.864  0.849  0.895
+               converged temperatures only  rmsd_ref sampled + random       80 130  0.872  0.843  0.891
+               converged temperatures only  rmsd_ref sampled + random      100 130  0.914  0.890  0.941
+               converged temperatures only  rmsd_ref sampled + random      120 130  0.876  0.851  0.900
+               converged temperatures only  rmsd_ref sampled + random      140 130  0.881  0.842  0.904
+               converged temperatures only  rmsd_ref sampled + random      160 130  0.789  0.752  0.820
+               converged temperatures only  rmsd_ref sampled + random      180 130  0.781  0.748  0.807
+               converged temperatures only  rmsd_ref sampled + random      200 130  0.769  0.740  0.798
+               converged temperatures only  rmsd_ref sampled + random      220 130  0.778  0.755  0.813
+               converged temperatures only  rmsd_ref sampled + random      240 130  0.796  0.765  0.817
+               converged temperatures only  rmsd_ref sampled + random      260 130  0.835  0.810  0.859
+               converged temperatures only  rmsd_ref sampled + random      280 130  0.773  0.748  0.808
+all sampled temperatures (converged + not) rmsd_xtal          sampled        0 200 -0.093 -0.256  0.063
+all sampled temperatures (converged + not) rmsd_xtal          sampled       20 200 -0.121 -0.257  0.035
+all sampled temperatures (converged + not) rmsd_xtal          sampled       40 200 -0.033 -0.211  0.139
+all sampled temperatures (converged + not) rmsd_xtal          sampled       60 200  0.025 -0.100  0.187
+all sampled temperatures (converged + not) rmsd_xtal          sampled       80 200  0.113 -0.053  0.254
+all sampled temperatures (converged + not) rmsd_xtal          sampled      100 200 -0.184 -0.343  0.055
+all sampled temperatures (converged + not) rmsd_xtal          sampled      120 200 -0.035 -0.197  0.083
+all sampled temperatures (converged + not) rmsd_xtal          sampled      140 200  0.298  0.047  0.463
+all sampled temperatures (converged + not) rmsd_xtal          sampled      160 200 -0.126 -0.276  0.008
+all sampled temperatures (converged + not) rmsd_xtal          sampled      180 200  0.080 -0.090  0.206
+all sampled temperatures (converged + not) rmsd_xtal          sampled      200 200  0.324  0.175  0.429
+all sampled temperatures (converged + not) rmsd_xtal          sampled      220 200  0.111 -0.105  0.231
+all sampled temperatures (converged + not) rmsd_xtal          sampled      240 200  0.335  0.215  0.462
+all sampled temperatures (converged + not) rmsd_xtal          sampled      260 200  0.659  0.579  0.727
+all sampled temperatures (converged + not) rmsd_xtal          sampled      280 200  0.931  0.913  0.945
+all sampled temperatures (converged + not) rmsd_xtal          sampled      300 200  0.886  0.853  0.911
+all sampled temperatures (converged + not) rmsd_xtal sampled + random        0 200  0.347  0.228  0.404
+all sampled temperatures (converged + not) rmsd_xtal sampled + random       20 200  0.676  0.623  0.733
+all sampled temperatures (converged + not) rmsd_xtal sampled + random       40 200  0.810  0.777  0.841
+all sampled temperatures (converged + not) rmsd_xtal sampled + random       60 200  0.857  0.840  0.876
+all sampled temperatures (converged + not) rmsd_xtal sampled + random       80 200  0.876  0.857  0.892
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      100 200  0.843  0.825  0.865
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      120 200  0.853  0.819  0.869
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      140 200  0.866  0.838  0.891
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      160 200  0.776  0.749  0.800
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      180 200  0.772  0.742  0.790
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      200 200  0.789  0.767  0.813
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      220 200  0.770  0.742  0.795
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      240 200  0.811  0.790  0.831
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      260 200  0.838  0.816  0.858
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      280 200  0.852  0.836  0.869
+all sampled temperatures (converged + not) rmsd_xtal sampled + random      300 200  0.850  0.828  0.872
+all sampled temperatures (converged + not)  rmsd_ref          sampled        0 200  0.291  0.121  0.449
+all sampled temperatures (converged + not)  rmsd_ref          sampled       20 200  0.251  0.122  0.376
+all sampled temperatures (converged + not)  rmsd_ref          sampled       40 200 -0.013 -0.148  0.124
+all sampled temperatures (converged + not)  rmsd_ref          sampled       60 200  0.117 -0.024  0.303
+all sampled temperatures (converged + not)  rmsd_ref          sampled       80 200  0.032 -0.158  0.186
+all sampled temperatures (converged + not)  rmsd_ref          sampled      100 200  0.393  0.114  0.574
+all sampled temperatures (converged + not)  rmsd_ref          sampled      120 200  0.293  0.135  0.455
+all sampled temperatures (converged + not)  rmsd_ref          sampled      140 200  0.404  0.180  0.564
+all sampled temperatures (converged + not)  rmsd_ref          sampled      160 200  0.157 -0.007  0.299
+all sampled temperatures (converged + not)  rmsd_ref          sampled      180 200  0.203  0.063  0.317
+all sampled temperatures (converged + not)  rmsd_ref          sampled      200 200  0.253  0.048  0.426
+all sampled temperatures (converged + not)  rmsd_ref          sampled      220 200  0.138 -0.010  0.277
+all sampled temperatures (converged + not)  rmsd_ref          sampled      240 200  0.491  0.392  0.590
+all sampled temperatures (converged + not)  rmsd_ref          sampled      260 200  0.738  0.678  0.794
+all sampled temperatures (converged + not)  rmsd_ref          sampled      280 200  0.906  0.882  0.926
+all sampled temperatures (converged + not)  rmsd_ref          sampled      300 200  0.875  0.837  0.900
+all sampled temperatures (converged + not)  rmsd_ref sampled + random        0 200  0.797  0.760  0.825
+all sampled temperatures (converged + not)  rmsd_ref sampled + random       20 200  0.868  0.842  0.878
+all sampled temperatures (converged + not)  rmsd_ref sampled + random       40 200  0.849  0.825  0.865
+all sampled temperatures (converged + not)  rmsd_ref sampled + random       60 200  0.873  0.853  0.890
+all sampled temperatures (converged + not)  rmsd_ref sampled + random       80 200  0.865  0.843  0.884
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      100 200  0.914  0.883  0.939
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      120 200  0.894  0.875  0.919
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      140 200  0.879  0.848  0.900
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      160 200  0.807  0.789  0.832
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      180 200  0.787  0.764  0.807
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      200 200  0.777  0.751  0.806
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      220 200  0.775  0.749  0.792
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      240 200  0.827  0.805  0.845
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      260 200  0.848  0.830  0.864
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      280 200  0.848  0.830  0.864
+all sampled temperatures (converged + not)  rmsd_ref sampled + random      300 200  0.850  0.828  0.869
+
+Saved -> /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/uam_vs_rmsd/rho_vs_hd_merged.png
