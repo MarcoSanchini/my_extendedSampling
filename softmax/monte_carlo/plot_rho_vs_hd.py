@@ -51,7 +51,7 @@ def main():
 	ax.set_xlim(0, 324)
 	ax.set_xlabel("Hamming distance to the reference")
 	ax.set_ylabel("Spearman rho(U_am, RMSD)")
-	ax.set_title(f"rho(U_am, RMSD) in Hamming-distance bins of width {a.bin}, all sampled T pooled "
+	ax.set_title(f"rho(U_am, RMSD) in Hamming-distance bins of width {a.bin}, all sampled T pooled\n"
 		f"(n = {len(samp)}; bins with >= {a.min_n} frames; band = 95% CI)", loc="left", fontsize=8)
 	ax.legend(loc="upper left")
 	fig.savefig(a.out, dpi=200)
