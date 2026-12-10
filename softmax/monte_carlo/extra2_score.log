@@ -1,0 +1,85 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 208295.01it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 5177 frames, 0 already in energy_rmsd/extra2_scores.csv, 5177 to do; 5171 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/5177  0.1 min, 0.151 s/frame, 12.9 min left; T24.ref@11140: RMSD 2.44 TM 0.903 U_ce_ref 4.1538 E_ref 0.084
+# 100/5177  0.2 min, 0.146 s/frame, 12.3 min left; T24.ref@19549: RMSD 2.60 TM 0.889 U_ce_ref 4.3637 E_ref 0.107
+# 150/5177  0.4 min, 0.146 s/frame, 12.3 min left; T24.ref@27957: RMSD 2.21 TM 0.926 U_ce_ref 4.2874 E_ref 0.097
+# 200/5177  0.5 min, 0.145 s/frame, 12.0 min left; T24.ref@36366: RMSD 2.23 TM 0.925 U_ce_ref 4.4700 E_ref 0.107
+# 250/5177  0.6 min, 0.146 s/frame, 12.0 min left; T24.ref@44774: RMSD 2.24 TM 0.916 U_ce_ref 4.2147 E_ref 0.085
+# 300/5177  0.7 min, 0.145 s/frame, 11.8 min left; T24.ref@53183: RMSD 2.87 TM 0.868 U_ce_ref 4.2481 E_ref 0.125
+# 350/5177  0.8 min, 0.145 s/frame, 11.7 min left; T24.ref@61591: RMSD 2.31 TM 0.923 U_ce_ref 4.1207 E_ref 0.106
+# 400/5177  1.0 min, 0.145 s/frame, 11.5 min left; T32.ref@2900: RMSD 2.39 TM 0.912 U_ce_ref 4.2638 E_ref 0.109
+# 450/5177  1.1 min, 0.145 s/frame, 11.4 min left; T32.ref@21334: RMSD 2.60 TM 0.892 U_ce_ref 4.4119 E_ref 0.117
+# 500/5177  1.2 min, 0.145 s/frame, 11.3 min left; T32.ref@40136: RMSD 2.75 TM 0.882 U_ce_ref 4.4992 E_ref 0.098
+# 550/5177  1.3 min, 0.146 s/frame, 11.2 min left; T32.ref@58569: RMSD 2.76 TM 0.872 U_ce_ref 4.5776 E_ref 0.118
+# 600/5177  1.5 min, 0.145 s/frame, 11.1 min left; T32.ref@77003: RMSD 2.57 TM 0.893 U_ce_ref 4.4159 E_ref 0.102
+# 650/5177  1.6 min, 0.145 s/frame, 11.0 min left; T32.ref@95437: RMSD 2.57 TM 0.888 U_ce_ref 4.5584 E_ref 0.098
+# 700/5177  1.7 min, 0.145 s/frame, 10.8 min left; T32.ref@113870: RMSD 2.88 TM 0.869 U_ce_ref 4.6121 E_ref 0.122
+# 750/5177  1.8 min, 0.145 s/frame, 10.7 min left; T32.ref@132304: RMSD 2.78 TM 0.869 U_ce_ref 4.4220 E_ref 0.124
+# 800/5177  1.9 min, 0.145 s/frame, 10.6 min left; T48.ref@2344: RMSD 2.64 TM 0.893 U_ce_ref 4.7381 E_ref 0.153
+# 850/5177  2.1 min, 0.145 s/frame, 10.5 min left; T48.ref@20940: RMSD 3.13 TM 0.846 U_ce_ref 4.6533 E_ref 0.127
+# 900/5177  2.2 min, 0.145 s/frame, 10.3 min left; T48.ref@39537: RMSD 2.61 TM 0.895 U_ce_ref 4.7664 E_ref 0.129
+# 950/5177  2.3 min, 0.145 s/frame, 10.2 min left; T48.ref@58133: RMSD 3.65 TM 0.802 U_ce_ref 4.8942 E_ref 0.132
+# 1000/5177  2.4 min, 0.145 s/frame, 10.1 min left; T48.ref@76730: RMSD 2.66 TM 0.887 U_ce_ref 4.8021 E_ref 0.138
+# 1050/5177  2.5 min, 0.145 s/frame, 9.9 min left; T48.ref@95326: RMSD 2.14 TM 0.924 U_ce_ref 4.5372 E_ref 0.123
+# 1100/5177  2.7 min, 0.145 s/frame, 9.8 min left; T48.ref@113923: RMSD 2.47 TM 0.912 U_ce_ref 4.6834 E_ref 0.113
+# 1150/5177  2.8 min, 0.145 s/frame, 9.7 min left; T48.ref@132519: RMSD 3.24 TM 0.842 U_ce_ref 4.8586 E_ref 0.150
+# 1200/5177  2.9 min, 0.145 s/frame, 9.6 min left; T64.ref@4006: RMSD 2.62 TM 0.890 U_ce_ref 4.8219 E_ref 0.121
+# 1250/5177  3.0 min, 0.144 s/frame, 9.5 min left; T64.ref@22440: RMSD 2.72 TM 0.881 U_ce_ref 4.9316 E_ref 0.130
+# 1300/5177  3.1 min, 0.145 s/frame, 9.3 min left; T64.ref@41242: RMSD 3.02 TM 0.851 U_ce_ref 4.8553 E_ref 0.157
+# 1350/5177  3.3 min, 0.145 s/frame, 9.2 min left; T64.ref@59675: RMSD 3.10 TM 0.845 U_ce_ref 4.7589 E_ref 0.141
+# 1400/5177  3.4 min, 0.145 s/frame, 9.1 min left; T64.ref@78109: RMSD 3.23 TM 0.823 U_ce_ref 4.9820 E_ref 0.132
+# 1450/5177  3.5 min, 0.144 s/frame, 9.0 min left; T64.ref@96543: RMSD 2.93 TM 0.877 U_ce_ref 4.8857 E_ref 0.140
+# 1500/5177  3.6 min, 0.145 s/frame, 8.9 min left; T64.ref@114976: RMSD 3.93 TM 0.796 U_ce_ref 5.3208 E_ref 0.223
+# 1550/5177  3.7 min, 0.144 s/frame, 8.7 min left; T64.ref@133410: RMSD 3.57 TM 0.813 U_ce_ref 5.2624 E_ref 0.213
+# 1600/5177  3.9 min, 0.145 s/frame, 8.6 min left; T96.ref@5143: RMSD 2.58 TM 0.899 U_ce_ref 5.0102 E_ref 0.152
+# 1650/5177  4.0 min, 0.144 s/frame, 8.5 min left; T96.ref@42561: RMSD 2.87 TM 0.867 U_ce_ref 5.3150 E_ref 0.181
+# 1700/5177  4.1 min, 0.145 s/frame, 8.4 min left; T96.ref@79980: RMSD 3.08 TM 0.850 U_ce_ref 5.1015 E_ref 0.184
+# 1750/5177  4.2 min, 0.144 s/frame, 8.2 min left; T96.ref@117398: RMSD 3.61 TM 0.811 U_ce_ref 5.0902 E_ref 0.194
+# 1800/5177  4.3 min, 0.144 s/frame, 8.1 min left; T96.ref@154817: RMSD 2.65 TM 0.892 U_ce_ref 4.8417 E_ref 0.185
+# 1850/5177  4.5 min, 0.144 s/frame, 8.0 min left; T96.ref@192235: RMSD 3.42 TM 0.839 U_ce_ref 5.3603 E_ref 0.166
+# 1900/5177  4.6 min, 0.144 s/frame, 7.9 min left; T96.ref@229653: RMSD 2.78 TM 0.874 U_ce_ref 5.3078 E_ref 0.163
+# 1950/5177  4.7 min, 0.144 s/frame, 7.8 min left; T96.ref@267072: RMSD 2.72 TM 0.879 U_ce_ref 5.1414 E_ref 0.150
+# 2000/5177  4.8 min, 0.144 s/frame, 7.6 min left; T128.ref@5112: RMSD 3.49 TM 0.824 U_ce_ref 5.3148 E_ref 0.184
+# 2050/5177  4.9 min, 0.144 s/frame, 7.5 min left; T128.ref@23546: RMSD 3.13 TM 0.862 U_ce_ref 5.1372 E_ref 0.178
+# 2100/5177  5.0 min, 0.144 s/frame, 7.4 min left; T128.ref@42348: RMSD 3.59 TM 0.805 U_ce_ref 5.7837 E_ref 0.248
+# 2150/5177  5.2 min, 0.144 s/frame, 7.3 min left; T128.ref@60781: RMSD 3.36 TM 0.836 U_ce_ref 5.3961 E_ref 0.206
+# 2200/5177  5.3 min, 0.144 s/frame, 7.2 min left; T128.ref@79215: RMSD 4.10 TM 0.752 U_ce_ref 5.2753 E_ref 0.158
+# 2250/5177  5.4 min, 0.144 s/frame, 7.0 min left; T128.ref@97649: RMSD 3.54 TM 0.836 U_ce_ref 5.0886 E_ref 0.192
+# 2300/5177  5.5 min, 0.144 s/frame, 6.9 min left; T128.ref@116082: RMSD 3.50 TM 0.844 U_ce_ref 5.5162 E_ref 0.189
+# 2350/5177  5.6 min, 0.144 s/frame, 6.8 min left; T128.ref@134516: RMSD 3.25 TM 0.835 U_ce_ref 5.2535 E_ref 0.161
+# 2400/5177  5.8 min, 0.144 s/frame, 6.7 min left; T192.ref@3666: RMSD 3.83 TM 0.792 U_ce_ref 5.6685 E_ref 0.246
+# 2450/5177  5.9 min, 0.144 s/frame, 6.5 min left; T192.ref@14707: RMSD 4.09 TM 0.815 U_ce_ref 5.9834 E_ref 0.317
+# 2500/5177  6.0 min, 0.144 s/frame, 6.4 min left; T192.ref@25747: RMSD 4.49 TM 0.721 U_ce_ref 5.6212 E_ref 0.208
+# 2550/5177  6.1 min, 0.144 s/frame, 6.3 min left; T192.ref@36787: RMSD 3.48 TM 0.830 U_ce_ref 5.8144 E_ref 0.276
+# 2600/5177  6.2 min, 0.144 s/frame, 6.2 min left; T192.ref@47827: RMSD 3.21 TM 0.849 U_ce_ref 5.7893 E_ref 0.216
+# 2650/5177  6.4 min, 0.144 s/frame, 6.1 min left; T192.ref@58867: RMSD 3.68 TM 0.805 U_ce_ref 5.9435 E_ref 0.247
+# 2700/5177  6.5 min, 0.144 s/frame, 5.9 min left; T192.ref@69907: RMSD 3.72 TM 0.819 U_ce_ref 5.7165 E_ref 0.247
+# 2750/5177  6.6 min, 0.144 s/frame, 5.8 min left; T192.ref@80947: RMSD 3.88 TM 0.796 U_ce_ref 5.8456 E_ref 0.305
+# 2800/5177  6.7 min, 0.144 s/frame, 5.7 min left; T316.ref@8707: RMSD 4.53 TM 0.741 U_ce_ref 6.3913 E_ref 0.307
+# 2850/5177  6.8 min, 0.144 s/frame, 5.6 min left; T316.ref@17078: RMSD 4.77 TM 0.703 U_ce_ref 6.2642 E_ref 0.379
+# 2900/5177  7.0 min, 0.144 s/frame, 5.5 min left; T316.ref@25449: RMSD 3.88 TM 0.790 U_ce_ref 5.9576 E_ref 0.262
+# 2950/5177  7.1 min, 0.144 s/frame, 5.3 min left; T316.ref@33820: RMSD 5.58 TM 0.663 U_ce_ref 6.6820 E_ref 0.368
+# 3000/5177  7.2 min, 0.144 s/frame, 5.2 min left; T316.ref@42190: RMSD 4.94 TM 0.705 U_ce_ref 6.2802 E_ref 0.347
+# 3050/5177  7.3 min, 0.144 s/frame, 5.1 min left; T316.ref@50561: RMSD 4.97 TM 0.728 U_ce_ref 6.1731 E_ref 0.321
+# 3100/5177  7.4 min, 0.144 s/frame, 5.0 min left; T316.ref@58932: RMSD 4.52 TM 0.766 U_ce_ref 6.1604 E_ref 0.326
+# 3150/5177  7.6 min, 0.144 s/frame, 4.9 min left; T316.ref@67303: RMSD 5.17 TM 0.734 U_ce_ref 6.4072 E_ref 0.365
+# 3200/5177  7.7 min, 0.144 s/frame, 4.7 min left; T500.ref@12546: RMSD 5.76 TM 0.669 U_ce_ref 6.6457 E_ref 0.443
+# 3250/5177  7.8 min, 0.144 s/frame, 4.6 min left; T500.ref@59777: RMSD 8.55 TM 0.620 U_ce_ref 7.2002 E_ref 0.520
+# 3300/5177  7.9 min, 0.144 s/frame, 4.5 min left; T500.ref@107007: RMSD 5.72 TM 0.700 U_ce_ref 6.6786 E_ref 0.378
+# 3350/5177  8.0 min, 0.144 s/frame, 4.4 min left; T500.ref@154238: RMSD 5.11 TM 0.702 U_ce_ref 6.9029 E_ref 0.418
+# 3400/5177  8.2 min, 0.144 s/frame, 4.3 min left; T500.ref@201468: RMSD 8.31 TM 0.466 U_ce_ref 6.6106 E_ref 0.356
+# 3450/5177  8.3 min, 0.144 s/frame, 4.2 min left; T500.ref@248699: RMSD 6.05 TM 0.619 U_ce_ref 6.4608 E_ref 0.387
+# 3500/5177  8.4 min, 0.144 s/frame, 4.0 min left; T500.ref@295930: RMSD 5.48 TM 0.669 U_ce_ref 6.9983 E_ref 0.448
+# 3550/5177  8.5 min, 0.144 s/frame, 3.9 min left; T500.ref@343160: RMSD 4.60 TM 0.771 U_ce_ref 6.3097 E_ref 0.371
+# 3600/5177  8.7 min, 0.144 s/frame, 3.8 min left; T700.ref@9451: RMSD 7.98 TM 0.551 U_ce_ref 7.3179 E_ref 0.586
