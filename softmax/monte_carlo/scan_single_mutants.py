@@ -195,6 +195,14 @@ def main():
 			"the largest disagreement with the batched path. Forced on whenever --batch > 1, since that is the "
 			"only warning that the batched numbers are not the sampler's")
 	ap.add_argument("--restart", action="store_true", help="ignore an existing --out and scan everything again")
+	ap.add_argument("--from-seq",
+		help="FILE holding ONE sequence (the last non-comment line, as run_nsites.py --start reads it): "
+			"mutate THAT background instead of the reference. U_am is still measured against the "
+			"reference -- only the sequence being mutated changes -- so the output's dU is "
+			"U_am(background with this substitution) - U_am(background), i.e. exactly the dU a Monte "
+			"Carlo move would see at that state. With the reference as background it reproduces the "
+			"ordinary scan, because U_am(reference) = 0. Use it to measure how far the move-level dU "
+			"drifts from the reference's own 324x19 table, which is what an additive surrogate assumes.")
 	ap.add_argument("--structure-ce", action="store_true",
 		help="also compute U_structure_ce for every mutant (lambda_structure_ce = 1): the cross-entropy of the "
 			"predicted structure-token distribution against the reference's own structure tokens. This is the "
@@ -205,6 +213,12 @@ def main():
 
 	ref_name, ref_seq = get_reference(args.ref)
 	L = len(ref_seq)
+	bg_seq = ref_seq
+	if args.from_seq:
+		lines = [ln.strip() for ln in open(args.from_seq) if ln.strip() and not ln.startswith("#")]
+		bg_seq = lines[-1]
+		if len(bg_seq) != L:
+			raise SystemExit(f"--from-seq {args.from_seq}: length {len(bg_seq)} but reference {args.ref} is {L}")
 	device = torch.device(args.device if torch.cuda.is_available() else "cpu")
 	vocab = C.SEQUENCE_USED_VOCAB
 
@@ -229,6 +243,18 @@ def main():
 	floor = compute_U_am(again.to(ref_am.device), ref_am).item()
 	print(f"# U_am(ref, ref) = {compute_U_am(ref_am, ref_am).item():.3e}   "
 		f"noise floor (same sequence twice) = {floor:.3e}", flush=True)
+
+	# The background's own energy. 0 when the background IS the reference, which is why the
+	# ordinary scan can write dU = U; off the reference it must be subtracted, and it is large.
+	U_bg = 0.0
+	if args.from_seq:
+		e_bg = ExtendedProtein(sequence=bg_seq, requires_grad=False, device=device)
+		e_bg.expand()
+		U_bg = float(compute_U_am(sampler.model.predict_attention(sequence_probs=e_bg.get_probs()), ref_am).item())
+		hd = sum(x != y for x, y in zip(ref_seq, bg_seq))
+		print(f"# background from {args.from_seq}: Hd {hd} from the reference, U_am(background) = {U_bg:.4f}. "
+			f"Every dU below is U_am(background + substitution) - U_am(background) and MAY BE NEGATIVE.",
+			flush=True)
 
 	# U_structure_ce, when asked for. Two things make it unlike U_am and both are
 	# traps worth stating in the output rather than in a comment:
@@ -289,9 +315,9 @@ def main():
 			"the first site below says whether that still holds. --batch 1 is the exact path.", flush=True)
 	with open(args.out, "a") as out:
 		for s in todo:
-			cur = ref_seq[s]
+			cur = bg_seq[s]
 			cand_idx = sampler._competition_indices(vocab.index(cur)).tolist()
-			seqs = [ref_seq[:s] + vocab[j] + ref_seq[s + 1:] for j in cand_idx]
+			seqs = [bg_seq[:s] + vocab[j] + bg_seq[s + 1:] for j in cand_idx]
 			dU, ce = [], []
 			i = 0
 			while i < len(seqs):
@@ -316,6 +342,7 @@ def main():
 					print(f"# out of memory, batch -> {batch}", flush=True)
 					continue
 				i += len(chunk)
+			dU = [v - U_bg for v in dU]
 			if args.structure_ce:
 				for j, u, c in zip(cand_idx, dU, ce):
 					out.write(f"{s},{cur},{vocab[j]},{u:.6f},{c:.6f},{c - U_ce_ref:+.6f}\n")
