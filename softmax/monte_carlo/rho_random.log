@@ -1,0 +1,44 @@
+nohup: ignoring input
+hot sweep: kept 1412 of 2000 frames past each chain's plateau
+extra: 1300 frames from /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/extra_scores.csv
+extra: 3800 frames from /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/extra2_scores.csv
+
+sampled only
+ lo_edge  hi_edge    n    rho  ci_lo  ci_hi
+       0       20  260 -0.088 -0.222  0.039
+      20       40  309 -0.181 -0.296 -0.072
+      40       60  339  0.012 -0.140  0.185
+      60       80  348 -0.023 -0.127  0.082
+      80      100  269  0.083 -0.065  0.194
+     100      120  144 -0.297 -0.467 -0.093
+     120      140  394 -0.124 -0.278 -0.041
+     140      160   95  0.153 -0.002  0.256
+     160      180  441 -0.120 -0.243 -0.000
+     180      200  453  0.073 -0.069  0.164
+     200      220  780  0.273  0.168  0.358
+     220      240  409  0.157  0.055  0.258
+     240      260  861  0.296  0.231  0.376
+     260      280 2296  0.644  0.619  0.667
+     280      300 2283  0.906  0.898  0.914
+     300      320  318  0.816  0.768  0.854
+
+sampled + random
+ lo_edge  hi_edge    n    rho  ci_lo  ci_hi
+       0       20  280 -0.030 -0.165  0.099
+      20       40  329 -0.078 -0.191  0.053
+      40       60  359  0.168  0.041  0.305
+      60       80  348 -0.023 -0.129  0.104
+      80      100  269  0.083 -0.055  0.205
+     100      120  224  0.651  0.604  0.700
+     120      140  474  0.354  0.258  0.399
+     140      160  155  0.791  0.759  0.822
+     160      180  441 -0.120 -0.236 -0.017
+     180      200  453  0.073 -0.060  0.161
+     200      220  800  0.327  0.243  0.413
+     220      240  409  0.157  0.057  0.255
+     240      260  881  0.343  0.278  0.407
+     260      280 2296  0.644  0.617  0.671
+     280      300 2308  0.909  0.902  0.917
+     300      320  846  0.845  0.830  0.862
+
+Saved -> /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/uam_vs_rmsd/rho_vs_hd_random_rmsd_xtal.png

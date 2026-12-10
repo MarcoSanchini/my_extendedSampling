@@ -83,3 +83,37 @@ nohup: ignoring input
 # 3500/5177  8.4 min, 0.144 s/frame, 4.0 min left; T500.ref@295930: RMSD 5.48 TM 0.669 U_ce_ref 6.9983 E_ref 0.448
 # 3550/5177  8.5 min, 0.144 s/frame, 3.9 min left; T500.ref@343160: RMSD 4.60 TM 0.771 U_ce_ref 6.3097 E_ref 0.371
 # 3600/5177  8.7 min, 0.144 s/frame, 3.8 min left; T700.ref@9451: RMSD 7.98 TM 0.551 U_ce_ref 7.3179 E_ref 0.586
+# 3650/5177  8.8 min, 0.144 s/frame, 3.7 min left; T700.ref@22408: RMSD 11.05 TM 0.444 U_ce_ref 7.0427 E_ref 0.462
+# 3700/5177  8.9 min, 0.144 s/frame, 3.6 min left; T700.ref@35365: RMSD 7.01 TM 0.591 U_ce_ref 7.1535 E_ref 0.555
+# 3750/5177  9.0 min, 0.145 s/frame, 3.4 min left; T700.ref@48323: RMSD 9.88 TM 0.573 U_ce_ref 7.0457 E_ref 0.584
+# 3800/5177  9.2 min, 0.145 s/frame, 3.3 min left; T700.ref@61280: RMSD 17.61 TM 0.213 U_ce_ref 8.2531 E_ref 0.694
+# 3850/5177  9.3 min, 0.145 s/frame, 3.2 min left; T700.ref@74238: RMSD 6.97 TM 0.599 U_ce_ref 7.2996 E_ref 0.520
+# 3900/5177  9.4 min, 0.145 s/frame, 3.1 min left; T700.ref@87195: RMSD 9.62 TM 0.409 U_ce_ref 6.9408 E_ref 0.527
+# 3950/5177  9.5 min, 0.145 s/frame, 3.0 min left; T700.ref@100152: RMSD 10.50 TM 0.522 U_ce_ref 7.5789 E_ref 0.594
+# 4000/5177  9.6 min, 0.145 s/frame, 2.8 min left; T1000.ref@12198: RMSD 19.82 TM 0.231 U_ce_ref 7.9918 E_ref 0.723
+# 4050/5177  9.8 min, 0.145 s/frame, 2.7 min left; T1000.ref@14692: RMSD 17.78 TM 0.229 U_ce_ref 7.7818 E_ref 0.726
+# 4100/5177  9.9 min, 0.145 s/frame, 2.6 min left; T1000.ref@17186: RMSD 15.70 TM 0.268 U_ce_ref 7.8674 E_ref 0.687
+# 4150/5177  10.0 min, 0.145 s/frame, 2.5 min left; T1000.ref@19680: RMSD 17.19 TM 0.205 U_ce_ref 7.5886 E_ref 0.651
+# 4200/5177  10.1 min, 0.145 s/frame, 2.4 min left; T1000.ref@22173: RMSD 19.89 TM 0.172 U_ce_ref 8.1785 E_ref 0.653
+# 4250/5177  10.3 min, 0.145 s/frame, 2.2 min left; T1000.ref@24717: RMSD 22.97 TM 0.123 U_ce_ref 8.2677 E_ref 0.676
+# 4300/5177  10.4 min, 0.145 s/frame, 2.1 min left; T1000.ref@27211: RMSD 16.87 TM 0.320 U_ce_ref 8.0475 E_ref 0.757
+# 4350/5177  10.5 min, 0.145 s/frame, 2.0 min left; T1000.ref@29705: RMSD 10.09 TM 0.370 U_ce_ref 7.4739 E_ref 0.547
+# 4400/5177  10.6 min, 0.145 s/frame, 1.9 min left; T2.5@113123: RMSD 2.02 TM 0.941 U_ce_ref 2.7203 E_ref 0.045
+# 4450/5177  10.7 min, 0.145 s/frame, 1.8 min left; T2.5@116632: RMSD 1.93 TM 0.946 U_ce_ref 2.6894 E_ref 0.027
+# 4500/5177  10.9 min, 0.145 s/frame, 1.6 min left; T2.5@120140: RMSD 1.99 TM 0.940 U_ce_ref 2.6373 E_ref 0.034
+# 4550/5177  11.0 min, 0.145 s/frame, 1.5 min left; T2.5@123649: RMSD 2.00 TM 0.939 U_ce_ref 2.6523 E_ref 0.040
+# 4600/5177  11.1 min, 0.145 s/frame, 1.4 min left; T2.5@127158: RMSD 2.12 TM 0.937 U_ce_ref 2.6854 E_ref 0.051
+# 4650/5177  11.2 min, 0.145 s/frame, 1.3 min left; T2.5@130667: RMSD 2.08 TM 0.933 U_ce_ref 2.6813 E_ref 0.037
+# 4700/5177  11.3 min, 0.145 s/frame, 1.2 min left; T2.5@134175: RMSD 2.03 TM 0.938 U_ce_ref 2.7567 E_ref 0.037
+# 4750/5177  11.5 min, 0.145 s/frame, 1.0 min left; T2.5@137684: RMSD 2.00 TM 0.940 U_ce_ref 2.6071 E_ref 0.031
+# 4800/5177  11.6 min, 0.145 s/frame, 0.9 min left; T7@97203: RMSD 2.22 TM 0.923 U_ce_ref 3.4601 E_ref 0.081
+# 4850/5177  11.7 min, 0.145 s/frame, 0.8 min left; T7@100211: RMSD 2.52 TM 0.898 U_ce_ref 3.6206 E_ref 0.066
+# 4900/5177  11.8 min, 0.145 s/frame, 0.7 min left; T7@103218: RMSD 2.18 TM 0.933 U_ce_ref 3.4864 E_ref 0.063
+# 4950/5177  11.9 min, 0.145 s/frame, 0.5 min left; T7@106226: RMSD 2.47 TM 0.896 U_ce_ref 3.4137 E_ref 0.069
+# 5000/5177  12.1 min, 0.145 s/frame, 0.4 min left; T7@109233: RMSD 2.27 TM 0.916 U_ce_ref 3.5384 E_ref 0.061
+# 5050/5177  12.2 min, 0.145 s/frame, 0.3 min left; T7@112241: RMSD 2.19 TM 0.923 U_ce_ref 3.5012 E_ref 0.072
+# 5100/5177  12.3 min, 0.145 s/frame, 0.2 min left; T7@115248: RMSD 2.14 TM 0.929 U_ce_ref 3.4073 E_ref 0.059
+# 5150/5177  12.4 min, 0.145 s/frame, 0.1 min left; T7@118256: RMSD 2.13 TM 0.929 U_ce_ref 3.4102 E_ref 0.068
+# 5177/5177  12.5 min, 0.145 s/frame, 0.0 min left; T7@119940: RMSD 2.16 TM 0.929 U_ce_ref 3.4780 E_ref 0.071
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/extra2_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/extra2_scores.csv
