@@ -1,0 +1,41 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 26902.24it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 1300 frames, 0 already in energy_rmsd/extra_scores.csv, 1300 to do; 1300 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/1300  0.2 min, 0.216 s/frame, 4.5 min left; T2.hom@797980: RMSD 1.99 TM 0.939 U_ce_ref 2.6414 E_ref 0.042
+# 100/1300  0.4 min, 0.214 s/frame, 4.3 min left; T2.hom@1000000: RMSD 1.94 TM 0.945 U_ce_ref 2.6269 E_ref 0.035
+# 150/1300  0.5 min, 0.213 s/frame, 4.1 min left; T3.hom@239394: RMSD 2.18 TM 0.931 U_ce_ref 2.7347 E_ref 0.041
+# 200/1300  0.7 min, 0.213 s/frame, 3.9 min left; T3.hom@300000: RMSD 2.01 TM 0.938 U_ce_ref 2.8874 E_ref 0.046
+# 250/1300  0.9 min, 0.213 s/frame, 3.7 min left; T4.hom@239394: RMSD 2.13 TM 0.936 U_ce_ref 3.0438 E_ref 0.051
+# 300/1300  1.1 min, 0.213 s/frame, 3.5 min left; T4.hom@300000: RMSD 2.10 TM 0.934 U_ce_ref 3.0435 E_ref 0.063
+# 350/1300  1.2 min, 0.213 s/frame, 3.4 min left; T6.hom@119697: RMSD 2.03 TM 0.938 U_ce_ref 3.3253 E_ref 0.058
+# 400/1300  1.4 min, 0.212 s/frame, 3.2 min left; T6.hom@150000: RMSD 2.19 TM 0.926 U_ce_ref 3.3549 E_ref 0.071
+# 450/1300  1.6 min, 0.211 s/frame, 3.0 min left; T8.hom@119697: RMSD 2.03 TM 0.935 U_ce_ref 3.4503 E_ref 0.060
+# 500/1300  1.8 min, 0.211 s/frame, 2.8 min left; T8.hom@150000: RMSD 2.63 TM 0.888 U_ce_ref 3.5333 E_ref 0.075
+# 550/1300  1.9 min, 0.211 s/frame, 2.6 min left; T16.hom@119697: RMSD 2.49 TM 0.904 U_ce_ref 4.1870 E_ref 0.101
+# 600/1300  2.1 min, 0.211 s/frame, 2.5 min left; T16.hom@150000: RMSD 2.58 TM 0.890 U_ce_ref 4.1597 E_ref 0.091
+# 650/1300  2.3 min, 0.212 s/frame, 2.3 min left; T24.hom@119697: RMSD 2.22 TM 0.925 U_ce_ref 4.1946 E_ref 0.079
+# 700/1300  2.5 min, 0.212 s/frame, 2.1 min left; T24.hom@150000: RMSD 2.88 TM 0.858 U_ce_ref 4.2476 E_ref 0.106
+# 750/1300  2.6 min, 0.212 s/frame, 1.9 min left; T32.hom@119697: RMSD 2.49 TM 0.913 U_ce_ref 4.5219 E_ref 0.100
+# 800/1300  2.8 min, 0.212 s/frame, 1.8 min left; T32.hom@150000: RMSD 2.61 TM 0.890 U_ce_ref 4.4382 E_ref 0.093
+# 850/1300  3.0 min, 0.212 s/frame, 1.6 min left; T48.hom@119697: RMSD 2.53 TM 0.902 U_ce_ref 4.8715 E_ref 0.124
+# 900/1300  3.2 min, 0.211 s/frame, 1.4 min left; T48.hom@150000: RMSD 2.50 TM 0.911 U_ce_ref 4.6734 E_ref 0.133
+# 950/1300  3.3 min, 0.211 s/frame, 1.2 min left; T64.hom@119697: RMSD 2.76 TM 0.884 U_ce_ref 5.0210 E_ref 0.145
+# 1000/1300  3.5 min, 0.211 s/frame, 1.1 min left; T64.hom@150000: RMSD 2.94 TM 0.860 U_ce_ref 4.7315 E_ref 0.128
+# 1050/1300  3.7 min, 0.211 s/frame, 0.9 min left; T700.ref@65556: RMSD 8.04 TM 0.563 U_ce_ref 7.5235 E_ref 0.558
+# 1100/1300  3.9 min, 0.211 s/frame, 0.7 min left; T700.ref@110000: RMSD 7.94 TM 0.592 U_ce_ref 7.0794 E_ref 0.463
+# 1150/1300  4.1 min, 0.211 s/frame, 0.5 min left; T700.rnd@17879: RMSD 24.99 TM 0.114 U_ce_ref 8.9368 E_ref 0.696
+# 1200/1300  4.2 min, 0.211 s/frame, 0.4 min left; T700.rnd@30000: RMSD 24.52 TM 0.115 U_ce_ref 8.9145 E_ref 0.719
+# 1250/1300  4.4 min, 0.211 s/frame, 0.2 min left; T1.late@646970: RMSD 2.01 TM 0.940 U_ce_ref 2.4538 E_ref 0.023
+# 1300/1300  4.6 min, 0.211 s/frame, 0.0 min left; T1.late@700000: RMSD 1.96 TM 0.942 U_ce_ref 2.4440 E_ref 0.023
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/extra_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/extra_scores.csv
