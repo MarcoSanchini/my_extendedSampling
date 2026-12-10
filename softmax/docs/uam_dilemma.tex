@@ -410,51 +410,180 @@ it?} Concretely: their percentile within the ensemble at matched Hamming distanc
 99.7--100\%, which is a failure. The test costs one scoring run and should appear in the thesis
 as a criterion.
 
-\section{Experiments proposed}
+\section{Experiments: results}
 \label{sec:experiments}
 
-Three GPU jobs, about twelve minutes of card time in total. The frame files for A and B are
-written and pushed; the code change for C is in. All run from \texttt{softmax/monte\_carlo}
-after \texttt{git pull}.
+All three jobs ran on astaroth on 2026-12-10 and are analysed by
+\texttt{monte\_carlo/analyse\_experiments\_abc.py} (outputs in
+\texttt{energy\_rmsd/uam\_vs\_rmsd/A\_naturals.csv}, \texttt{B\_blocks.csv},
+\texttt{C\_background.csv}, \texttt{additivity\_within\_T.csv}).
 
-\paragraph{A. The natural-homologue curve: 127 homologues, $H_d$ 2 to 175 ($\sim$1 min).}
-Twelve homologues per 10-wide Hamming band, mined from the family alignment, turning
-Table~\ref{tab:homologues} into a curve. This is the figure that answers the supervisor
-directly.
-{\small\begin{verbatim}
-nohup python -u energy_vs_rmsd.py score --ref pten_1d5r \
-    --frames energy_rmsd/natural_frames.tsv \
-    --out energy_rmsd/natural_scores.csv --recheck-am 200 > natural_score.log 2>&1 &
-\end{verbatim}}
-\noindent
-\texttt{--recheck-am 200} is required: these sequences carry no logged $U$, so $\Uam$ has to be
-computed rather than copied.
+\subsection{A. The natural-homologue curve, 127 homologues}
+\label{sec:expA}
 
-\paragraph{B. Block against scattered divergence: 300 sequences ($\sim$1 min).} Tests H3.
-Twenty-five scattered and twenty-five block-clustered random mutants at each of
-$N=25,50,75,100,150,200$, same mutation counts, same draw.
-{\small\begin{verbatim}
-nohup python -u energy_vs_rmsd.py score --ref pten_1d5r \
-    --frames energy_rmsd/block_frames.tsv \
-    --out energy_rmsd/block_scores.csv --recheck-am 300 > block_score.log 2>&1 &
-\end{verbatim}}
+Table~\ref{tab:natcurve} replaces Table~\ref{tab:homologues}'s eight sequences with 127, in
+20-wide Hamming bands out to $H_d=175$. Every homologue folds: median CA RMSD to the crystal
+2.07--2.49\,\AA\ in every band, only 5 of 127 above 3\,\AA, pLDDT 71--89.
 
-\paragraph{C. Does the additive surrogate survive at move level? ($\sim$10 min).}
-\texttt{scan\_single\_mutants.py} now takes \texttt{--from-seq}: it scans the nineteen
-substitutions of every site from an equilibrated background instead of the reference, while
-still measuring $\Uam$ against the reference, so the output is the $\mathrm{d}U$ a Monte Carlo
-move would actually see, and it may be negative.
+\begin{table}[htbp]
+\centering
+\caption{127 natural PTEN homologues against the sampler's own ensemble and against random
+mutants at matched $H_d$. Energies are band medians. The percentile columns are the homologues'
+median $\Uam$ in the percentile scale of each comparison set in that band.}
+\label{tab:natcurve}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$H_d$ band & $n$ & nat $\Uam$ & samp.\ $\Uam$ & rand.\ $\Uam$ & pct vs samp. & pct vs rand. & RMSD (\AA) \\
+\midrule
+0--20    & 17 & 515  & 48   & 480   & 94.2  & 49.6 & 2.12 \\
+20--40   & 24 & 784  & 65   & 1801  & 100.0 & 28.6 & 2.18 \\
+40--60   & 21 & 2251 & 156  & 4263  & 100.0 & 22.2 & 2.33 \\
+60--80   & 3  & 8116 & 284  & 8274  & 100.0 & 52.8 & 2.47 \\
+80--100  & 3  & 1420 & 425  & 17144 & 100.0 & 0.0  & 2.07 \\
+100--120 & 14 & 2296 & 480  & 27011 & 100.0 & 0.0  & 2.24 \\
+120--140 & 14 & 2372 & 667  & 49410 & 100.0 & 0.0  & 2.24 \\
+140--160 & 18 & 3333 & 866  & 68940 & 100.0 & 0.0  & 2.32 \\
+160--180 & 13 & 4332 & 1006 & 71179 & 100.0 & 0.0  & 2.49 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The indictment holds, on 127 sequences.} From $H_d=20$ up the natural homologues sit
+at the \emph{100th} percentile of the sampler's own frames at matched $H_d$ -- not one sampled
+frame in any band is as expensive as the median homologue -- and the gap is a factor of 3 to 12
+in the median. Caveat~1 of \S\ref{sec:caveats} is discharged: this is no longer eight
+sequences. Among the homologues themselves $\rho(H_d,\Uam)=+0.726$, so $\Uam$ does order them
+by divergence; it simply places all of them far above where its own Boltzmann measure puts
+sequences of that divergence.
+
+\paragraph{The new result: $\Uam$ separates natural from random only once the fold is gone.}
+The \emph{pct vs random} column was not in the plan and is the most informative number in the
+table. Above $H_d\approx80$ the naturals sit at the 0th percentile of random mutants: $\Uam$
+separates them perfectly. Below $H_d\approx60$ they sit at the 22nd--53rd percentile, i.e.\ at
+chance. The crossover coincides with the random-mutant folding collapse ($N_{50}=55$
+substitutions, \S\ref{sec:fold}). So in the band where random mutants \emph{still fold}, $\Uam$
+cannot tell a functional homologue from an arbitrary mutant; all of its discriminating power
+against random sequence is power against unfolding. That is exactly the shape expected of a
+foldability restraint, and it is the sharpest statement of the supervisor's point available in
+these data: $\Uam$ is a fold detector, not a fitness.
+
+\subsection{B. Block against scattered divergence: H3 holds, and it vindicates the energy}
+\label{sec:expB}
+
+\begin{table}[htbp]
+\centering
+\caption{Twenty-five scattered and twenty-five block-clustered random mutants (blocks of ten) at
+each mutation count $N$. Medians; AUC is the probability that a blocked sequence scores higher
+than a scattered one at the same $N$.}
+\label{tab:blocks}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+$N$ & scat $\Uam$ & blk $\Uam$ & ratio & scat RMSD & blk RMSD & scat pLDDT & blk pLDDT & AUC$_{\Uam}$ & AUC$_{\mathrm{RMSD}}$ \\
+\midrule
+25  & 1287  & 2771  & 2.15 & 2.12  & 2.25  & 86.1 & 83.3 & 0.781 & 0.742 \\
+50  & 4047  & 10150 & 2.51 & 2.30  & 3.44  & 82.5 & 77.1 & 0.813 & 0.851 \\
+75  & 11029 & 12738 & 1.16 & 3.73  & 4.40  & 75.6 & 71.4 & 0.630 & 0.608 \\
+100 & 26140 & 24138 & 0.92 & 8.56  & 7.58  & 62.0 & 59.6 & 0.451 & 0.446 \\
+150 & 63614 & 51094 & 0.80 & 18.95 & 19.18 & 35.9 & 43.5 & 0.381 & 0.515 \\
+200 & 73260 & 66016 & 0.90 & 22.92 & 21.75 & 31.1 & 33.6 & 0.272 & 0.328 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H3 is confirmed where it was stated: at $N=25$ and $50$, clustered substitutions cost
+2.2--2.5$\times$ more in $\Uam$ than the same number scattered, AUC 0.78 and 0.81. Above
+$N=75$ the effect reverses and then vanishes, which is a saturation artefact -- both sets are
+unfolded and $\Uam$ is near its ceiling.
+
+\textbf{But the structure agrees with the energy, so this is not a bias.} At $N=50$ the blocked
+mutants decode to 3.44\,\AA\ against the scattered set's 2.30\,\AA, with pLDDT 77.1 against
+82.5, and AUC$_{\mathrm{RMSD}}=0.851$ -- the decode discriminates clustering slightly
+\emph{better} than the energy does. Clustered divergence really is more destructive at fixed
+mutation count. H3 therefore has to be restated: $\Uam$ punishes clustering, and it is right to.
+This also partly excuses the three fish homologues of \S\ref{sec:homologues}, whose divergence
+comes in contiguous runs of 11--20 residues: their high energies are not purely an artefact of
+the energy's form.
+
+\subsection{C. Move-level additivity: ran, but from the wrong background}
+\label{sec:expC}
+
+The scan completed (6157 rows) and the comparison against the reference-background table is
+flat: over the 6093 substitutions the two tables share, Spearman $\rho=+0.152$ pooled,
+$+0.186$ within site, $+0.158$ averaged per site. Of the background table's $\mathrm{d}U$
+values 54\% are \emph{negative}, against none in the reference table.
+
+\textbf{This does not yet decide the question, because the background used was not an
+equilibrated sampler state.} The command in the plan pointed at
+\texttt{pten1d5r\_study/alt\_start/start\_near63.txt}, which is the \emph{Electrophorus
+homologue} -- $H_d=63$ with $\Uam=8116$, i.e.\ the 100th-percentile outlier of
+Table~\ref{tab:natcurve}, where the sampler's own median at that $H_d$ is 284. From a state
+thirty times too high in energy, half of all single substitutions go downhill, and the scan is
+measuring the relaxation of an outlier rather than the local structure of the sampled basin.
+The rerun needs a typical frame; three have been written from the equilibrated chains and
+pushed:
 {\small\begin{verbatim}
 nohup python -u scan_single_mutants.py --ref pten_1d5r --batch 1 \
-    --from-seq pten1d5r_study/alt_start/start_near63.txt \
-    --out pten_natural/pten_single_mutants_fromT2.csv > scan_fromT2.log 2>&1 &
+    --from-seq pten1d5r_study/equil_frames/start_T2_typical.txt \
+    --out pten_natural/pten_single_mutants_fromT2eq.csv > scan_fromT2eq.log 2>&1 &
 \end{verbatim}}
 \noindent
-If the rank agreement with the reference's own table is high, the GPU-free sampler of
-\S\ref{sec:additivity} is on and worth a week of the thesis. If it is low, the epistasis has
-been measured and the expensive sampler is justified, which is also a result.
+(\texttt{start\_T2\_typical.txt}: $H_d=80$, $\Uam=306$; also \texttt{start\_T3\_typical.txt}
+$H_d=130$, $\Uam=647$ and \texttt{start\_T8\_typical.txt} $H_d=233$, $\Uam=1954$. Each is the
+median-energy frame of its chain's post-$t_{\mathrm{eq}}$ window.)
 
-Order: A answers the supervisor, C decides a large methodological question, B explains a detail.
+\subsection{The honest additivity column, all 22 temperatures}
+\label{sec:additivity-withinT}
+
+The same analysis recomputed the state-level additivity of \S\ref{sec:additivity} inside each
+single temperature, with $H_d$ partialled out -- the column to quote, since the pooled $+0.993$
+rides on the Hamming spread.
+
+\begin{table}[htbp]
+\centering
+\caption{$\rho(U_{\mathrm{add}},\Uam)$ within one temperature, raw and with the rank of $H_d$
+partialled out, and the epistasis ratio $\Uam/U_{\mathrm{add}}$.}
+\label{tab:addT}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$T$ & $n$ & $\rho$ & $\rho$ given $H_d$ & ratio \\
+\midrule
+1   & 500 & 0.92 & 0.82 & 0.40 \\
+1.5 & 400 & 0.91 & 0.63 & 0.40 \\
+2   & 500 & 0.92 & 0.62 & 0.40 \\
+2.5 & 596 & 0.64 & 0.41 & 0.38 \\
+3   & 500 & 0.79 & 0.49 & 0.38 \\
+4   & 500 & 0.75 & 0.56 & 0.35 \\
+5   & 400 & 0.48 & 0.17 & 0.35 \\
+6   & 500 & 0.53 & 0.41 & 0.33 \\
+7   & 596 & 0.44 & 0.06 & 0.35 \\
+8   & 500 & 0.43 & 0.24 & 0.36 \\
+16  & 699 & 0.67 & 0.46 & 0.42 \\
+24  & 598 & 0.60 & 0.47 & 0.47 \\
+32  & 617 & 0.64 & 0.44 & 0.52 \\
+48  & 518 & 0.46 & 0.33 & 0.57 \\
+64  & 518 & 0.47 & 0.41 & 0.62 \\
+96  & 468 & 0.46 & 0.38 & 0.73 \\
+128 & 597 & 0.62 & 0.42 & 0.84 \\
+192 & 511 & 0.31 & 0.23 & 0.99 \\
+316 & 598 & 0.56 & 0.27 & 1.29 \\
+500 & 501 & 0.56 & 0.34 & 1.70 \\
+700 & 599 & 0.42 & 0.33 & 2.01 \\
+1000& 597 & 0.37 & 0.28 & 2.68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cold end is where a GPU-free sampler would live and it is the strong end: $+0.82$, $+0.63$,
+$+0.62$ at $T=1$, $1.5$, $2$ with $H_d$ removed. The ratio is the cleaner signal -- flat at
+$0.33$--$0.42$ through the whole folded ladder up to $T=16$, then climbing monotonically through
+unity near $T=192$ to $2.68$ at $T=1000$. The sub-unit ratio in the folded regime is
+\emph{sub}-additive (the whole costs less than the sum of its parts, i.e.\ the single-mutant
+table over-counts), and the crossing of unity is where cooperative collapse takes over. That
+crossover sits at the same place the fold does, which is one more statement that $\Uam$ measures
+foldability.
 
 \section{What to put in front of the supervisor}
 
@@ -462,8 +591,13 @@ Order: A answers the supervisor, C decides a large methodological question, B ex
 \item The energy is an excellent foldability discriminator and a competent zero-shot variant
   predictor, but it is a \emph{restraint toward one sequence}, not a model of a family. Its
   ensemble is unimodal by construction, so folding homologues \emph{must} be outliers of it.
-  Table~\ref{tab:homologues} is the measurement, and it is more damning than expected: the
-  99.7--100th percentile.
+  Table~\ref{tab:natcurve} is the measurement, now on 127 homologues out to $H_d=175$, and it is
+  more damning than expected: the 100th percentile of the sampler's own frames in every band
+  above $H_d=20$.
+\item Sharper still: $\Uam$ separates natural homologues from \emph{random} mutants only above
+  $H_d\approx80$, which is where random mutants stop folding. Inside the folded band it is at
+  chance. All of its power against random sequence is power against unfolding -- it is a fold
+  detector, not a fitness (\S\ref{sec:expA}).
 \item The sampler nonetheless selects the \emph{same positions} natural evolution does
   (Table~\ref{tab:where}). That part works and should be claimed.
 \item The variant and K-site performance is not a mystery: site level is burial plus
@@ -474,24 +608,32 @@ Order: A answers the supervisor, C decides a large methodological question, B ex
 \item The concrete proposal is $\Uam$ plus a pseudo-likelihood term, with a Potts model on the
   family as the baseline, and a standing test that natural homologues be typical of the
   ensemble rather than outliers of it.
-\item Independently of all this, the energy is nearly additive in the folded regime, which may
-  remove the GPU from the sampling loop -- directly on the thesis's stated aim of making the
-  method faster.
+\item $\Uam$ punishes block-clustered divergence 2.2--2.5$\times$ at $N=25$--$50$, and the
+  decode agrees (AUC 0.74--0.85), so that part of its behaviour is correct rather than an
+  artefact of the squared form (\S\ref{sec:expB}).
+\item Independently of all this, the energy is nearly additive in the folded regime -- within a
+  single temperature and with $H_d$ removed, $+0.82/+0.63/+0.62$ at $T=1/1.5/2$, with a flat
+  epistasis ratio $0.33$--$0.42$ across the whole folded ladder -- which may remove the GPU from
+  the sampling loop, directly on the thesis's stated aim of making the method faster. The
+  move-level confirmation is still outstanding (\S\ref{sec:expC}).
 \end{enumerate}
 
 \section*{Caveats}
+\label{sec:caveats}
 \addcontentsline{toc}{section}{Caveats}
 
 \begin{enumerate}
-\item \textbf{Only eight homologues carry a measured $\Uam$.} They span $H_d$ 47 to 175 and
-  agree with each other, but eight is eight; experiment A raises it to 127.
+\item \textbf{Discharged.} Experiment A (\S\ref{sec:expA}) raised the eight measured homologues
+  of Table~\ref{tab:homologues} to 127, and the verdict got stronger, not weaker.
 \item \textbf{The additive prediction \eqref{eq:uadd} uses the reference-background table.} At
   $H_d\approx200$ that is an extrapolation of a single-mutant measurement far outside the state
-  it was measured in. The constancy of the ratio is evidence that it survives, not proof;
-  experiment C is the proof.
-\item \textbf{The $\rho=+0.993$ is inflated by the Hamming spread.} Within one temperature it is
-  $+0.92$ at $T\le2$ and falls to $+0.44$ at $T=8$. Quote the within-temperature column for any
-  claim about a single ensemble.
+  it was measured in. The constancy of the ratio is evidence that it survives, not proof.
+  Experiment C was meant to be the proof and has not yet delivered it: the run used an
+  outlier background (\S\ref{sec:expC}) and must be repeated from an equilibrated frame.
+\item \textbf{The $\rho=+0.993$ is inflated by the Hamming spread.} With $H_d$ partialled out
+  inside one temperature it is $+0.82$, $+0.63$, $+0.62$ at $T=1,1.5,2$ and falls to
+  $+0.06$--$+0.24$ at $T=7$--$8$ (Table~\ref{tab:addT}). Quote that column for any claim about a
+  single ensemble.
 \item \textbf{The forest's feature set is what the cloud container could build.} RSA, alignment
   entropies, residue identity and four physico-chemical differences; no substitution matrix and
   no contact counts beyond burial. A better feature set would raise the cheap-features row of
@@ -501,6 +643,8 @@ Order: A answers the supervisor, C decides a large methodological question, B ex
   They carry the lowest pLDDT of the eight and their substitutions arrive in long runs. Whether
   that is biology (variable loops, the disordered tail) or a fragmentary genome annotation is not
   settled here, and the $H_d=47$--63 reading of \S\ref{sec:homologues}(b) rests on them.
+  Experiment B (\S\ref{sec:expB}) softens the concern from the other side: clustered divergence
+  genuinely does cost more fold, so their energies are not purely an artefact.
 \end{enumerate}
 
 \end{document}
