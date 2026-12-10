@@ -245,7 +245,23 @@ def fig_pooled(samp, out, n_boot, rng):
 	return pd.DataFrame(rows)
 
 
+def equal_per_T(samp, n=None):
+	"""The same number of frames at every temperature (default: the smallest count), spread evenly
+	over each chain's equilibrium window and shared evenly between the chains of that T."""
+	n = n or int(samp.groupby("T").size().min())
+	keep = []
+	for T, g in samp.groupby("T"):
+		labs = sorted(g.label.unique())
+		share = [n // len(labs) + (i < n % len(labs)) for i in range(len(labs))]
+		for lab, k in zip(labs, share):
+			h = g[g.label == lab].sort_values("move")
+			k = min(k, len(h))
+			keep.extend(h.index[np.unique(np.linspace(0, len(h) - 1, k).round().astype(int))])
+	return samp.loc[keep], n
+
+
 def fig_per_T(samp, target, out, n_boot, rng):
+	samp, n_eq = equal_per_T(samp)
 	plt = setup()
 	Ts = sorted(samp["T"].unique())
 	nc = 6
@@ -275,7 +291,7 @@ def fig_per_T(samp, target, out, n_boot, rng):
 	for ax in axs[-1, :]:
 		ax.set_xlabel("U_am", fontsize=7)
 	fig.suptitle(f"U_am vs {TARGETS[target]} per temperature; Spearman rho with 95% block-bootstrap CI, "
-		"and partial given Hd. Red title = not a two-start-converged temperature.", x=.01, ha="left", fontsize=9)
+		f"and partial given Hd. {n_eq} frames per temperature. Red title = not a two-start-converged temperature.", x=.01, ha="left", fontsize=9)
 	fig.savefig(os.path.join(out, f"2_per_T_{target}.png"), dpi=170)
 	plt.close(fig)
 	return pd.DataFrame(rows)
