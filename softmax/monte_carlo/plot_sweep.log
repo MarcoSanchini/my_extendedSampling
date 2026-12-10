@@ -1,0 +1,68 @@
+nohup: ignoring input
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+54 chains: T1, T1.c1, T1.5, T1.5.c1, T2, T2.c1, T4, T4.c1, T8, T8.c1, T16, T16.c1, T3, T3.c1, T5, T5.c1, T6, T6.c1, T2.5, T7, T16.ref, T16.rnd(not eq.), T24.ref, T32.ref, T32.rnd(not eq.), T48.ref, T64.ref(not eq.), T64.rnd, T96.ref, T96.rnd, T128.ref, T128.rnd, T192.ref, T192.rnd(not eq.), T316.ref, T316.rnd, T500.ref, T500.rnd, T700.ref, T700.rnd, T1000.ref, T1000.rnd, T1.hom(not eq.), T1.5.hom, T2.hom(not eq.), T3.hom(not eq.), T4.hom, T6.hom(not eq.), T8.hom(not eq.), T16.hom, T24.hom(not eq.), T32.hom(not eq.), T48.hom(not eq.), T64.hom
+6000 decoded frames matched to them, 5534 at equilibrium
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+single chain, so out of the main figures and into single_chain/: T2.5, T7
+equilibrium demonstrated (|z| < 2 and R-hat < 1.05) at T = 1, 2, 3, 4, 6, 8, 16, 24, 32, 48, 64
+  T=1.5: <U> differs by -11.1 s.e.
+  T=5: two starts, no homologue chain
+  T=96: two starts, no homologue chain
+  T=128: two starts, no homologue chain
+  T=192: two starts, no homologue chain
+  T=316: two starts, no homologue chain
+  T=500: two starts, no homologue chain
+  T=700: two starts, no homologue chain
+  T=1000: two starts, no homologue chain
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+NOTE: /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/equil_ref/T1.5/chain0/data_acc.dat.gz is older than data.dat; re-run `python compact_data.py <run>` on it before pushing
+  hamming/T1.png  Hd 19, pairwise 32
+  hamming/T1.5.png  Hd 45, pairwise 67  [<U> differs by 11.1 s.e.]
+  hamming/T2.png  Hd 76, pairwise 108
+  hamming/T3.png  Hd 130, pairwise 166
+  hamming/T4.png  Hd 167, pairwise 202
+  hamming/T5.png  Hd 188, pairwise 224  [reference seeds only]
+  hamming/T6.png  Hd 205, pairwise 235
+  hamming/T8.png  Hd 222, pairwise 252
+  hamming/T16.png  Hd 253, pairwise 274
+  hamming/T24.png  Hd 260, pairwise 278
+  hamming/T32.png  Hd 267, pairwise 284
+  hamming/T48.png  Hd 273, pairwise 289
+  hamming/T64.png  Hd 274, pairwise 290
+  hamming/T96.png  Hd 280, pairwise 293  [the two branches are apart]
+  hamming/T128.png  Hd 284, pairwise 295  [the two branches are apart]
+  hamming/T192.png  Hd 286, pairwise 297  [the two branches are apart]
+  hamming/T316.png  Hd 290, pairwise 300  [the two branches are apart]
+  hamming/T500.png  Hd 296, pairwise 303  [the two branches are apart]
+  hamming/T700.png  Hd 299, pairwise 303  [the two branches are apart]
+  hamming/T1000.png  Hd 300, pairwise 303  [the two branches are apart]
+   T     ref      hom  n_seq  within_median  cross_median  within_sd  excess_sd  control_excess_sd_vs_random             rhat_verdict
+ 1.0      T1   T1.hom    200           32.0          32.0   5.884206   0.000000                          NaN                       ok
+ 1.5    T1.5 T1.5.hom    200           71.0          75.0   8.399562   0.476215                          NaN <U> differs by 11.1 s.e.
+ 2.0      T2   T2.hom    200          110.0         111.0   9.555615   0.104651                          NaN                       ok
+ 3.0      T3   T3.hom    200          167.0         170.0  17.809730   0.168447                          NaN                       ok
+ 4.0      T4   T4.hom    200          202.0         204.0  18.109433   0.110440                          NaN                       ok
+ 6.0      T6   T6.hom    200          236.0         239.0  24.517684   0.122361                          NaN                       ok
+ 8.0      T8   T8.hom    200          251.0         252.0  19.328005   0.051738                          NaN                       ok
+16.0     T16  T16.hom    200          274.0         275.0  18.095095   0.055264                     1.823699                       ok
+24.0 T24.ref  T24.hom    200          280.0         281.0  22.626199   0.044197                          NaN                       ok
+32.0 T32.ref  T32.hom    200          284.0         285.0  14.838280   0.067393                     1.482652                       ok
+48.0 T48.ref  T48.hom    200          289.0         289.0  13.510472   0.000000                          NaN                       ok
+64.0 T64.ref  T64.hom    200          291.0         291.0  12.655346   0.000000                     1.264288                       ok
+Figures -> pten1d5r_study/hot/plots

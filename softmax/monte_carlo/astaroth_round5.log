@@ -158,3 +158,66 @@ pten1d5r_study/hot/T96/chain1: data_acc.dat.gz is up to date
 ===== PART B: the cold end
   launch T=1 -> pten1d5r_study/alt_ref/T1/chain0  (--resume, seed 300, at 700000 of 1200000)  21:28
   launch T=1 -> pten1d5r_study/equil_ref/T1/chain0  (--resume, seed 200, at 700000 of 1200000)  21:29
+  pair done 18:14
+pten1d5r_study/alt_ref/T1.5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T1/chain0: 14058 kept of 1200000 moves (1.17%)  216.2 MB -> 1.0 MB from data.dat
+pten1d5r_study/alt_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain0: 12951 kept of 1200000 moves (1.08%)  215.5 MB -> 0.9 MB from data.dat
+pten1d5r_study/equil_ref/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain1: data_acc.dat.gz is up to date
+  launch T=1.5 -> pten1d5r_study/alt_ref/T1.5/chain0  (--resume, seed 300, at 700000 of 1500000)  18:14
+  launch T=1.5 -> pten1d5r_study/equil_ref/T1.5/chain0  (--resume, seed 200, at 700000 of 1500000)  18:15
