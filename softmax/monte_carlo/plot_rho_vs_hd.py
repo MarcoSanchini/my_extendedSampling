@@ -30,8 +30,8 @@ def main():
 	ap.add_argument("--out", default=os.path.join(HERE, "energy_rmsd", "uam_vs_rmsd", "rho_vs_hd_simple.png"))
 	a = ap.parse_args()
 	if a.extra is None:
-		x = os.path.join(HERE, "energy_rmsd", "extra_scores.csv")
-		a.extra = [x] if os.path.isfile(x) else []
+		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in ("extra_scores.csv", "extra2_scores.csv"))
+			if os.path.isfile(x)]
 	rng = np.random.default_rng(a.seed)
 	samp, _, _ = u.load(a)
 	edges = u.hd_bins(a.bin)

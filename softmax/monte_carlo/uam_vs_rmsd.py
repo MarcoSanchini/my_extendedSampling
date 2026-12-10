@@ -108,7 +108,7 @@ def load(a):
 		e["source"] = "extra"
 		parts.append(e)
 		print(f"extra: {len(e)} frames from {path}")
-	d = pd.concat(parts, ignore_index=True)
+	d = pd.concat(parts, ignore_index=True).drop_duplicates(["label", "move"]).reset_index(drop=True)
 	d["T"] = d["T"].astype(float)
 	d["branch"] = np.where(d.label.str.endswith(".rnd"), "rnd", "ref")
 	d["cls"] = [t_class(T) for T in d["T"]]
@@ -474,8 +474,8 @@ def main():
 	ap.add_argument("--seed", type=int, default=0)
 	a = ap.parse_args()
 	if a.extra is None:
-		x = os.path.join(HERE, "energy_rmsd", "extra_scores.csv")
-		a.extra = [x] if os.path.isfile(x) else []
+		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in ("extra_scores.csv", "extra2_scores.csv"))
+			if os.path.isfile(x)]
 	os.makedirs(a.out, exist_ok=True)
 	rng = np.random.default_rng(a.seed)
 	samp, rnd, ctrl = load(a)
