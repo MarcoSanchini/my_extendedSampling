@@ -8463,3 +8463,13 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   situation, not the T=2 one; most likely reachability at acceptance 0.027 (126/324 sites
   never accept). A closer second start (Mytilus, Hd 117, ~136k moves) tests it for a tenth
   of the cost of the 1.5M extension.
+
+2026-12-10  plot_sweep: the reference figures now draw ONE chain per temperature.
+  hd_distributions_reference.png drew both reference-started chains, but the verdict printed
+  in the row label (z and the `pair` R-hat) is computed on the LONGEST equilibrium window
+  only, and at T = 1, 1.5 and 2 the second chain is less than half the length of the first
+  and was never extended -- so the figure showed a distribution no printed number refers to.
+  New `verdict_chain(chains_here, branch)` picks exactly what write_status feeds the test
+  (longest equilibrium window, ties to chain 0); fig_hd_distributions takes one_per_branch
+  and the reference figure passes it, and fig_hamming_per_T now uses the same helper instead
+  of choosing chain0 by NAME, which would disagree with the verdict the day chain1 is longer.

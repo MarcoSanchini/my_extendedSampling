@@ -460,6 +460,18 @@ def pairwise_hd(S, rng, cap=20000):
 	return (S[i] != S[j]).sum(1)
 
 
+def verdict_chain(chains_here, branch):
+	"""The chain of that start kind a figure should show when it is allowed only one: the one
+	with the LONGEST equilibrium window, which is exactly the chain `write_status` feeds to
+	the z test and to the `pair` R-hat (`max(..., key=len)` there, `longest_first` in
+	hot_sweep). Ties go to chain 0. Picking it by name instead would silently disagree with
+	the verdict printed beside the figure the day a second chain is the longer one."""
+	here = [c for c in chains_here if c.branch == branch and c.eq().sum() >= 10]
+	if not here:
+		return None
+	return sorted(here, key=lambda c: (-int(c.eq().sum()), ".c" in c.label, c.label))[0]
+
+
 def row_verdict(T, chains_here, status):
 	"""(ok, note) for one temperature: is its equilibrium DEMONSTRATED, and if not, why not.
 
@@ -512,7 +524,7 @@ def row_verdict(T, chains_here, status):
 
 
 def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
-		name="hd_distributions.png"):
+		name="hd_distributions.png", one_per_branch=False):
 	"""One row per temperature. Left: Hd to the reference over every equilibrium move. Right:
 	pairwise Hamming distance between n_seq equilibrium sequences evenly spread over the window,
 	replayed from data.dat (the protein G p(q) plot, as a distance).
@@ -526,6 +538,15 @@ def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
 	surviving orange lines in hd_distributions_reference.png were.)
 	"""
 	use = [c for c in chains if c.eq().sum() >= 10 and not (only_ref and c.branch != "ref")]
+	if one_per_branch:
+		# One chain per start kind per temperature, the one `verdict_chain` picks, so that what
+		# is drawn is the chain the verdict in the row label was computed on. Both reference
+		# chains were drawn until 10 December, and at T = 1, 1.5 and 2 the second one is less
+		# than half the length of the first and was never extended, so the figure showed a
+		# distribution that no printed number refers to.
+		keep = {id(c) for T in {x.Tf for x in use} for b in ("ref", "hom", "rnd")
+			for c in [verdict_chain([x for x in use if x.Tf == T], b)] if c is not None}
+		use = [c for c in use if id(c) in keep]
 	Ts = sorted({c.Tf for c in use})
 	if not Ts:
 		return
@@ -581,6 +602,10 @@ def fig_hd_distributions(chains, out, n_seq, seed, status=None, only_ref=False,
 	h += [Line2D([], [], color=INK2, ls=":", lw=1), Line2D([], [], color=RND_C, lw=0, marker="$T$", ms=8)]
 	labels += ["a random sequence, 95% different",
 		"red label: equilibrium not demonstrated (see docs/pten_equilibrium.md 2.5 and 2.7)"]
+	if one_per_branch:
+		h.append(Line2D([], [], color=INK2, lw=0))
+		labels.append("one chain per temperature: the one the verdict was computed on, "
+			"i.e. the longest equilibrium window")
 	fig.legend(h, labels, loc="lower center", ncol=2 if only_ref else 4, bbox_to_anchor=(0.5, -0.03))
 	fig.tight_layout(rect=(0, 0.05, 1, 1))
 	fig.savefig(os.path.join(out, name))
@@ -612,10 +637,9 @@ def fig_hamming_per_T(chains, out, n_seq, seed, status=None, sub_dir="hamming"):
 	rng = np.random.default_rng(seed)
 	bins = np.arange(0, L + 2) - 0.5
 	for T in sorted({c.Tf for c in chains}):
-		here = [c for c in chains if c.Tf == T and c.branch == "ref" and c.eq().sum() >= 10]
-		if not here:
+		c = verdict_chain([x for x in chains if x.Tf == T], "ref")
+		if c is None:
 			continue
-		c = sorted(here, key=lambda x: (".c" in x.label, x.label))[0]
 		hd = c.d["Hd"][c.eq()]
 		dist = pairwise_hd(eq_sequences(c, n_seq), rng)
 		from energy_vs_rmsd import tau_int
@@ -934,7 +958,7 @@ def main():
 	fig_vs_T(shown, sc, a.out_dir, base, rand)
 	fig_vs_T(shown, sc, a.out_dir, base, rand, only_ref=True, name="vs_T_reference.png")
 	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status)
-	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status, only_ref=True,
+	fig_hd_distributions(shown, a.out_dir, a.n_seq, a.seed, status, one_per_branch=True, only_ref=True,
 		name="hd_distributions_reference.png")
 	fig_hamming_per_T(shown, a.out_dir, a.n_seq, a.seed, status)
 	fig_basin_test(shown, a.out_dir, a.n_seq, a.seed, status)
