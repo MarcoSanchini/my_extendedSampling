@@ -28,18 +28,18 @@ def auc(hi, lo):
 	return float((r[:n].sum() - n * (n + 1) / 2) / (n * len(lo)))
 
 
-def cmd_a(a):
+def cmd_a(a, E="U_am"):
 	n = pd.read_csv(a.natural)
 	n = n[n.frame_id != "reference"]
 	s = pd.concat([pd.read_csv(p) for p in a.sampled if os.path.isfile(p)], ignore_index=True)
 	s = s[s.frame_id != "reference"]
 	r = pd.concat([pd.read_csv(p) for p in a.random if os.path.isfile(p)], ignore_index=True)
 	r = r[r.frame_id != "reference"]
-	print(f"\n=== A. {len(n)} natural homologues, Hd {n.Hd.min()}-{n.Hd.max()}")
+	print(f"\n=== A [{E}]. {len(n)} natural homologues, Hd {n.Hd.min()}-{n.Hd.max()}")
 	print(f"    they fold: RMSD median {n.rmsd_xtal.median():.2f} A, "
 		f"{(n.rmsd_xtal > 3).sum()} of {len(n)} above 3 A; TM median {n.tm_xtal.median():.3f}; "
 		f"pLDDT {n.plddt.min():.0f}-{n.plddt.max():.0f}")
-	print(f"    rho(Hd, U_am) among the naturals {spearman(n.Hd, n.U_am):+.3f}")
+	print(f"    rho(Hd, {E}) among the naturals {spearman(n.Hd, n[E]):+.3f}")
 	rows = []
 	for lo in range(0, 180, a.bin):
 		g = n[(n.Hd >= lo) & (n.Hd < lo + a.bin)]
@@ -47,30 +47,30 @@ def cmd_a(a):
 			continue
 		ss = s[(s.Hd >= lo) & (s.Hd < lo + a.bin)]
 		rr = r[(r.Hd >= lo) & (r.Hd < lo + a.bin)]
-		ps = np.mean([(ss.U_am < u).mean() * 100 for u in g.U_am]) if len(ss) else np.nan
-		pr = np.mean([(rr.U_am < u).mean() * 100 for u in g.U_am]) if len(rr) else np.nan
-		rows.append(dict(Hd_lo=lo, n_nat=len(g), nat_U=g.U_am.median(),
-			sampled_U=ss.U_am.median() if len(ss) else np.nan,
-			random_U=rr.U_am.median() if len(rr) else np.nan,
+		ps = np.mean([(ss[E] < u).mean() * 100 for u in g[E]]) if len(ss) else np.nan
+		pr = np.mean([(rr[E] < u).mean() * 100 for u in g[E]]) if len(rr) else np.nan
+		rows.append(dict(Hd_lo=lo, n_nat=len(g), nat_U=g[E].median(),
+			sampled_U=ss[E].median() if len(ss) else np.nan,
+			random_U=rr[E].median() if len(rr) else np.nan,
 			pct_vs_sampled=ps, pct_vs_random=pr, nat_rmsd=g.rmsd_xtal.median()))
 	t = pd.DataFrame(rows)
 	print(t.round(1).to_string(index=False))
 	return t
 
 
-def cmd_b(a):
+def cmd_b(a, E="U_am"):
 	b = pd.read_csv(a.block)
 	b = b[b.frame_id != "reference"].copy()
 	b["kind"] = np.where(b.label.str.startswith("blk"), "block", "scattered")
 	b["n"] = b.label.str.replace("blk", "", regex=False).str.replace("scat", "", regex=False).astype(int)
-	print(f"\n=== B. {len(b)} controls: the same mutation count placed in blocks of ten or scattered")
+	print(f"\n=== B [{E}]. {len(b)} controls: the same mutation count placed in blocks of ten or scattered")
 	rows = []
 	for n, g in b.groupby("n"):
 		k, s = g[g.kind == "block"], g[g.kind == "scattered"]
-		rows.append(dict(N=n, scat_U=s.U_am.median(), blk_U=k.U_am.median(),
-			ratio=k.U_am.median() / s.U_am.median(), scat_rmsd=s.rmsd_xtal.median(),
+		rows.append(dict(N=n, scat_U=s[E].median(), blk_U=k[E].median(),
+			ratio=k[E].median() / s[E].median(), scat_rmsd=s.rmsd_xtal.median(),
 			blk_rmsd=k.rmsd_xtal.median(), scat_plddt=s.plddt.median(), blk_plddt=k.plddt.median(),
-			auc_U=auc(k.U_am.values, s.U_am.values), auc_rmsd=auc(k.rmsd_xtal.values, s.rmsd_xtal.values)))
+			auc_U=auc(k[E].values, s[E].values), auc_rmsd=auc(k.rmsd_xtal.values, s.rmsd_xtal.values)))
 	t = pd.DataFrame(rows)
 	print(t.round(3).to_string(index=False))
 	print("    auc_U above 0.5 means U_am charges MORE for clustered damage; auc_rmsd above 0.5 means "
@@ -134,11 +134,18 @@ def main():
 	ap.add_argument("--random", nargs="*", default=[os.path.join(E, f) for f in
 		("matched_random_scores.csv", "matched_random2_scores.csv")])
 	ap.add_argument("--bin", type=int, default=20)
+	ap.add_argument("--energies", nargs="*", default=["U_am"],
+		help="energy columns for A and B, e.g. U_am U_ce_ref")
 	ap.add_argument("--out-dir", default=os.path.join(E, "uam_vs_rmsd"))
 	a = ap.parse_args()
 	pd.set_option("display.width", 220)
-	for name, fn in (("A_naturals", cmd_a), ("B_blocks", cmd_b), ("C_background", cmd_c),
-			("additivity_within_T", cmd_additivity)):
+	jobs = []
+	for E in a.energies:
+		sfx = "" if E == "U_am" else "_" + E
+		jobs += [(f"A_naturals{sfx}", lambda a, E=E: cmd_a(a, E)),
+			(f"B_blocks{sfx}", lambda a, E=E: cmd_b(a, E))]
+	jobs += [("C_background", cmd_c), ("additivity_within_T", cmd_additivity)]
+	for name, fn in jobs:
 		try:
 			fn(a).to_csv(os.path.join(a.out_dir, f"{name}.csv"), index=False, float_format="%.4f")
 		except FileNotFoundError as e:

@@ -404,6 +404,10 @@ low-energy in it by definition. It is also the honest baseline for whatever is k
 model reproduces the K-sites as well as the ESM3 sampler does, that is an important negative
 result; if it does not, the ESM3 energy has earned its cost.
 
+\paragraph{(d$'$) The structure-logit cross-entropy $U_{\mathrm{ce}}$,} already in
+\texttt{rate\_sampler} with $\lambda_{\mathrm{ce}}=0$, is measured against $\Uam$ in
+\S\ref{sec:uce} and is the cheapest switch available.
+
 \paragraph{(d) A standing acceptance test for any candidate energy.} \emph{Are natural
 homologues typical of the ensemble it generates at some temperature, rather than outliers of
 it?} Concretely: their percentile within the ensemble at matched Hamming distance. $\Uam$ scores
@@ -506,32 +510,45 @@ This also partly excuses the three fish homologues of \S\ref{sec:homologues}, wh
 comes in contiguous runs of 11--20 residues: their high energies are not purely an artefact of
 the energy's form.
 
-\subsection{C. Move-level additivity: ran, but from the wrong background}
+\subsection{C. Move-level additivity: the surrogate survives}
 \label{sec:expC}
 
-The scan completed (6157 rows) and the comparison against the reference-background table is
-flat: over the 6093 substitutions the two tables share, Spearman $\rho=+0.152$ pooled,
-$+0.186$ within site, $+0.158$ averaged per site. Of the background table's $\mathrm{d}U$
-values 54\% are \emph{negative}, against none in the reference table.
+The scan was run twice. The first run used the background named in the original plan,
+\texttt{pten1d5r\_study/alt\_start/start\_near63.txt} -- which is the \emph{Electrophorus
+homologue}, $H_d=63$ with $\Uam=8116$, i.e.\ the 100th-percentile outlier of
+Table~\ref{tab:natcurve} in a band where the sampler's own median is 284. From a state thirty
+times too high in energy, 54\% of all single substitutions go downhill and the agreement with
+the reference-background table is only $\rho=+0.152$ pooled, $+0.186$ within site. That run
+measures the relaxation of an outlier, not the local structure of the sampled basin, and it
+should be discarded.
 
-\textbf{This does not yet decide the question, because the background used was not an
-equilibrated sampler state.} The command in the plan pointed at
-\texttt{pten1d5r\_study/alt\_start/start\_near63.txt}, which is the \emph{Electrophorus
-homologue} -- $H_d=63$ with $\Uam=8116$, i.e.\ the 100th-percentile outlier of
-Table~\ref{tab:natcurve}, where the sampler's own median at that $H_d$ is 284. From a state
-thirty times too high in energy, half of all single substitutions go downhill, and the scan is
-measuring the relaxation of an outlier rather than the local structure of the sampled basin.
-The rerun needs a typical frame; three have been written from the equilibrated chains and
-pushed:
-{\small\begin{verbatim}
-nohup python -u scan_single_mutants.py --ref pten_1d5r --batch 1 \
-    --from-seq pten1d5r_study/equil_frames/start_T2_typical.txt \
-    --out pten_natural/pten_single_mutants_fromT2eq.csv > scan_fromT2eq.log 2>&1 &
-\end{verbatim}}
-\noindent
-(\texttt{start\_T2\_typical.txt}: $H_d=80$, $\Uam=306$; also \texttt{start\_T3\_typical.txt}
-$H_d=130$, $\Uam=647$ and \texttt{start\_T8\_typical.txt} $H_d=233$, $\Uam=1954$. Each is the
-median-energy frame of its chain's post-$t_{\mathrm{eq}}$ window.)
+The rerun used \texttt{pten1d5r\_study/equil\_frames/start\_T2\_typical.txt}, the median-energy
+frame of the equilibrated $T=2$ chain's post-$t_{\mathrm{eq}}$ window ($H_d=80$, $\Uam=306$).
+From a typical state the picture is completely different:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+background & outlier ($H_d$ 63, $\Uam$ 8116) & typical ($H_d$ 80, $\Uam$ 306) \\
+\midrule
+$\mathrm{d}U$ range            & $-2200$ to $6209$ & $-7$ to $3785$ \\
+fraction negative              & 54\%              & 1\% \\
+$\rho$ vs reference table, pooled      & $+0.152$ & $\mathbf{+0.946}$ \\
+$\rho$ within site             & $+0.186$ & $\mathbf{+0.901}$ \\
+$\rho$ per site (mean $\mathrm{d}U$)  & $+0.158$ & $\mathbf{+0.946}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{This is the result the speed-up argument needed.} The single-mutant table measured at
+the reference predicts the $\mathrm{d}U$ an accepted Monte Carlo move actually sees, eighty
+substitutions away, at $\rho=+0.95$ pooled and $+0.90$ \emph{within site} -- i.e.\ it ranks the
+nineteen substitutions at a given position correctly, which is what a Gibbs or Metropolized-Gibbs
+move needs. Only 1\% of $\mathrm{d}U$ values are negative, so the energy surface around a typical
+equilibrated state is still essentially the reference's own, rescaled. Caveat~2 of
+\S\ref{sec:caveats} is discharged for the folded regime. The natural next step is to confirm it
+at $T=3$ and $T=8$ (backgrounds written: \texttt{start\_T3\_typical.txt}, $H_d=130$; and
+\texttt{start\_T8\_typical.txt}, $H_d=233$) and then to benchmark a table-driven sampler that
+refreshes the table every $k$ accepted moves.
 
 \subsection{The honest additivity column, all 22 temperatures}
 \label{sec:additivity-withinT}
@@ -585,6 +602,122 @@ table over-counts), and the crossing of unity is where cooperative collapse take
 crossover sits at the same place the fold does, which is one more statement that $\Uam$ measures
 foldability.
 
+\section{Attention against foldability, and what \texorpdfstring{$U_{\mathrm{ce}}$}{U\_ce} would give}
+\label{sec:uce}
+
+Two questions Marco asked after reading \S\ref{sec:expA}: if $\Uam$ is a fold detector, how can
+attention and foldability carry \emph{different} information at all, and what would the
+cross-entropy of the structure logits give instead? Both are answerable from the files already
+scored -- every \texttt{*\_scores.csv} carries \texttt{U\_ce\_ref} beside \texttt{U\_am}.
+
+\subsection{They are different because the folded set is degenerate}
+
+The attention map is not the structure. $A_{ij}$ is the trunk's pairwise coupling, trained for
+masked-language modelling; the structure tokens come off a different head of the same trunk. So
+$A_{ij}$ carries contact-like information \emph{and} coevolution, conservation and composition:
+two sequences with the same fold can have different attention simply because the model expects
+different residues there. $\Uam$ then sums the squared log-difference over all $\sim5\times10^4$
+pairs, which amplifies any such difference.
+
+The measurement that makes this concrete is the one in this thread's main result: inside the
+folded set the crystal RMSD has almost no range -- 2.07--2.49\,\AA\ for all 127 natural
+homologues over $H_d=2$--175, and 99.6\% of sampled frames under 3\,\AA\ out to $H_d=268$ --
+while $\Uam$ varies over two orders of magnitude across the same set. At fixed $H_d$ and fixed
+$T$, $\rho(\Uam,\mathrm{RMSD}_{\mathrm{xtal}})$ is $+0.11$. So:
+\[
+\Uam \;\approx\; \underbrace{\text{foldability}}_{\text{the only component that varies across the transition}} \;+\; \underbrace{\text{distance from \emph{this} sequence}}_{\text{the only component that varies inside the folded set}} .
+\]
+The two are confounded in any pooled correlation because the sampled ensemble spans the
+transition. They separate exactly where \S\ref{sec:expA} found the crossover: above
+$H_d\approx80$ the fold is at stake and $\Uam$ discriminates perfectly; below $H_d\approx60$
+everything folds and $\Uam$ is at chance against random mutants, because all it has left is the
+second component. That second component is not noise -- it is residue-identity information, and
+it is precisely what gives $\Uam$ its substitution-level resolution on VAMP-seq and Mighell
+(within-site $+0.32/+0.34$, Table~\ref{tab:forest}). The same term makes homologues outliers,
+since it is anchored to one sequence rather than to a family. One energy, one mechanism, both
+results.
+
+\subsection{What \texorpdfstring{$U_{\mathrm{ce}}$}{U\_ce} gives, measured}
+
+$U_{\mathrm{ce}}(s) = \mathrm{CE}\!\left(\text{structure\_logits}(s),\ \text{structure\_tokens}(\text{ref})\right)$,
+the term of \texttt{rate\_sampler} that has had $\lambda_{\mathrm{ce}}=0$ for the whole project,
+with $U_{\mathrm{ce}}(\text{ref})=2.397$ nats. Tables~\ref{tab:natcurve} and~\ref{tab:blocks}
+recomputed on it:
+
+\begin{table}[htbp]
+\centering
+\caption{The homologue test under both energies. \emph{excess} is the homologues' median excess
+over the reference divided by the sampled ensemble's, at matched $H_d$ -- the effect size, since
+the percentile saturates at 100. $z$ uses the sampled ensemble's own s.d.}
+\label{tab:uce}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{$\Uam$} & \multicolumn{4}{c}{$U_{\mathrm{ce}}$ (nats)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$H_d$ band & nat & samp & excess & $z$ & nat & samp & excess & $z$ \\
+\midrule
+0--20    & 515  & 48   & 10.7 & 69  & 2.53 & 2.45 & 2.5 & 4.9 \\
+20--40   & 784  & 65   & 12.0 & 27  & 2.65 & 2.46 & 3.7 & 7.2 \\
+40--60   & 2251 & 156  & 14.4 & 116 & 2.97 & 2.51 & 5.0 & 19.7 \\
+60--80   & 8116 & 284  & 28.5 & 284 & 3.63 & 2.60 & 6.0 & 28.7 \\
+80--100  & 1420 & 425  & 3.3  & 18  & 2.90 & 2.67 & 1.8 & 4.9 \\
+100--120 & 2296 & 480  & 4.8  & 33  & 3.05 & 2.71 & 2.1 & 7.3 \\
+120--140 & 2372 & 667  & 3.6  & 43  & 3.11 & 2.79 & 1.8 & 6.6 \\
+140--160 & 3333 & 866  & 3.8  & 27  & 3.36 & 2.92 & 1.9 & 5.6 \\
+160--180 & 4332 & 1006 & 4.3  & 44  & 3.46 & 3.03 & 1.7 & 5.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Three findings.}
+\begin{enumerate}
+\item \textbf{$U_{\mathrm{ce}}$ shrinks the homologue excess by about an order of magnitude but
+  does not cure it.} The effect size falls from 3.3--28.5$\times$ to 1.7--6.0$\times$: at
+  $H_d=175$ a natural PTEN is only 1.07 nats above the reference, against the ensemble's 0.63.
+  In absolute terms it is nearly typical. The $z$ column is still 5--29, but only because the
+  $\Uam$-sampled ensemble has almost no $U_{\mathrm{ce}}$ spread (s.d.\ 0.02--0.08 nats) -- and
+  that is the wrong null, since those frames were drawn under $\Uam$, not under
+  $U_{\mathrm{ce}}$. The acceptance test of \S\ref{sec:alternatives}(d) can only be applied to
+  an energy by sampling with it.
+\item \textbf{Inside the folded band $U_{\mathrm{ce}}$ does what $\Uam$ cannot.} AUC for
+  separating the 127 naturals from matched random mutants, by Hamming band:
+  \begin{center}
+  \begin{tabular}{lrrr}
+  \toprule
+  band & $\Uam$ & $U_{\mathrm{ce}}$ & RMSD$_{\mathrm{xtal}}$ \\
+  \midrule
+  $H_d$ 0--60   & 0.636 & \textbf{0.754} & 0.471 \\
+  $H_d$ 20--80  & 0.779 & \textbf{0.904} & 0.650 \\
+  $H_d$ 80--180 & 0.998 & 1.000 & 0.996 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  In the band where the decoded structure itself is at chance (0.471) and $\Uam$ is barely
+  above it, $U_{\mathrm{ce}}$ reaches 0.75--0.90. A cross-entropy over the structure
+  \emph{logits} reads the model's confidence, not just its argmax geometry, so it sees damage
+  that has not yet moved a single CA atom. This is the strongest single argument for switching
+  the term on.
+\item \textbf{It also charges for clustered divergence, by rank but not by magnitude.} On the
+  experiment-B controls, AUC(blocked $>$ scattered) is 0.744 and 0.706 at $N=25,50$ against
+  $\Uam$'s 0.781 and 0.813, while the median ratio is only 1.06 and 1.09 against $\Uam$'s 2.15
+  and 2.51. Same ordering, an order of magnitude less punishment -- consistent with
+  $U_{\mathrm{ce}}$ being a per-residue mean rather than a squared sum over pairs.
+\end{enumerate}
+
+\paragraph{What it would cost, and the one experiment that settles it.}
+$U_{\mathrm{ce}}$ is differentiable, needs no \texttt{generate()} and costs 0.085\,s per mutant
+against $\Uam$'s 0.044, so a chain runs at roughly half speed. Two cautions carried over from
+the 2026-11-18 scan: the median $\mathrm{d}U_{\mathrm{ce}}$ is 0.032 against
+$\mathrm{d}\Uam\approx32$, so $\lambda_{\mathrm{ce}}\approx10^3$ is needed for the term to
+affect acceptance at all; and the cross-entropy must be computed in float32, since a single
+reduction on bfloat16 logits quantises to multiples of $1/64$. The experiment is then one short
+chain with $\lambda_{\mathrm{am}}=0$, $\lambda_{\mathrm{ce}}=10^3$, at a temperature set so the
+acceptance matches the current ladder, followed by the \S\ref{sec:alternatives}(d) test against
+its \emph{own} ensemble. That is the only way to learn whether a $U_{\mathrm{ce}}$ ensemble
+contains the natural homologues, and on the evidence of finding~1 it has a real chance of doing
+so where $\Uam$ cannot.
+
 \section{What to put in front of the supervisor}
 
 \begin{enumerate}
@@ -611,11 +744,17 @@ foldability.
 \item $\Uam$ punishes block-clustered divergence 2.2--2.5$\times$ at $N=25$--$50$, and the
   decode agrees (AUC 0.74--0.85), so that part of its behaviour is correct rather than an
   artefact of the squared form (\S\ref{sec:expB}).
+\item The structure-logit cross-entropy $U_{\mathrm{ce}}$ does, inside the folded band, what
+  $\Uam$ cannot: AUC 0.75--0.90 separating natural homologues from matched random mutants where
+  $\Uam$ gives 0.64--0.78 and the decoded structure itself gives 0.47--0.65. It also shrinks the
+  homologue excess by an order of magnitude. One short chain at $\lambda_{\mathrm{ce}}=10^3$
+  settles whether its ensemble contains the homologues (\S\ref{sec:uce}).
 \item Independently of all this, the energy is nearly additive in the folded regime -- within a
   single temperature and with $H_d$ removed, $+0.82/+0.63/+0.62$ at $T=1/1.5/2$, with a flat
   epistasis ratio $0.33$--$0.42$ across the whole folded ladder -- which may remove the GPU from
   the sampling loop, directly on the thesis's stated aim of making the method faster. The
-  move-level confirmation is still outstanding (\S\ref{sec:expC}).
+  move-level confirmation is now in: $\rho=+0.95$ pooled, $+0.90$ within site, from an
+  equilibrated $T=2$ background eighty substitutions from the reference (\S\ref{sec:expC}).
 \end{enumerate}
 
 \section*{Caveats}
@@ -628,8 +767,9 @@ foldability.
 \item \textbf{The additive prediction \eqref{eq:uadd} uses the reference-background table.} At
   $H_d\approx200$ that is an extrapolation of a single-mutant measurement far outside the state
   it was measured in. The constancy of the ratio is evidence that it survives, not proof.
-  Experiment C was meant to be the proof and has not yet delivered it: the run used an
-  outlier background (\S\ref{sec:expC}) and must be repeated from an equilibrated frame.
+  Experiment C has now delivered the proof for the folded regime: from a typical equilibrated
+  $T=2$ frame the reference table predicts the move-level $\mathrm{d}U$ at $\rho=+0.95$ pooled
+  and $+0.90$ within site (\S\ref{sec:expC}). Unconfirmed at $T\ge3$.
 \item \textbf{The $\rho=+0.993$ is inflated by the Hamming spread.} With $H_d$ partialled out
   inside one temperature it is $+0.82$, $+0.63$, $+0.62$ at $T=1,1.5,2$ and falls to
   $+0.06$--$+0.24$ at $T=7$--$8$ (Table~\ref{tab:addT}). Quote that column for any claim about a
