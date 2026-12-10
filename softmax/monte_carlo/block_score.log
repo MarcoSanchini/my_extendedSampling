@@ -1,0 +1,21 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 60707.03it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 300 frames, 0 already in energy_rmsd/block_scores.csv, 300 to do; 300 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/300  0.7 min, 0.841 s/frame, 3.5 min left; blk25_24: RMSD 2.10 TM 0.937 U_ce_ref 3.1132 E_ref 0.072
+# 100/300  1.3 min, 0.780 s/frame, 2.6 min left; blk50_24: RMSD 5.90 TM 0.820 U_ce_ref 4.0151 E_ref 0.201
+# 150/300  1.9 min, 0.756 s/frame, 1.9 min left; blk75_24: RMSD 4.40 TM 0.825 U_ce_ref 4.2090 E_ref 0.263
+# 200/300  2.5 min, 0.746 s/frame, 1.2 min left; blk100_24: RMSD 7.22 TM 0.714 U_ce_ref 5.2944 E_ref 0.412
+# 250/300  3.1 min, 0.737 s/frame, 0.6 min left; blk150_24: RMSD 16.94 TM 0.240 U_ce_ref 6.1850 E_ref 0.481
+# 300/300  3.7 min, 0.739 s/frame, 0.0 min left; blk200_24: RMSD 18.73 TM 0.194 U_ce_ref 7.6939 E_ref 0.712
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/block_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/block_scores.csv
