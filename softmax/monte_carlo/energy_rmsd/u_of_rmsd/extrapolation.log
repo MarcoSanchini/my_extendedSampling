@@ -1,0 +1,50 @@
+hot sweep: kept 1412 of 2000 frames past each chain's plateau
+extra: 1300 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/extra_scores.csv
+extra: 5177 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/extra2_scores.csv
+extra: 1827 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/extra3_scores.csv
+extra: 390 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/band40_scores.csv
+train on T <= 64 + homologues: 11037 points, r 0.28-6.69 A, U 32-11003
+held out, the extended space: 3435 frames at T 96-1000, r 1.99-29.38 A, U 5790-56715
+  bias_A=float(np.nanmedian(err_A)), mae_A=float(np.nanmean(np.abs(err_A)))))
+  bias_A=float(np.nanmedian(err_A)), mae_A=float(np.nanmean(np.abs(err_A)))))
+
+== every form fitted on T <= 64 + homologues, then scored on the held-out hot frames
+   form   set     n  mae_log10  bias_log10  factor  frac_no_inverse  bias_A  mae_A
+   quad train 11037     0.1554      0.0281  1.4303           0.0000  0.0368 0.2167
+   quad  test  3435     0.2873     -0.2254  1.9376           0.0000 -1.3024 2.6172
+  power train 11037     0.1555      0.0248  1.4306           0.0000  0.0289 0.2081
+  power  test  3435     0.3555     -0.3062  2.2672           0.0000 -1.6037 2.9266
+   hill train 11037     0.1393      0.0192  1.3781           0.0014  0.0243 0.2406
+   hill  test  3435     0.4272      0.4011  2.6740           0.9726  2.4909 3.1152
+ satexp train 11037     0.1393      0.0198  1.3783           0.0629  0.0116 0.1799
+ satexp  test  3435     0.4962      0.4786  3.1345           1.0000     NaN    NaN
+logquad train 11037     0.1391      0.0179  1.3774           0.0005  0.0209 0.2084
+logquad  test  3435     0.4430      0.3493  2.7734           0.9156  1.2108 1.2185
+
+== the same, error in log10 U by RMSD band (the fit never saw r above 6.69 A)
+               quad  power   hill  satexp  logquad     n
+rmsd_ref                                                
+(0.0, 0.6]    0.229  0.221  0.238   0.240    0.233  1175
+(0.6, 1.0]    0.116  0.118  0.120   0.121    0.116  3722
+(1.0, 1.5]    0.138  0.138  0.120   0.121    0.119  2669
+(1.5, 2.5]    0.104  0.091  0.088   0.083    0.092  2625
+(2.5, 4.0]    0.082  0.098  0.107   0.114    0.097  1594
+(4.0, 7.0]    0.219  0.293  0.305   0.377    0.249  1477
+(7.0, 12.0]   0.329  0.430  0.630   0.725    0.625   667
+(12.0, 20.0]  0.668  0.796  0.802   0.902    1.038   456
+(20.0, 40.0]  0.896  1.037  0.827   0.928    1.267    87
+
+== the other direction: fitted on ALL T, scored on the folded ladder alone
+   form    set     n  mae_log10  bias_log10  bias_A  mae_A  frac_no_inverse
+   quad folded 11037     0.1704      0.0876  0.1134 0.2541           0.0000
+   quad    hot  3435     0.2532     -0.1659 -0.9890 2.3828           0.0000
+  power folded 11037     0.1699      0.0482  0.0739 0.2853           0.0000
+  power    hot  3435     0.1646     -0.0119 -0.0864 1.8050           0.0000
+   hill folded 11037     0.1509      0.0233  0.0282 0.2044           0.0000
+   hill    hot  3435     0.1041      0.0228 -0.0332 1.5790           0.1505
+ satexp folded 11037     0.1532      0.0311  0.0382 0.2125           0.0000
+ satexp    hot  3435     0.1086      0.0005 -0.3000 0.9412           0.1881
+logquad folded 11037     0.1451      0.0143  0.0160 0.1942           0.0000
+logquad    hot  3435     0.0903      0.0306  0.2796 1.5572           0.0480
+
+tables -> /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/u_of_rmsd
