@@ -1,23 +1,84 @@
 accession	organism	Hd	patched	source
+UniRef100_A0A7K7WPA9	Aves	16	1	uniref100_aligned.a3m
+UniRef100_A0A7L4C9P0	Nyctiprogne leucopyga	16	1	uniref100_aligned.a3m
+UniRef100_A0A852J9L1	Tricholaema leucomelas	16	1	uniref100_aligned.a3m
+UniRef100_A0A8D2KTR5	Varanus komodoensis	16	1	uniref100_aligned.a3m
+UniRef100_UPI001CC47D46	Dromiciops gliroides	16	1	uniref100_aligned.a3m
+UniRef100_A0A7K4Z6I3	Neoaves	17	1	uniref100_aligned.a3m
+UniRef100_A0A7K9T4K1	Galbula dea	17	1	uniref100_aligned.a3m
+UniRef100_A0A8C3JN66	Charadriiformes	17	1	uniref100_aligned.a3m
+UniRef100_H9GLY0	Anolis carolinensis	17	1	uniref100_aligned.a3m
+UniRef100_UPI002AC7E8FE	Rhineura floridana	17	1	uniref100_aligned.a3m
+UniRef100_A0A670IBN3	Podarcis muralis	18	1	uniref100_aligned.a3m
+UniRef100_A0A7K5LQ81	Vireo altiloquus	18	1	uniref100_aligned.a3m
+UniRef100_A0A9Q0XPX8	Phrynocephalus forsythii	18	1	uniref100_aligned.a3m
+UniRef100_UPI002F91607E	Pezoporus occidentalis	18	1	uniref100_aligned.a3m
 UniRef100_A0A6J1VHE8	Colubroidea	19	1	uniref100_aligned.a3m
 UniRef100_A0A7L2N4D5	Rhadina sibilatrix	19	1	uniref100_aligned.a3m
 UniRef100_A0AA35P3Y4	Podarcis lilfordi	19	1	uniref100_aligned.a3m
 UniRef100_A0ABM5G153	Pogona vitticeps	19	1	uniref100_aligned.a3m
 UniRef100_UPI001419941D	Lacerta agilis	19	1	uniref100_aligned.a3m
+UniRef100_UPI002FCCD7F2	Elgaria multicarinata webbii	19	1	uniref100_aligned.a3m
 UniRef100_A0A1S3NE40	Salmo salar	29	1	uniref100_aligned.a3m
 UniRef100_A0A3B4UIB4	Seriola dumerili	29	1	uniref100_aligned.a3m
 UniRef100_A0A3P8WF98	Cynoglossus semilaevis	29	1	uniref100_aligned.a3m
 UniRef100_A0A3P9PGB7	Poecilia reticulata	29	1	uniref100_aligned.a3m
 UniRef100_A0A3Q1HLZ2	Anabas testudineus	29	1	uniref100_aligned.a3m
+UniRef100_A0A671XG94	Sparus aurata	29	1	uniref100_aligned.a3m
+UniRef100_A0A672J9H4	Salarias fasciatus	29	1	uniref100_aligned.a3m
+UniRef100_A0A6J2R4K9	Cottoperca gobio	29	1	uniref100_aligned.a3m
+UniRef100_A0A8C1EFW7	Cyprinus carpio carpio	29	1	uniref100_aligned.a3m
+UniRef100_A0A8C2Z7R1	Cyclopterus lumpus	29	1	uniref100_aligned.a3m
+UniRef100_A0A8C4HFN1	Dicentrarchus labrax	29	1	uniref100_aligned.a3m
+UniRef100_A0A9D3SIC3	Hemibagrus wyckioides	29	1	uniref100_aligned.a3m
+UniRef100_A0AA88LUV5	Channa striata	29	1	uniref100_aligned.a3m
+UniRef100_A0AAN8RIS0	Coregonus suidteri	29	1	uniref100_aligned.a3m
+UniRef100_A0AAV1H9G4	Xyrichtys novacula	29	1	uniref100_aligned.a3m
+UniRef100_A0AAV1N256	Scomber scombrus	29	1	uniref100_aligned.a3m
+UniRef100_A0AAW1G3V6	Zoarces viviparus	29	1	uniref100_aligned.a3m
+UniRef100_A0AAZ3RZH2	Oncorhynchus tshawytscha	29	1	uniref100_aligned.a3m
+UniRef100_A0ABV0TUK7	Ilyodon furcidens	29	1	uniref100_aligned.a3m
+UniRef100_A0ACC5YRP9	Pangasius djambal	29	1	uniref100_aligned.a3m
+UniRef100_A0A3Q3QPW3	Monopterus albus	38	1	uniref100_aligned.a3m
+UniRef100_A0A4W3JUT3	Callorhinchus milii	38	1	uniref100_aligned.a3m
+UniRef100_A0A8C5HXV5	Gouania willdenowi	38	1	uniref100_aligned.a3m
+UniRef100_A0A8C9ZHS9	Sander lucioperca	38	1	uniref100_aligned.a3m
+UniRef100_A0A9W7TWZ2	Triplophysa rosa	38	1	uniref100_aligned.a3m
+UniRef100_UPI000E45D39F	Mastacembelus armatus	38	1	uniref100_aligned.a3m
+UniRef100_UPI002242C0C2	Xyrauchen texanus	38	1	uniref100_aligned.a3m
 UniRef100_A0A3Q2CDK1	Cyprinodon variegatus	39	1	uniref100_aligned.a3m
 UniRef100_A0A401S6F2	Chiloscyllium punctatum	39	1	uniref100_aligned.a3m
 UniRef100_A0A672FDU7	Salarias fasciatus	39	1	uniref100_aligned.a3m
 UniRef100_A0A6A5DW20	Perca fluviatilis	39	1	uniref100_aligned.a3m
 UniRef100_A0A6P6L536	Carassius auratus	39	1	uniref100_aligned.a3m
+UniRef100_A0A8C1PUM6	Cyprinus carpio	39	1	uniref100_aligned.a3m
+UniRef100_A0ACE1H6H1	Merluccius merluccius	39	1	uniref100_aligned.a3m
+UniRef100_UPI00077D6A9F	Nothobranchius furzeri	39	1	uniref100_aligned.a3m
+UniRef100_UPI00106DD42B	Perca flavescens	39	1	uniref100_aligned.a3m
+UniRef100_UPI001B7EE2F9	Carcharodon carcharias	39	1	uniref100_aligned.a3m
+UniRef100_UPI001E1C9280	Coregonus clupeaformis	39	1	uniref100_aligned.a3m
+UniRef100_UPI0022239D67	Myxocyprinus asiaticus	39	1	uniref100_aligned.a3m
+UniRef100_UPI00360440F8	Brachionichthys hirsutus	39	1	uniref100_aligned.a3m
+UniRef100_A0A3Q3WID2	Mola mola	45	1	uniref100_aligned.a3m
+UniRef100_A0A8C8CS26	Oncorhynchus tshawytscha	45	1	uniref100_aligned.a3m
+UniRef100_A0ACE1FDS0	Arctogadus glacialis	45	1	uniref100_aligned.a3m
+UniRef100_UPI00254481D4	Takifugu flavidus	45	1	uniref100_aligned.a3m
+UniRef100_UPI002ACD6EF1	Phycodurus eques	45	1	uniref100_aligned.a3m
+UniRef100_UPI002AD59F4C	Phyllopteryx taeniolatus	45	1	uniref100_aligned.a3m
+UniRef100_UPI002DB9B503	Platichthys flesus	45	1	uniref100_aligned.a3m
+UniRef100_A0A3B4UP48	Seriola dumerili	46	1	uniref100_aligned.a3m
+UniRef100_UPI00188631DD	Syngnathus acus	46	1	uniref100_aligned.a3m
+UniRef100_UPI001A98811C	Xiphias gladius	46	1	uniref100_aligned.a3m
+UniRef100_UPI00398169D2	Pempheris klunzingeri	46	1	uniref100_aligned.a3m
+UniRef100_A0A669D261	Oreochromis	47	1	uniref100_aligned.a3m
+UniRef100_A0A9J7YB37	Cyprinus carpio carpio	47	1	uniref100_aligned.a3m
+UniRef100_UPI0039F1AB2E	Trachinotus anak	47	1	uniref100_aligned.a3m
 UniRef100_A0A671KPU4	Sinocyclocheilus anshuiensis	48	1	uniref100_aligned.a3m
 UniRef100_A0A674CL45	Salmo trutta	48	1	uniref100_aligned.a3m
 UniRef100_A0A8C1JB95	Cyprinus carpio	48	1	uniref100_aligned.a3m
 UniRef100_UPI000496C790	Cynoglossus semilaevis	48	1	uniref100_aligned.a3m
+UniRef100_UPI001B3AFE50	Toxotes jaculatrix	48	1	uniref100_aligned.a3m
+UniRef100_A0A6P7TQ81	Octopus sinensis	110	6	uniref100_aligned.a3m
 UniRef100_A0A8J1UN60	Owenia fusiformis	113	4	uniref100_aligned.a3m
 UniRef100_A0A6J7ZZW8	Mytilus coruscus	116	6	uniref100_aligned.a3m
 UniRef100_UPI002A7F2607	Saccostrea echinata	118	6	uniref100_aligned.a3m
@@ -25,7 +86,16 @@ UniRef100_V3ZN86	Lottia gigantea	119	6	uniref100_aligned.a3m
 UniRef100_A0A139WCR0	Tribolium castaneum	151	5	uniref100_aligned.a3m
 UniRef100_A0A9P0FV96	Chrysodeixis includens	156	5	uniref100_aligned.a3m
 UniRef100_A0A9J7E1U5	Spodoptera litura	158	5	uniref100_aligned.a3m
+UniRef100_A0A8J9YG90	Brenthis ino	160	4	uniref100_aligned.a3m
+UniRef100_A0A8S3W6J5	Parnassius apollo	160	6	uniref100_aligned.a3m
+UniRef100_UPI0023681F51	Plodia interpunctella	160	6	uniref100_aligned.a3m
+UniRef100_A0ABR3HM68	Loxostege sticticalis	161	4	uniref100_aligned.a3m
+UniRef100_UPI001C205CA2	Aricia agestis	162	5	uniref100_aligned.a3m
+UniRef100_UPI00300D5056	Cydia splendana	163	5	uniref100_aligned.a3m
+UniRef100_UPI00338ECC31	Euwallacea fornicatus	165	4	uniref100_aligned.a3m
 UniRef100_A0A921YZC3	Manduca sexta	166	3	uniref100_aligned.a3m
+UniRef100_A0A9X6NL59	Hypsibius exemplaris	166	6	uniref100_aligned.a3m
 UniRef100_A0A8B8HT33	Vanessa tameamea	167	3	uniref100_aligned.a3m
 UniRef100_A0A6J1NAE3	Bicyclus anynana	168	4	uniref100_aligned.a3m
 UniRef100_UPI0018E58D87	Zerene cesonia	168	4	uniref100_aligned.a3m
+UniRef100_A0A267E3T0	Macrostomum lignano	168	6	uniref100_aligned.a3m

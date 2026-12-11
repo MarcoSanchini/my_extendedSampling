@@ -87,7 +87,15 @@ def main():
 		ax.set_ylabel(lab)
 		ax.set_xlabel("Hamming distance to the reference")
 		ax.set_xlim(0, 324)
-		ax.legend(loc="upper left", fontsize=7)
+		# The sampled points are colour-mapped by T, so their legend entry is a proxy marker in
+		# the middle of the ramp; the colour bar carries the scale.
+		from matplotlib.lines import Line2D
+		h, lab_txt = ax.get_legend_handles_labels()
+		proxy = Line2D([], [], ls="", marker="o", ms=5, color=cmap(norm(np.sqrt(
+			s["T"].min() * s["T"].max()))))
+		ax.legend([proxy] + h,
+			[f"sampled frames (n {len(s)}, T {s['T'].min():g}-{s['T'].max():g})"] + lab_txt,
+			loc="upper left", fontsize=7)
 	axs[0].set_title("U_am: the homologues sit above every sampled frame at the same distance,\n"
 		"and are indistinguishable from random mutants below Hd ~ 60", loc="left", fontsize=8)
 	axs[1].set_title("U_ce: the same homologues stay within ~1 nat of the reference,\n"
