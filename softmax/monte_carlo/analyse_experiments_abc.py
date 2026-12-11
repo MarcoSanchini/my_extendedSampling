@@ -137,6 +137,8 @@ def main():
 	ap.add_argument("--energies", nargs="*", default=["U_am"],
 		help="energy columns for A and B, e.g. U_am U_ce_ref")
 	ap.add_argument("--out-dir", default=os.path.join(E, "uam_vs_rmsd"))
+	ap.add_argument("--jobs", nargs="*", default=None, choices=["A", "B", "C", "add"],
+		help="which analyses to run (default: all). A needs --sampled/--random, C needs the scans.")
 	a = ap.parse_args()
 	pd.set_option("display.width", 220)
 	jobs = []
@@ -145,6 +147,11 @@ def main():
 		jobs += [(f"A_naturals{sfx}", lambda a, E=E: cmd_a(a, E)),
 			(f"B_blocks{sfx}", lambda a, E=E: cmd_b(a, E))]
 	jobs += [("C_background", cmd_c), ("additivity_within_T", cmd_additivity)]
+	if a.jobs is not None:
+		want = {"A": "A_naturals", "B": "B_blocks", "C": "C_background", "add": "additivity_within_T"}
+		keep = tuple(want[j] for j in a.jobs)
+		jobs = [(n, f) for n, f in jobs if n.startswith(keep)]
+	os.makedirs(a.out_dir, exist_ok=True)
 	for name, fn in jobs:
 		try:
 			fn(a).to_csv(os.path.join(a.out_dir, f"{name}.csv"), index=False, float_format="%.4f")
