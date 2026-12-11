@@ -36,7 +36,8 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 REF=pten_1d5r
 LAM_CE=${LAM_CE:-1000}
 PILOT_T=${PILOT_T:-"2 4 8 16 32"}
-DT_FACTORS=${DT_FACTORS:-"0.3 3"}       # extra dt variants, all at PILOT_DT_T
+DT_FACTORS=${DT_FACTORS:-"0.3 3"}       # extra dt variants, all at PILOT_DT_T ("" for none)
+UAM_BASELINE=${UAM_BASELINE:-1}         # 0 skips the U_am chain of the same length
 PILOT_DT_T=${PILOT_DT_T:-8}
 PILOT_MOVES=${PILOT_MOVES:-500}
 PILOT_DIR=pten1d5r_study/uce_pilot
@@ -127,8 +128,10 @@ if [ "$DO_A" = 1 ]; then
 			&& wait "$LAUNCHED_PID"
 	done
 	# The U_am baseline at the same length, so acceptance and s/move are compared like for like.
-	seed=$((seed + 1))
-	launch "$PILOT_DIR/T${PILOT_DT_T}_uam" "$PILOT_DT_T" "$PILOT_MOVES" "$seed" 1 0 1 - && wait "$LAUNCHED_PID"
+	if [ "$UAM_BASELINE" = 1 ]; then
+		seed=$((seed + 1))
+		launch "$PILOT_DIR/T${PILOT_DT_T}_uam" "$PILOT_DT_T" "$PILOT_MOVES" "$seed" 1 0 1 - && wait "$LAUNCHED_PID"
+	fi
 	echo; echo "===== PART A report  $(date +%H:%M)"
 	python -u uce_pilot_report.py --root "$PILOT_DIR" || true
 fi

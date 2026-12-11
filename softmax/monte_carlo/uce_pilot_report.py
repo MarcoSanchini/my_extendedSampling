@@ -80,6 +80,11 @@ def main():
 			med_dU=float(dU.median()), med_dU_acc=float(dU[acc == 1].median()) if acc.sum() else np.nan,
 			U_ce_0=float(t.U_structure_ce.iloc[0]), U_ce_end=float(t.U_structure_ce.iloc[-1]),
 			Hd_end=int(t.Hd_to_ref.iloc[-1]),
+			# Mean Hd over the third and the fourth quarter of the run: equal values mean the
+			# chain has stopped walking away from the reference, which is what decides whether
+			# its equilibrium Hd overlaps the natural homologues (Hd 2-175).
+			Hd_q3=float(t.Hd_to_ref[(t.move > t.move.max() / 2) & (t.move <= 3 * t.move.max() / 4)].mean()),
+			Hd_q4=float(t.Hd_to_ref[t.move > 3 * t.move.max() / 4].mean()),
 			Hd_per_1k=float((t.Hd_to_ref.iloc[-1] - t.Hd_to_ref.iloc[0]) / max(t.move.max(), 1) * 1000),
 			uam_Hd_eq=UAM_HD.get(T, np.nan), s_per_move=sec))
 	w = pd.DataFrame(rows).sort_values(["lam_ce", "T", "dt"])
@@ -91,6 +96,8 @@ def main():
                       the one to compare)
   uam_acc             what the U_am ladder's reference chain does at this T
   med_dU              median lambda-weighted dU of a PROPOSAL; med_dU_acc, of an accepted one
+  Hd_q3 / Hd_q4       mean Hd in the third and fourth quarter: equal means the chain has
+                      settled, still climbing means it has not
   Hd_per_1k           substitutions gained per 1000 moves -- a pilot cannot equilibrate, so
                       this and the acceptance are what choose T, not Hd_end
   uam_Hd_eq           where the U_am chain at this T ends up, for scale""")
