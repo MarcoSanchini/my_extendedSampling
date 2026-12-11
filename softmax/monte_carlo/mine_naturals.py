@@ -61,6 +61,9 @@ def main():
 	ap.add_argument("--width", type=int, default=10, help="Hamming band width")
 	ap.add_argument("--want", type=int, default=30, help="how many new homologues in total")
 	ap.add_argument("--exclude", nargs="*", default=[], help="frame files whose sequences are already scored")
+	ap.add_argument("--max-per-organism", type=int, default=1,
+		help="per Hamming band. 0 = no limit, which takes every strain and isoform of the same "
+		"organism; those are distinct sequences but not independent observations")
 	ap.add_argument("--label", default="nat2")
 	ap.add_argument("--out", required=True)
 	a = ap.parse_args()
@@ -83,21 +86,24 @@ def main():
 		bands[lo].sort(key=lambda sm: (sm[1]["patch"], -sm[1]["hd"]))
 	# Round-robin over the bands, one organism per band, so the new set is spread over Hd
 	# rather than piling into the band the family happens to be densest in.
-	picked, used_org = [], {lo: set() for lo in bands}
+	picked, taken, n_org = [], set(), {lo: {} for lo in bands}
+	cap = a.max_per_organism if a.max_per_organism > 0 else 10 ** 9
 	while len(picked) < a.want:
 		added = 0
 		for lo in sorted(bands):
 			if len(picked) >= a.want:
 				break
 			for s, m in bands[lo]:
-				if s in {p[0] for p in picked} or m["org"] in used_org[lo]:
+				if s in taken or n_org[lo].get(m["org"], 0) >= cap:
 					continue
-				used_org[lo].add(m["org"])
+				n_org[lo][m["org"]] = n_org[lo].get(m["org"], 0) + 1
+				taken.add(s)
 				picked.append((s, m))
 				added += 1
 				break
 		if not added:
-			print(f"only {len(picked)} distinct organisms left across all bands")
+			print(f"nothing left to take under --max-per-organism {a.max_per_organism}: "
+				f"{len(picked)} picked")
 			break
 	picked.sort(key=lambda sm: sm[1]["hd"])
 

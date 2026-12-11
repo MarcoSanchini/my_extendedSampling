@@ -68,7 +68,7 @@ def main():
 		a.random = sorted(glob.glob(os.path.join(HERE, "energy_rmsd", "matched_random*_scores.csv")))
 	if a.natural is None:
 		a.natural = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
-			("natural_scores.csv", "natural2_scores.csv")) if os.path.isfile(x)]
+			("natural_scores.csv", "natural2_scores.csv", "natural3_scores.csv")) if os.path.isfile(x)]
 
 	s, _, _ = u.load(a)
 	def cat(paths):
