@@ -30,6 +30,9 @@ sys.path.insert(0, HERE)
 import uam_vs_rmsd as u  # noqa: E402
 
 GREEN = "#15803d"
+XLAB = {"Hd": "Hamming distance to the reference",
+	"rmsd_ref": "CA RMSD to the reference's own ESM3 decode (A)",
+	"rmsd_xtal": "CA RMSD to the 1D5R crystal (A)"}
 # U_ce of the reference against its own structure tokens: the floor of the right panel.
 U_CE_REF = 2.3974
 
@@ -46,8 +49,13 @@ def main():
 	ap.add_argument("--extra", nargs="*", default=None)
 	ap.add_argument("--random", nargs="*", default=None)
 	ap.add_argument("--natural", nargs="*", default=None)
-	ap.add_argument("--out", default=os.path.join(HERE, "energy_rmsd", "uam_vs_rmsd", "uam_landscape.png"))
+	ap.add_argument("--x", default="Hd", choices=["Hd", "rmsd_ref", "rmsd_xtal"],
+		help="x axis: Hamming distance, RMSD to the reference's own ESM3 decode, or to the crystal")
+	ap.add_argument("--out", default=None)
 	a = ap.parse_args()
+	if a.out is None:
+		a.out = os.path.join(HERE, "energy_rmsd", "uam_vs_rmsd",
+			"uam_landscape.png" if a.x == "Hd" else f"uam_landscape_{a.x}.png")
 	if a.extra is None:
 		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
 			("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv", "band40_scores.csv"))
@@ -74,19 +82,23 @@ def main():
 	cmap, norm = u.t_cmap(sorted(s["T"].dropna().unique()))
 	fig, axs = plt.subplots(1, 2, figsize=(11, 4.4), constrained_layout=True)
 	for ax, (col, lab, floor, logy) in zip(axs, PANELS):
-		ax.scatter(s.Hd, s[col], c=s["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.5)
-		ax.scatter(r.Hd, r[col], s=7, lw=0, color=u.CONTROL, alpha=.5, label=f"random mutants (n {len(r)})")
-		ax.scatter(n.Hd, n[col], s=55, marker="*", color=GREEN, edgecolors="white", lw=.4,
+		ax.scatter(s[a.x], s[col], c=s["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.5)
+		ax.scatter(r[a.x], r[col], s=7, lw=0, color=u.CONTROL, alpha=.5,
+			label=f"random mutants (n {len(r)})")
+		ax.scatter(n[a.x], n[col], s=55, marker="*", color=GREEN, edgecolors="white", lw=.4,
 			label=f"natural homologues (n {len(n)}, all fold)")
 		if floor is not None:
 			ax.axhline(floor, color=u.MUTED, lw=.8, ls="--")
-			ax.text(318, floor, " the reference itself", fontsize=6.5, color=u.MUTED, va="bottom",
-				ha="right")
+			ax.text(.99, floor, " the reference itself", fontsize=6.5, color=u.MUTED, va="bottom",
+				ha="right", transform=ax.get_yaxis_transform())
 		if logy:
 			ax.set_yscale("log")
 		ax.set_ylabel(lab)
-		ax.set_xlabel("Hamming distance to the reference")
-		ax.set_xlim(0, 324)
+		ax.set_xlabel(XLAB[a.x])
+		if a.x == "Hd":
+			ax.set_xlim(0, 324)
+		else:
+			ax.set_xlim(0, float(np.nanpercentile(pd.concat([s[a.x], r[a.x], n[a.x]]), 99.9)) * 1.02)
 		# The sampled points are colour-mapped by T, so their legend entry is a proxy marker in
 		# the middle of the ramp; the colour bar carries the scale.
 		from matplotlib.lines import Line2D
@@ -96,10 +108,19 @@ def main():
 		ax.legend([proxy] + h,
 			[f"sampled frames (n {len(s)}, T {s['T'].min():g}-{s['T'].max():g})"] + lab_txt,
 			loc="upper left", fontsize=7)
-	axs[0].set_title("U_am: the homologues sit above every sampled frame at the same distance,\n"
-		"and are indistinguishable from random mutants below Hd ~ 60", loc="left", fontsize=8)
-	axs[1].set_title("U_ce: the same homologues stay within ~1 nat of the reference,\n"
-		"below the random cloud from Hd ~ 20 up", loc="left", fontsize=8)
+	TITLES = {
+		"Hd": ("U_am: the homologues sit above every sampled frame at the same distance,\n"
+			"and are indistinguishable from random mutants below Hd ~ 60",
+			"U_ce: the same homologues stay within ~1 nat of the reference,\n"
+			"below the random cloud from Hd ~ 20 up"),
+		"rmsd_ref": ("U_am against structural deviation: the three kinds collapse onto ONE curve,\n"
+			"so U_am is close to a function of the decode alone",
+			"U_ce separates them at the same deviation: at 1-2 A the medians are 2.93 natural,\n"
+			"3.26 random, 3.48 sampled -- the naturals have the best structural agreement"),
+	}
+	TITLES["rmsd_xtal"] = TITLES["rmsd_ref"]
+	axs[0].set_title(TITLES[a.x][0], loc="left", fontsize=8)
+	axs[1].set_title(TITLES[a.x][1], loc="left", fontsize=8)
 	sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
 	fig.colorbar(sm, ax=axs, shrink=.85, pad=.01).set_label("sampler T")
 	fig.savefig(a.out, dpi=200)
@@ -112,6 +133,16 @@ def main():
 				pct = float(np.mean([(rr[col] < v).mean() for v in g[col]]) * 100)
 				print(f"  {lab.split(' (')[0]:6s} Hd {lo:3d}-{hi:3d}: {len(g):3d} naturals at the "
 					f"{pct:5.1f}th percentile of {len(rr)} random mutants")
+	print("  median energy inside a window of the x axis, sampled / random / natural:")
+	for lo, hi in ((1, 2), (2, 3), (4, 6), (9, 11)) if a.x != "Hd" else ():
+		cells = []
+		for col, lab, _, _log in PANELS:
+			v = []
+			for g in (s, r, n):
+				w = g[(g[a.x] >= lo) & (g[a.x] < hi)]
+				v.append(f"{w[col].median():.3g}" if len(w) >= 5 else "-")
+			cells.append(f"{col}: " + " / ".join(v))
+		print(f"    {lo}-{hi}: " + "   ".join(cells))
 
 
 if __name__ == "__main__":
