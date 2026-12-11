@@ -1,0 +1,42 @@
+nohup: ignoring input
+== host
+astaroth
+Fri 11 Dec 09:59:36 CET 2026
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23479 MiB
+
+===== PART A: pilot, lambda_ce=1000, 500 moves per chain
+  launch T=2 lam_am=0 lam_ce=1000 dtf=1 -> pten1d5r_study/uce_pilot/T2 (, seed 901, at 0 of 500) 09:59
+  launch T=4 lam_am=0 lam_ce=1000 dtf=1 -> pten1d5r_study/uce_pilot/T4 (, seed 902, at 0 of 500) 10:01
+  launch T=8 lam_am=0 lam_ce=1000 dtf=1 -> pten1d5r_study/uce_pilot/T8 (, seed 903, at 0 of 500) 10:03
+  launch T=16 lam_am=0 lam_ce=1000 dtf=1 -> pten1d5r_study/uce_pilot/T16 (, seed 904, at 0 of 500) 10:05
+  launch T=32 lam_am=0 lam_ce=1000 dtf=1 -> pten1d5r_study/uce_pilot/T32 (, seed 905, at 0 of 500) 10:08
+  launch T=8 lam_am=0 lam_ce=1000 dtf=0.3 -> pten1d5r_study/uce_pilot/T8_dt0.3 (, seed 906, at 0 of 500) 10:10
+  launch T=8 lam_am=0 lam_ce=1000 dtf=3 -> pten1d5r_study/uce_pilot/T8_dt3 (, seed 907, at 0 of 500) 10:12
+  launch T=8 lam_am=1 lam_ce=0 dtf=1 -> pten1d5r_study/uce_pilot/T8_uam (, seed 908, at 0 of 500) 10:14
+
+===== PART A report  10:15
+     run    T  lam_ce  lam_am     dt  moves   acc  acc_2nd_half  uam_acc  med_dU  med_dU_acc  U_ce_0  U_ce_end  Hd_end  Hd_per_1k  uam_Hd_eq  s_per_move
+  T8_uam  8.0     0.0     1.0 0.0571    500 0.156        0.1554    0.212 32.8876      4.3299  0.0000    0.0000      53      106.0      220.0      0.1140
+      T2  2.0  1000.0     0.0 0.0286    500 0.036        0.0717    0.050 26.4639      1.2903  2.3974    2.4018      18       36.0       80.0      0.2102
+      T4  4.0  1000.0     0.0 0.0404    500 0.114        0.1474    0.125 23.4475      0.1316  2.3974    2.4511      46       92.0      165.0      0.2110
+T8_dt0.3  8.0  1000.0     0.0 0.0171    500 0.326        0.3665    0.212 17.4744      2.2847  2.3974    2.8132     100      200.0      220.0      0.2366
+      T8  8.0  1000.0     0.0 0.0571    500 0.258        0.2151    0.212 20.4232      2.6299  2.3974    2.7659     101      202.0      220.0      0.2098
+  T8_dt3  8.0  1000.0     0.0 0.1714    500 0.282        0.3147    0.212 17.9658      1.7954  2.3974    2.6438      98      196.0      220.0      0.2118
+     T16 16.0  1000.0     0.0 0.0808    500 0.412        0.3865    0.295 17.4889      3.8242  2.3974    3.5074     136      272.0      250.0      0.2140
+     T32 32.0  1000.0     0.0 0.1143    500 0.580        0.5697      NaN 18.2434      4.6946  2.3974    4.3510     174      348.0        NaN      0.2132
+
+  acc / acc_2nd_half  acceptance, whole run and second half (the first moves are from the
+                      reference, where every substitution is uphill, so the second half is
+                      the one to compare)
+  uam_acc             what the U_am ladder's reference chain does at this T
+  med_dU              median lambda-weighted dU of a PROPOSAL; med_dU_acc, of an accepted one
+  Hd_per_1k           substitutions gained per 1000 moves -- a pilot cannot equilibrate, so
+                      this and the acceptance are what choose T, not Hd_end
+  uam_Hd_eq           where the U_am chain at this T ends up, for scale
+
+Suggested production temperature: T = 8 (acceptance 0.215, 202.00 substitutions per 1000 moves, 0.210 s/move).
+  PROD_T=8 bash astaroth_uce.sh
+
+===== PART B skipped: no PROD_T. Read the table above, then
+      PROD_T=<T> DO_A=0 nohup bash astaroth_uce.sh > astaroth_uce_prod.log 2>&1 &

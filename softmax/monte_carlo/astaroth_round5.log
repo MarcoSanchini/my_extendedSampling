@@ -221,3 +221,89 @@ pten1d5r_study/hot/T96/chain0: data_acc.dat.gz is up to date
 pten1d5r_study/hot/T96/chain1: data_acc.dat.gz is up to date
   launch T=1.5 -> pten1d5r_study/alt_ref/T1.5/chain0  (--resume, seed 300, at 700000 of 1500000)  18:14
   launch T=1.5 -> pten1d5r_study/equil_ref/T1.5/chain0  (--resume, seed 200, at 700000 of 1500000)  18:15
+  pair done 08:06
+pten1d5r_study/alt_ref/T1.5/chain0: 45223 kept of 1500000 moves (3.01%)  270.6 MB -> 3.2 MB from data.dat
+pten1d5r_study/alt_ref/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/alt_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T128/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T3/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T316/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T32/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T6/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T64/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1.5/chain0: 42319 kept of 1500000 moves (2.82%)  271.6 MB -> 3.0 MB from data.dat
+pten1d5r_study/equil_ref/T1.5/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T1/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T16/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T2/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T4/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/equil_ref/T8/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T1000/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T192/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T24/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T48/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T500/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T700/chain1: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain0: data_acc.dat.gz is up to date
+pten1d5r_study/hot/T96/chain1: data_acc.dat.gz is up to date
+# R-hat on U. Each chain cut at its own MSER plateau, then truncated to a common
+# length. ref = reference start (seeds 100/101), hom = homologue (Drosophila, Hd 175),
+# rnd = uniform random, warm = started from another chain's checkpoint.
+# QUOTE THE ref+hom COLUMN. 'ref' alone cannot see a basin; 'ref+rnd' is a frozen
+# chain below T = 64 and can never become a positive result.
+     T             chains     ref  ref+hom        n  N_eff    pair   n_pair   z<U>  ref+rnd  <U> by start
+     1  homx1 refx3 rndx1   1.004    1.026   204701      3   1.022   600001   -0.8  156.096  hom:59 ref:52 rnd:46691
+   1.5        homx1 refx2   1.001    1.578   218001      5   1.901  1178801  -10.0        -  hom:203 ref:155
+     2  homx1 refx3 rndx1   1.001    1.001   177501      2   1.058   847701   -1.4  149.166  hom:321 ref:302 rnd:43838
+
+# R-hat < 1.05 is the usual cut, < 1.01 for a published number. A blank column means
+# that comparison has no chain pair at that temperature.
+# ref+hom uses EVERY chain of each kind; pair uses only the longest of each, so it
+# runs on a longer window with fewer chains. N_eff = n / tau_U of the slowest chain
+# in the ref+hom comparison: below ~50, R-hat's own noise is of order +-0.1 and the
+# third digit means nothing -- quote <U> agreement and the basin test alongside it.
+# z<U> is (<U>_ref - <U>_hom) / s.e., the longest chain of each kind, each s.e.
+# inflated by sqrt(tau_U/n). |z| < 2 is agreement AT THE PRECISION THE CHAINS HAVE,
+# and it is the statement to quote where N_eff is small.
+
+== done Fri 11 Dec 08:09:09 CET 2026. Next:
+  python compact_data.py --all pten1d5r_study   # refresh what gets pushed
+  python plot_sweep.py                          # all figures, including basin_test
+  python hot_sweep.py rhat                      # the table, with N_eff and z
+  git add -A pten1d5r_study && git commit -m 'round 5' && git push
