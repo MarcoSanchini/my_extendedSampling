@@ -51,12 +51,18 @@ def f_satexp(r, Umax, r0, b):
 	return Umax * (1.0 - np.exp(-((r / r0) ** b)))
 
 
+def f_quad(r, A):
+	"""A harmonic restraint in structure space: one parameter, the stiffness."""
+	return A * r ** 2
+
+
 def f_logquad(r, a, b, c):
 	lr = np.log(r)
 	return np.exp(a + b * lr + c * lr * lr)
 
 
 FORMS = {
+	"quad": (f_quad, (8e2,), "U = A r^2 (harmonic restraint, one parameter)"),
 	"power": (f_power, (1e3, 1.5), "U = A r^b"),
 	"hill": (f_hill, (5e4, 5.0, 1.5), "U = Umax r^b / (K^b + r^b)"),
 	"satexp": (f_satexp, (5e4, 5.0, 1.2), "U = Umax (1 - exp(-(r/r0)^b))"),
@@ -107,6 +113,12 @@ def main():
 		help="NOT fitted; drawn in grey for reference and scored against the fit")
 	ap.add_argument("--target", default="rmsd_ref", choices=["rmsd_ref", "rmsd_xtal"])
 	ap.add_argument("--converged-only", action="store_true")
+	ap.add_argument("--form", default=None, choices=list(FORMS),
+		help="force a form instead of taking the best by CV. power has no maximum, so its inverse "
+		"is well behaved everywhere, which matters if the fit is restricted to the folded ladder")
+	ap.add_argument("--max-T", type=float, default=None,
+		help="drop sampled frames hotter than this. T > 64 is where U_am saturates and the curve "
+		"stops being invertible, so a fit for the folded ladder should leave them out")
 	ap.add_argument("--min-rmsd", type=float, default=0.0,
 		help="drop points below this RMSD. Under ~1 A the decode's own noise (0.05-0.17 A) is the "
 		"same size as the differences between sequences, so the relation cannot hold there")
@@ -126,6 +138,8 @@ def main():
 	s, _, _ = u.load(a)
 	if a.converged_only:
 		s = s[s.cls == "converged"]
+	if a.max_T is not None:
+		s = s[s["T"] <= a.max_T]
 	s = s.rename(columns={a.target: "rmsd_ref"}) if a.target != "rmsd_ref" else s
 	def cat(paths, kind):
 		if not paths:
@@ -159,9 +173,10 @@ def main():
 	pd.set_option("display.width", 220)
 	print("\n== fits (errors in log10 U; 'factor' is the typical multiplicative error)")
 	print(tab.round(4).to_string(index=False))
-	best = tab.form.iloc[0]
+	best = a.form or tab.form.iloc[0]
 	print(f"\nbest by grouped CV: {best}   {FORMS[best][2]}")
-	tab.to_csv(os.path.join(a.out_dir, "fits.csv"), index=False)
+	tab.to_csv(os.path.join(a.out_dir, "fits" + (f"_T{a.max_T:g}" if a.max_T else "") + ".csv"),
+		index=False)
 
 	fn, _, _ = FORMS[best]
 	p = fits[best]
@@ -285,7 +300,7 @@ def main():
 		f"(typical error a factor of {10 ** tab.rmse_log10.iloc[0]:.2f})", x=.01, ha="left", fontsize=9)
 	# ---- second figure: the four forms side by side, and the energy read as angstroms -------
 	fig2, bx = plt.subplots(1, 3, figsize=(14, 4.2), constrained_layout=True)
-	COLS = {"power": "#b45309", "hill": "#0e7490", "satexp": "#7c3aed", "logquad": "#1a1a1a"}
+	COLS = {"power": "#b45309", "hill": "#0e7490", "satexp": "#7c3aed", "logquad": "#1a1a1a", "quad": "#15803d"}
 	ax = bx[0]
 	ax.scatter(ds.rmsd_ref, ds.U_am, c=ds["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.35)
 	ax.scatter(dn.rmsd_ref, dn.U_am, s=40, marker="*", color=GREEN, edgecolors="white", lw=.4)
@@ -340,7 +355,8 @@ def main():
 	sm2 = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
 	fig2.colorbar(sm2, ax=bx, shrink=.85, pad=.01).set_label("sampler T")
 	out2 = os.path.join(a.out_dir, "f_of_uam" + ("_converged" if a.converged_only else "")
-		+ (f"_min{a.min_rmsd:g}" if a.min_rmsd else "") + ".png")
+		+ (f"_min{a.min_rmsd:g}" if a.min_rmsd else "")
+		+ (f"_T{a.max_T:g}" if a.max_T else "") + (f"_{a.form}" if a.form else "") + ".png")
 	fig2.savefig(out2, dpi=200)
 	print(f"\nSaved -> {out2}")
 	ea = pd.DataFrame({"T": ds["T"], "err": ds.r_fit - ds.rmsd_ref}).groupby("T").agg(
@@ -355,7 +371,8 @@ def main():
 			print(f"  {lab}: median {e.median():+.2f} A, 68% within {np.quantile(np.abs(e), .68):.2f} A")
 
 	out = os.path.join(a.out_dir, f"u_of_{a.target}" + ("_converged" if a.converged_only else "")
-		+ (f"_min{a.min_rmsd:g}" if a.min_rmsd else "") + ".png")
+		+ (f"_min{a.min_rmsd:g}" if a.min_rmsd else "")
+		+ (f"_T{a.max_T:g}" if a.max_T else "") + ".png")
 	fig.savefig(out, dpi=200)
 	print(f"\nSaved -> {out}\ntables -> {a.out_dir}")
 

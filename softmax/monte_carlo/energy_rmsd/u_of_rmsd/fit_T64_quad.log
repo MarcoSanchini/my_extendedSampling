@@ -1,0 +1,111 @@
+hot sweep: kept 1412 of 2000 frames past each chain's plateau
+extra: 1300 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/extra_scores.csv
+extra: 5177 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/extra2_scores.csv
+extra: 1827 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/extra3_scores.csv
+extra: 390 frames from /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/band40_scores.csv
+fitting 11037 points: 10158 sampled frames (T 1-64), 879 homologues; 3400 random mutants held out
+x = rmsd_ref, range 0.28-6.69 A; U_am 32-11003
+/home/user/my_extendedSampling/softmax/monte_carlo/fit_u_of_rmsd.py:47: RuntimeWarning: invalid value encountered in scalar power
+  return Umax * r ** b / (K ** b + r ** b)
+/home/user/my_extendedSampling/softmax/monte_carlo/fit_u_of_rmsd.py:51: RuntimeWarning: invalid value encountered in power
+  return Umax * (1.0 - np.exp(-((r / r0) ** b)))
+
+== fits (errors in log10 U; 'factor' is the typical multiplicative error)
+   form                                      params  rmse_log10  mae_log10  R2_log  cv_mae_log10  factor
+logquad 6.814+-0.0053, 2.363+-0.009, -0.6628+-0.013      0.1829     0.1391  0.8806        0.1419  1.5236
+   hill   6806+-1.4e+02, 1.943+-0.025, 2.863+-0.019      0.1835     0.1393  0.8797        0.1428  1.5259
+ satexp        5382+-86, 1.904+-0.019, 2.712+-0.015      0.1840     0.1393  0.8790        0.1435  1.5276
+   quad                                  781.8+-3.5      0.2051     0.1554  0.8498        0.1563  1.6035
+  power                   770.6+-3.5, 2.112+-0.0084      0.2034     0.1555  0.8522        0.1573  1.5974
+
+best by grouped CV: quad   U = A r^2 (harmonic restraint, one parameter)
+
+== residuals of the best fit, log10(U measured / U predicted)
+            n  median    iqr  rmsd_lo  rmsd_hi
+T=1       500  -0.527  0.175    0.281    0.784
+T=1.5     400  -0.265  0.157    0.396    0.879
+T=16      586   0.089  0.164    1.118    3.466
+T=2      1708  -0.054  0.168    0.370    1.200
+T=2.5     596   0.038  0.163    0.518    1.362
+T=24      594   0.081  0.166    1.310    4.178
+T=3      1166   0.083  0.159    0.537    1.490
+T=32      588   0.063  0.183    1.422    4.655
+T=4       843   0.068  0.250    0.654    2.187
+T=48      593   0.028  0.190    1.538    5.128
+T=5       400   0.094  0.198    0.795    2.327
+T=6       500   0.110  0.178    0.844    1.866
+T=64      588   0.016  0.195    1.692    5.458
+T=7       596   0.106  0.207    0.852    3.214
+T=8       500   0.073  0.175    0.933    2.703
+natural   879   0.013  0.351    0.337    6.690
+
+held-out random mutants: median residual -0.709 log10 (factor 0.20), n 3400 -- they were NOT fitted, so this says whether the curve is about structure or about the kind of sequence
+  restricted to the range the homologues cover (<= 6.7 A): +0.117 (factor 1.31), n 935
+
+== |U_am - U_fit| / T per temperature: how many e-folds the Metropolis weight moves if the energy is replaced by the fit
+         n       U    gap
+T                        
+1.0    500    54.5  127.3
+1.5    400   151.7   84.7
+2.0   1708   314.5   31.2
+2.5    596   454.2   37.6
+3.0   1166   652.0   50.3
+4.0    843   961.2   69.3
+5.0    400  1329.7   63.6
+6.0    500  1547.0   63.6
+7.0    596  1761.7   72.8
+8.0    500  1932.8   56.7
+16.0   586  2951.9   42.5
+24.0   594  3633.0   35.0
+32.0   588  4229.8   30.3
+48.0   593  5176.3   23.1
+64.0   588  5827.6   20.3
+
+== homologues against the sampled ensemble at matched Hd, in three coordinates (z = (median_nat - median_samp) / sd_samp)
+     Hd  n_nat  n_samp   U_nat  U_samp    z_U  r_fit_nat  r_fit_samp  z_r_fit  r_meas_nat  r_meas_samp  z_r_meas
+   0-20     73     260  544.37   48.19  73.52       0.83        0.25    33.77        1.08         0.47      8.39
+  20-40    621     309  761.77   65.19  26.04       0.99        0.29    13.71        1.11         0.50      8.23
+  40-60     99     729 2250.64  209.56  54.81       1.70        0.52    24.34        1.26         0.60      7.05
+  60-80      3     348 8116.18  284.49 283.96       3.22        0.60    89.48        1.90         0.67     13.58
+ 80-100      3    1337 1420.15  350.92  20.27       1.35        0.67    14.10        0.98         0.69      2.69
+100-120     19     679 2263.73  558.03  27.83       1.70        0.84    18.08        1.67         0.79      5.87
+120-140     14     394 2371.50  666.67  42.97       1.74        0.92    29.45        1.77         0.82      6.62
+140-160     21     715 3432.13  855.88  28.49       2.10        1.05    18.75        1.73         0.94      3.46
+160-180     26     441 4054.12 1006.47  40.30       2.28        1.13    27.51        1.99         1.03      5.08
+
+== the same fit read backwards: U_am as a reading of the decode's deviation
+    U_am   RMSD (A)          68% band
+     200       0.51     0.41 - 0.62  
+     500       0.80     0.65 - 0.98  
+    1000       1.13     0.92 - 1.39  
+    2000       1.60     1.30 - 1.96  
+    5000       2.53     2.05 - 3.10  
+   10000       3.58     2.90 - 4.39  
+   20000       5.06     4.10 - 6.21  
+   30000       6.19     5.02 - 6.69  
+
+Saved -> /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/u_of_rmsd/f_of_uam_T64_quad.png
+
+== f(U_am) - measured RMSD, in angstroms, per temperature
+         n  median_A    p16    p84
+T                                 
+1.0    500    -0.219 -0.287 -0.155
+1.5    400    -0.158 -0.255 -0.085
+2.0   1708    -0.040 -0.140  0.054
+2.5    596     0.033 -0.118  0.118
+3.0   1166     0.083 -0.050  0.190
+4.0    843     0.085 -0.176  0.241
+5.0    400     0.133 -0.086  0.292
+6.0    500     0.165 -0.023  0.339
+7.0    596     0.173 -0.147  0.363
+8.0    500     0.128 -0.087  0.334
+16.0   586     0.192 -0.100  0.412
+24.0   594     0.193 -0.112  0.457
+32.0   588     0.162 -0.230  0.451
+48.0   593     0.085 -0.373  0.436
+64.0   588     0.050 -0.596  0.425
+  homologues: median +0.02 A, 68% within 0.36 A
+  random mutants (not fitted): median -11.87 A, 68% within 13.86 A
+
+Saved -> /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/u_of_rmsd/u_of_rmsd_ref_T64.png
+tables -> /home/user/my_extendedSampling/softmax/monte_carlo/energy_rmsd/u_of_rmsd
