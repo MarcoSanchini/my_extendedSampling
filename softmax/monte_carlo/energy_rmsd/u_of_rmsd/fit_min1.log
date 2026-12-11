@@ -66,6 +66,13 @@ T
 700.0   499  30691.3    7.1
 1000.0  461  44388.1    2.9
 
+== homologues against the sampled ensemble at matched Hd, in three coordinates (z = (median_nat - median_samp) / sd_samp)
+     Hd  n_nat  n_samp   U_nat  U_samp   z_U  r_fit_nat  r_fit_samp  z_r_fit  r_meas_nat  r_meas_samp  z_r_meas
+100-120     19      81 2263.73  508.11 32.65       1.58        0.75    23.71        1.67         1.15      6.52
+120-140     14      56 2371.50  680.68 47.87       1.62        0.86    36.20        1.77         1.09      6.87
+140-160     21     270 3432.13  908.63 28.83       2.00        0.98    21.31        1.73         1.20      2.77
+160-180     26     259 4054.12 1010.43 36.40       2.21        1.04    28.24        1.99         1.14      5.43
+
 == the same fit read backwards: U_am as a reading of the decode's deviation
     U_am   RMSD (A)          68% band
     1000       1.03     1.00 - 1.20  
