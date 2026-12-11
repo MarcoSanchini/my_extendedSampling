@@ -168,6 +168,16 @@ def main():
 	for g in (d, rnd):
 		g["pred"] = fn(g.rmsd_ref.to_numpy(), *p)
 		g["res"] = np.log10(g.U_am / g.pred)
+	# f(U_am): the fit read backwards, i.e. the deviation in angstroms the energy predicts. This
+	# is the "U = f(U_am)" reparametrisation -- differentiable through U_am, same ordering.
+	# The grid starts below the fitted range on purpose: with --min-rmsd the inverse would
+	# otherwise clip every cold frame to the cut and show no spread at all. Below the fitted
+	# range it is an extrapolation and is marked as such wherever it is used.
+	_g = np.linspace(0.1, d.rmsd_ref.max() * 2, 400000)
+	_u = fn(_g, *p)
+	_m = int(np.argmax(_u))
+	for g in (d, rnd):
+		g["r_fit"] = np.interp(np.clip(g.U_am, _u[:_m].min(), _u[:_m].max()), _u[:_m], _g[:_m])
 	print("\n== residuals of the best fit, log10(U measured / U predicted)")
 	by = d.groupby(np.where(d.kind == "natural", "natural", d["T"].map(lambda t: f"T={t:g}")))
 	rt = by.agg(n=("res", "size"), median=("res", "median"), iqr=("res", lambda x: x.quantile(.75) - x.quantile(.25)),
@@ -195,6 +205,29 @@ def main():
 		"if the energy is replaced by the fit")
 	print(gt.to_string())
 	gt.to_csv(os.path.join(a.out_dir, "gap_over_T.csv"))
+
+	# Is the homologue anomaly smaller in the TRANSFORMED coordinate? U -> f(U) is monotone, so
+	# the homologues' PERCENTILE inside a fixed set cannot move at all; what can move is the
+	# distance in units of the ensemble's own spread, which is what a temperature compares
+	# against. Measured RMSD is in the table as the third column: it is NOT a function of U_am,
+	# so it is the only one of the three that can rescue them.
+	print("\n== homologues against the sampled ensemble at matched Hd, in three coordinates "
+		"(z = (median_nat - median_samp) / sd_samp)")
+	zr = []
+	for lo in range(0, 320, 20):
+		g = d[(d.kind == "natural") & (d.Hd >= lo) & (d.Hd < lo + 20)]
+		ss = d[(d.kind == "sampled") & (d.Hd >= lo) & (d.Hd < lo + 20)]
+		if len(g) < 2 or len(ss) < 30:
+			continue
+		row = dict(Hd=f"{lo}-{lo + 20}", n_nat=len(g), n_samp=len(ss))
+		for col, tag in (("U_am", "U"), ("r_fit", "r_fit"), ("rmsd_ref", "r_meas")):
+			row[f"{tag}_nat"] = g[col].median()
+			row[f"{tag}_samp"] = ss[col].median()
+			row[f"z_{tag}"] = (g[col].median() - ss[col].median()) / ss[col].std()
+		zr.append(row)
+	zt = pd.DataFrame(zr)
+	print(zt.round(2).to_string(index=False))
+	zt.to_csv(os.path.join(a.out_dir, "typicality_three_coordinates.csv"), index=False)
 
 	# The inverse: the fit read as a calibration of U_am in angstroms. The band is the 16-84%
 	# spread of the residuals, carried back through the curve, so it is the honest width of the
