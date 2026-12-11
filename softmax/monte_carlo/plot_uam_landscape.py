@@ -51,11 +51,15 @@ def main():
 	ap.add_argument("--natural", nargs="*", default=None)
 	ap.add_argument("--x", default="Hd", choices=["Hd", "rmsd_ref", "rmsd_xtal"],
 		help="x axis: Hamming distance, RMSD to the reference's own ESM3 decode, or to the crystal")
+	ap.add_argument("--converged-only", action="store_true",
+		help="drop the temperatures that have not been shown to be equilibrated (1.5, 2.5, 5, 7 and "
+		"the metastable T >= 96 branch) and the random mutants outside the Hd range the rest covers")
 	ap.add_argument("--out", default=None)
 	a = ap.parse_args()
 	if a.out is None:
 		a.out = os.path.join(HERE, "energy_rmsd", "uam_vs_rmsd",
-			"uam_landscape.png" if a.x == "Hd" else f"uam_landscape_{a.x}.png")
+			("uam_landscape" if a.x == "Hd" else f"uam_landscape_{a.x}")
+			+ ("_converged" if a.converged_only else "") + ".png")
 	if a.extra is None:
 		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
 			("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv", "band40_scores.csv"))
@@ -73,6 +77,16 @@ def main():
 		d = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
 		return d[d.frame_id != "reference"].drop_duplicates("frame_id")
 	r, n = cat(a.random), cat(a.natural)
+	if a.converged_only:
+		# Only the temperatures the two-start test has passed, and only the random mutants in the
+		# Hamming range those temperatures reach -- a control at Hd 310 belongs to a temperature
+		# that is no longer on the plot.
+		s = s[s.cls == "converged"]
+		lo, hi = int(s.Hd.min()), int(s.Hd.max())
+		n_r = len(r)
+		r = r[(r.Hd >= lo) & (r.Hd <= hi)]
+		print(f"converged temperatures only: T {sorted(s['T'].unique())}, Hd {lo}-{hi}; "
+			f"random mutants {len(r)} of {n_r}")
 	print(f"sampled {len(s)}, random {len(r)}, natural {len(n)} "
 		f"({', '.join(os.path.basename(p) for p in a.natural)})")
 	if "U_ce_ref" not in s:
@@ -113,10 +127,11 @@ def main():
 			"and are indistinguishable from random mutants below Hd ~ 60",
 			"U_ce: the same homologues stay within ~1 nat of the reference,\n"
 			"below the random cloud from Hd ~ 20 up"),
-		"rmsd_ref": ("U_am against structural deviation: the three kinds collapse onto ONE curve,\n"
-			"so U_am is close to a function of the decode alone",
-			"U_ce separates them at the same deviation: at 1-2 A the medians are 2.93 natural,\n"
-			"3.26 random, 3.48 sampled -- the naturals have the best structural agreement"),
+		"rmsd_ref": ("U_am against structural deviation: the three kinds lie on ONE curve,\n"
+			"so over the range they share U_am is close to a function of the decode alone",
+			"U_ce separates them at the same deviation: at 1-2 A the medians are "
+			+ " / ".join(f"{g[g[a.x].between(1, 2)]['U_ce_ref'].median():.2f}" for g in (n, r, s))
+			+ "\nnatural / random / sampled -- the naturals have the best structural agreement"),
 	}
 	TITLES["rmsd_xtal"] = TITLES["rmsd_ref"]
 	axs[0].set_title(TITLES[a.x][0], loc="left", fontsize=8)
