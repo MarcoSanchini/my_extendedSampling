@@ -474,7 +474,7 @@ def main():
 	ap.add_argument("--seed", type=int, default=0)
 	a = ap.parse_args()
 	if a.extra is None:
-		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in ("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv"))
+		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in ("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv", "band40_scores.csv"))
 			if os.path.isfile(x)]
 	os.makedirs(a.out, exist_ok=True)
 	rng = np.random.default_rng(a.seed)

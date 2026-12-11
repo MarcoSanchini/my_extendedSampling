@@ -162,9 +162,11 @@ def main(args):
 		start_seq, move = last_checkpoint_sequence(args.start, args.start_move)
 		start_note = f"{os.path.abspath(args.start)} move {move}"
 
+	assert args.lambda_am > 0. or args.lambda_ce > 0., (
+		"--lambda-am and --lambda-ce are both 0: there would be no energy to sample.")
 	pars = {
 		"moves": args.moves, "T": args.T, "dt": round(dt, 4) if args.grad_mode == "site_soft" else float(f"{dt:.6g}"), "M": 1.0, "T_sftm": 0.1,
-		"lambda_am": 1.0, "lambda_structure_ce": 0.0, "lambda_S": 0.0, "n_quad": 40,
+		"lambda_am": args.lambda_am, "lambda_structure_ce": args.lambda_ce, "lambda_S": 0.0, "n_quad": 40,
 		# init_muts=1 only routes start_seq through _mutate_canonical; no
 		# random mutation is drawn. 0 starts at the reference itself.
 		"init_muts": 0 if start_seq is None or start_seq == ref_seq else 1,
@@ -206,6 +208,7 @@ def main(args):
 		# Which reference this run used. Without it the analysis has to be told
 		# on the command line, and getting it wrong is silent or confusing.
 		f.write(f"ref {ref_name}\nref_len {len(ref_seq)}\n")
+		f.write(f"lambda_am {args.lambda_am}\nlambda_structure_ce {args.lambda_ce}\n")
 		f.write(f"wall_total_s {wall_total:.1f}\n")
 		if torch.cuda.is_available():
 			f.write(f"gpu {torch.cuda.get_device_name(0)}\n")
@@ -234,6 +237,13 @@ def create_parser():
 		help="one_pass: docs/one_pass_move.tex. The dt rule above is then multiplied by one_pass_dt_scale() (4.5e-4); a fixed --dt is used as given")
 	p.add_argument("--log-step", type=int, default=500)
 	p.add_argument("--print-step", type=int, default=500)
+	p.add_argument("--lambda-am", type=float, default=1.0,
+		help="weight of U_am in U. 0 switches the attention term off entirely")
+	p.add_argument("--lambda-ce", type=float, default=0.0,
+		help="weight of U_structure_ce (cross-entropy of the structure logits against the "
+		"reference's structure tokens). Its dU is ~1e3 times smaller than U_am's, so "
+		"1e3 is the scale at which it moves acceptance at all; 0 leaves it off, as the "
+		"whole project has run so far")
 	p.add_argument("--ref", type=str, default="zero_polymer")
 	p.add_argument("--device", type=str, default="cuda:0")
 	p.add_argument("--cs-file", type=str, default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../CONSTANTS.txt"))

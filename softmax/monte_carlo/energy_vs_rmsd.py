@@ -201,9 +201,22 @@ def cmd_frames(args):
 			win = moves >= first
 			# data.dat holds every move, so tau is in moves.
 			tau = tau_int(d["U"][win])
-			want = np.unique(np.linspace(first, last, args.per_chain).round().astype(int))
-			have = set(moves[win].tolist())
-			want = [int(m) for m in want if int(m) in have]     # data.dat logs every move; this only guards gaps
+			if args.hd_band:
+				# Frames inside a Hamming band, for a figure bin the evenly-spaced draw leaves
+				# thin or empty. The band is a TAIL of the chain's equilibrium Hd distribution,
+				# so these frames are correlated and selected on Hd: good enough to fill a bin
+				# of a conditional-on-Hd plot, not a sample of the ensemble.
+				lo, hi = args.hd_band
+				cand = moves[win][(d["Hd"][win] >= lo) & (d["Hd"][win] < hi)]
+				if len(cand) == 0:
+					print(f"{label:8s} T={T:<5g} no post-burn-in move with Hd in [{lo},{hi})", flush=True)
+					continue
+				pick = np.unique(np.linspace(0, len(cand) - 1, min(args.per_chain, len(cand))).round().astype(int))
+				want = [int(cand[i]) for i in pick]
+			else:
+				want = np.unique(np.linspace(first, last, args.per_chain).round().astype(int))
+				have = set(moves[win].tolist())
+				want = [int(m) for m in want if int(m) in have]   # data.dat logs every move; this only guards gaps
 			seqs, bad = replay(d, read_start(run), want)
 			Uof = dict(zip(moves.tolist(), d["U"].tolist()))
 			Hdof = dict(zip(moves.tolist(), d["Hd"].tolist()))
@@ -861,6 +874,8 @@ def main():
 	f.add_argument("--burn-in-frac", type=float, default=0.8)
 	f.add_argument("--per-chain", type=int, default=200)
 	f.add_argument("--out", required=True)
+	f.add_argument("--hd-band", type=int, nargs=2, metavar=("LO", "HI"),
+		help="take frames whose Hd is in [LO,HI) instead of spreading them over the window")
 
 	s = sub.add_parser("score", help="GPU: every energy and the RMSD to the crystal, per frame")
 	s.add_argument("--ref", required=True, help="pass pten_1d5r explicitly (no silent default reference)")

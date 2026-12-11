@@ -64,19 +64,55 @@ def rho_ci(df, t, n_boot, rng):
 
 
 def draw_bins(samp, rand, edges, n_per_bin, min_keep, rng):
-	"""N per bin of each kind: N = min(n_per_bin, the smallest bin that has >= min_keep of both)."""
+	"""N per bin of each kind: N = min(n_per_bin, the smallest bin that has >= min_keep of both).
+
+	The random mutants of a bin are drawn from the Hd sub-range the SAMPLED frames of that bin
+	actually occupy, not from the whole 20-wide bin. Without that, a bin whose sampled frames
+	crowd one edge (Hd 40-60 of the converged set is all 52-59, because no converged temperature
+	visits 32-51) would be compared against random mutants spread over the full bin, and the
+	random U_am climbs steeply with Hd -- the orange line would then pick up a correlation that
+	is really the Hd difference between the two kinds."""
 	bs, br = np.digitize(samp.Hd, edges) - 1, np.digitize(rand.Hd, edges) - 1
-	avail = [(k, (bs == k).sum(), (br == k).sum()) for k in range(len(edges) - 1)]
+	avail, sub = [], {}
+	for k in range(len(edges) - 1):
+		si = samp.index[bs == k]
+		if len(si) == 0:
+			avail.append((k, 0, 0))
+			continue
+		lo, hi = int(samp.Hd[si].min()), int(samp.Hd[si].max())
+		ri = rand.index[(br == k) & (rand.Hd >= lo) & (rand.Hd <= hi)]
+		sub[k] = (si, ri, lo, hi)
+		avail.append((k, len(si), len(ri)))
 	ok = [(k, a, b) for k, a, b in avail if min(a, b) >= min_keep]
 	N = min([n_per_bin] + [min(a, b) for _, a, b in ok])
-	dropped = [f"{edges[k]}-{edges[k + 1]} ({a} sampled, {b} random)" for k, a, b in avail if (k, a, b) not in ok
-		and a + b > 0]
-	out = []
+	dropped = [f"{edges[k]}-{edges[k + 1]} ({a} sampled, {b} random"
+		+ (f", sampled Hd {sub[k][2]}-{sub[k][3]}" if k in sub else "") + ")"
+		for k, a, b in avail if (k, a, b) not in ok and a + b > 0]
+	out, notes = [], []
 	for k, a, b in ok:
-		s = samp.loc[rng.choice(samp.index[bs == k], N, replace=False)]
-		r = rand.loc[rng.choice(rand.index[br == k], N, replace=False)]
-		out.append((k, s, r))
-	return N, out, dropped
+		si, ri, lo, hi = sub[k]
+		out.append((k, samp.loc[rng.choice(si, N, replace=False)], rand.loc[rng.choice(ri, N, replace=False)]))
+		if hi - lo < edges[k + 1] - edges[k] - 4:
+			notes.append(f"{edges[k]}-{edges[k + 1]}: sampled frames only at Hd {lo}-{hi}")
+	return N, out, dropped, notes
+
+
+def shade_gaps(ax, hd, span=10, hi=324):
+	"""Grey out the Hamming distances this set of chains never visits (a gap of >= span), so a
+	bin filled from one edge cannot be read as coverage. Returns the gaps."""
+	seen = np.zeros(hi + 2, bool)
+	seen[np.unique(np.asarray(hd, int))] = True
+	gaps, run = [], None
+	for x in range(int(np.min(hd)), int(np.max(hd)) + 1):
+		if not seen[x]:
+			run = x if run is None else run
+		elif run is not None:
+			if x - run >= span:
+				gaps.append((run, x))
+			run = None
+	for g0, g1 in gaps:
+		ax.axvspan(g0, g1, color=u.MUTED, alpha=.13, lw=0, zorder=0)
+	return gaps
 
 
 def main():
@@ -96,7 +132,7 @@ def main():
 	a = ap.parse_args()
 	if a.extra is None:
 		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
-			("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv")) if os.path.isfile(x)]
+			("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv", "band40_scores.csv")) if os.path.isfile(x)]
 	if a.random is None:
 		a.random = sorted(glob.glob(os.path.join(HERE, "energy_rmsd", "matched_random*_scores.csv")))
 	if not a.random:
@@ -119,9 +155,11 @@ def main():
 	rows = []
 	for j, (name, S) in enumerate(sets):
 		S = S.reset_index(drop=True)
-		N, bins, dropped = draw_bins(S, rand, edges, a.per_bin, a.min_keep, rng)
+		N, bins, dropped, notes = draw_bins(S, rand, edges, a.per_bin, a.min_keep, rng)
 		print(f"\n== {name}: N = {N} sampled + {N} random per bin, {len(bins)} bins"
 			+ (f"; left out: {'; '.join(dropped)}" if dropped else ""))
+		for t in notes:
+			print(f"   partial bin  {t}")
 		for i, (t, lab) in enumerate(u.TARGETS.items()):
 			ax = axs[i, j]
 			for kind, col in (("sampled", BLACK), ("sampled + random", u.CONTROL)):
@@ -138,6 +176,7 @@ def main():
 				_, hi = u.gapped(b, "ci_hi", w)
 				ax.fill_between(x, lo, hi, color=col, alpha=.13, lw=0)
 				ax.plot(x, y, "-o", ms=3.5, lw=1.5, color=col, label=kind)
+			gaps = shade_gaps(ax, S.Hd)
 			ax.axhline(0, color=u.MUTED, lw=.6)
 			ax.set_ylim(-.6, 1.02)
 			ax.set_ylabel(f"rho(U_am, RMSD)\n{lab.split(' (')[0]}", fontsize=7.5)
@@ -147,6 +186,11 @@ def main():
 			if i == 0 and j == 0:
 				ax.legend(loc="lower right")
 		ax = axs[2, j]
+		gaps = shade_gaps(ax, S.Hd)
+		if gaps:
+			ax.annotate("no temperature of this set\nsamples the shaded Hd",
+				xy=(float(np.mean(gaps[0])), len(Ts) * .55), fontsize=6, color=u.MUTED,
+				ha="center", va="center")
 		for k, s, r in bins:
 			share = s["T"].value_counts(normalize=True)
 			for T, f in share.items():
