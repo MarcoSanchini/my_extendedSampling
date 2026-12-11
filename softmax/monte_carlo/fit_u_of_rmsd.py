@@ -283,6 +283,77 @@ def main():
 	fig.suptitle(f"U_am as a function of structural deviation: {FORMS[best][2]}, fitted to "
 		f"{len(d)} sampled frames and homologues, no random sequences "
 		f"(typical error a factor of {10 ** tab.rmse_log10.iloc[0]:.2f})", x=.01, ha="left", fontsize=9)
+	# ---- second figure: the four forms side by side, and the energy read as angstroms -------
+	fig2, bx = plt.subplots(1, 3, figsize=(14, 4.2), constrained_layout=True)
+	COLS = {"power": "#b45309", "hill": "#0e7490", "satexp": "#7c3aed", "logquad": "#1a1a1a"}
+	ax = bx[0]
+	ax.scatter(ds.rmsd_ref, ds.U_am, c=ds["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.35)
+	ax.scatter(dn.rmsd_ref, dn.U_am, s=40, marker="*", color=GREEN, edgecolors="white", lw=.4)
+	cvs = dict(zip(tab.form, tab.cv_mae_log10))
+	for name in FORMS:
+		ax.plot(grid, FORMS[name][0](grid, *fits[name]), lw=2.2 if name == best else 1.4,
+			color=COLS[name], zorder=5,
+			label=f"{name}: CV {cvs[name]:.3f} log10 (x{10 ** cvs[name]:.2f})" + (" *" if name == best else ""))
+	ax.set_xscale("log")
+	ax.set_yscale("log")
+	ax.set_xlabel("CA RMSD to the reference's own decode (A)")
+	ax.set_ylabel("U_am")
+	ax.set_title("the four forms over the data\n(* = best by leave-chains-out CV)", loc="left", fontsize=8)
+	ax.legend(fontsize=6.5, loc="upper left")
+
+	ax = bx[1]
+	lim = (0.2, max(d.rmsd_ref.max(), d.r_fit.max()) * 1.05)
+	if len(rnd):
+		ax.scatter(rnd.rmsd_ref, rnd.r_fit, s=5, lw=0, color=u.CONTROL, alpha=.3,
+			label=f"random mutants, not fitted (n {len(rnd)})")
+	ax.scatter(ds.rmsd_ref, ds.r_fit, c=ds["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.45)
+	ax.scatter(dn.rmsd_ref, dn.r_fit, s=40, marker="*", color=GREEN, edgecolors="white", lw=.4,
+		label=f"homologues (n {len(dn)})")
+	ax.plot(lim, lim, color=u.MUTED, lw=1, ls="--", label="f(U_am) = measured")
+	ax.set_xscale("log")
+	ax.set_yscale("log")
+	ax.set_xlim(*lim)
+	ax.set_ylim(*lim)
+	ax.set_xlabel("measured CA RMSD to the reference's decode (A)")
+	ax.set_ylabel("f(U_am): the energy read as angstroms")
+	u_ceiling = float(_u[:_m].max())
+	n_ceil = int((ds.U_am > u_ceiling).sum()), int((rnd.U_am > u_ceiling).sum() if len(rnd) else 0)
+	ax.set_title(f"the proposed energy against what it predicts\nthe curve tops out at U_am "
+		f"{u_ceiling:.0f}: above that there is no inverse ({n_ceil[0]} sampled, {n_ceil[1]} random, "
+		"drawn at the ceiling)", loc="left", fontsize=8)
+	ax.legend(fontsize=6.5, loc="upper left")
+
+	ax = bx[2]
+	for g, col, sz, mk in ((rnd, u.CONTROL, 5, "o"), (dn, GREEN, 40, "*")):
+		if len(g):
+			ax.scatter(g.rmsd_ref, g.r_fit - g.rmsd_ref, s=sz, lw=0 if mk == "o" else .4, marker=mk,
+				color=col, alpha=.3 if mk == "o" else 1, edgecolors="none" if mk == "o" else "white")
+	ax.scatter(ds.rmsd_ref, ds.r_fit - ds.rmsd_ref, c=ds["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.45)
+	ax.axhline(0, color=u.MUTED, lw=.8)
+	ax.set_xscale("log")
+	ax.set_xlabel("measured CA RMSD (A)")
+	ax.set_ylabel("f(U_am) - measured (A)")
+	err = (ds.r_fit - ds.rmsd_ref)
+	ax.set_title(f"error in angstroms: median {err.median():+.2f}, "
+		f"68% within {np.quantile(np.abs(err), .68):.2f} A (sampled frames)", loc="left", fontsize=8)
+	ax.set_ylim(-3, 3)
+	sm2 = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+	fig2.colorbar(sm2, ax=bx, shrink=.85, pad=.01).set_label("sampler T")
+	out2 = os.path.join(a.out_dir, "f_of_uam" + ("_converged" if a.converged_only else "")
+		+ (f"_min{a.min_rmsd:g}" if a.min_rmsd else "") + ".png")
+	fig2.savefig(out2, dpi=200)
+	print(f"\nSaved -> {out2}")
+	ea = pd.DataFrame({"T": ds["T"], "err": ds.r_fit - ds.rmsd_ref}).groupby("T").agg(
+		n=("err", "size"), median_A=("err", "median"),
+		p16=("err", lambda x: x.quantile(.16)), p84=("err", lambda x: x.quantile(.84))).round(3)
+	print("\n== f(U_am) - measured RMSD, in angstroms, per temperature")
+	print(ea.to_string())
+	ea.to_csv(os.path.join(a.out_dir, "f_of_uam_error_A.csv"))
+	for lab, g in (("homologues", dn), ("random mutants (not fitted)", rnd)):
+		if len(g):
+			e = g.r_fit - g.rmsd_ref
+			print(f"  {lab}: median {e.median():+.2f} A, 68% within {np.quantile(np.abs(e), .68):.2f} A")
+
 	out = os.path.join(a.out_dir, f"u_of_{a.target}" + ("_converged" if a.converged_only else "")
 		+ (f"_min{a.min_rmsd:g}" if a.min_rmsd else "") + ".png")
 	fig.savefig(out, dpi=200)
