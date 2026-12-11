@@ -81,6 +81,10 @@ def t_class(T):
 def load(a):
 	keep = ["label", "T", "chain", "move", "Hd", "tau_U", "spacing", "U_am", "rmsd_xtal", "rmsd_ref",
 		"tm_xtal", "plddt"]
+	# The structure-logit cross-entropy rides along in every scored file; the landscape figure
+	# plots it beside U_am. Guarded in case an old scores.csv predates the column.
+	if "U_ce_ref" in pd.read_csv(a.ladder, nrows=1).columns:
+		keep = keep + ["U_ce_ref"]
 	lad = pd.read_csv(a.ladder)
 	lad = lad[lad.frame_id != "reference"][keep].copy()
 	lad["source"] = "ladder"

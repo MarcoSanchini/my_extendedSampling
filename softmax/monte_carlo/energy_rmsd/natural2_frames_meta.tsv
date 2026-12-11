@@ -1,0 +1,31 @@
+accession	organism	Hd	patched	source
+UniRef100_A0A6J1VHE8	Colubroidea	19	1	uniref100_aligned.a3m
+UniRef100_A0A7L2N4D5	Rhadina sibilatrix	19	1	uniref100_aligned.a3m
+UniRef100_A0AA35P3Y4	Podarcis lilfordi	19	1	uniref100_aligned.a3m
+UniRef100_A0ABM5G153	Pogona vitticeps	19	1	uniref100_aligned.a3m
+UniRef100_UPI001419941D	Lacerta agilis	19	1	uniref100_aligned.a3m
+UniRef100_A0A1S3NE40	Salmo salar	29	1	uniref100_aligned.a3m
+UniRef100_A0A3B4UIB4	Seriola dumerili	29	1	uniref100_aligned.a3m
+UniRef100_A0A3P8WF98	Cynoglossus semilaevis	29	1	uniref100_aligned.a3m
+UniRef100_A0A3P9PGB7	Poecilia reticulata	29	1	uniref100_aligned.a3m
+UniRef100_A0A3Q1HLZ2	Anabas testudineus	29	1	uniref100_aligned.a3m
+UniRef100_A0A3Q2CDK1	Cyprinodon variegatus	39	1	uniref100_aligned.a3m
+UniRef100_A0A401S6F2	Chiloscyllium punctatum	39	1	uniref100_aligned.a3m
+UniRef100_A0A672FDU7	Salarias fasciatus	39	1	uniref100_aligned.a3m
+UniRef100_A0A6A5DW20	Perca fluviatilis	39	1	uniref100_aligned.a3m
+UniRef100_A0A6P6L536	Carassius auratus	39	1	uniref100_aligned.a3m
+UniRef100_A0A671KPU4	Sinocyclocheilus anshuiensis	48	1	uniref100_aligned.a3m
+UniRef100_A0A674CL45	Salmo trutta	48	1	uniref100_aligned.a3m
+UniRef100_A0A8C1JB95	Cyprinus carpio	48	1	uniref100_aligned.a3m
+UniRef100_UPI000496C790	Cynoglossus semilaevis	48	1	uniref100_aligned.a3m
+UniRef100_A0A8J1UN60	Owenia fusiformis	113	4	uniref100_aligned.a3m
+UniRef100_A0A6J7ZZW8	Mytilus coruscus	116	6	uniref100_aligned.a3m
+UniRef100_UPI002A7F2607	Saccostrea echinata	118	6	uniref100_aligned.a3m
+UniRef100_V3ZN86	Lottia gigantea	119	6	uniref100_aligned.a3m
+UniRef100_A0A139WCR0	Tribolium castaneum	151	5	uniref100_aligned.a3m
+UniRef100_A0A9P0FV96	Chrysodeixis includens	156	5	uniref100_aligned.a3m
+UniRef100_A0A9J7E1U5	Spodoptera litura	158	5	uniref100_aligned.a3m
+UniRef100_A0A921YZC3	Manduca sexta	166	3	uniref100_aligned.a3m
+UniRef100_A0A8B8HT33	Vanessa tameamea	167	3	uniref100_aligned.a3m
+UniRef100_A0A6J1NAE3	Bicyclus anynana	168	4	uniref100_aligned.a3m
+UniRef100_UPI0018E58D87	Zerene cesonia	168	4	uniref100_aligned.a3m

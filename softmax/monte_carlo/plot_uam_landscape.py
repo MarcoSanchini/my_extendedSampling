@@ -1,18 +1,24 @@
 """
-The picture behind the supervisor's question: U_am against Hamming distance for the three
-kinds of sequence we can place on the same axis.
+The picture behind the supervisor's question: the energy against Hamming distance for the three
+kinds of sequence we can put on one axis, under BOTH energies.
 
   blue    the sampler's own equilibrium frames, coloured by temperature
   orange  random mutants of the reference (N random positions replaced)
-  green   natural PTEN homologues from the family alignment, which all fold (RMSD 2.0-2.8 A)
+  green   natural PTEN homologues from the family alignment, which all fold
 
-Left: U_am itself, log scale. Right: U_am divided by the additive prediction from the 324x19
-single-mutant scan, which says whether the mutations in a sequence cost more or less together
-than they do one at a time.
+  left    U_am, the attention-map distance the sampler uses (0 at the reference, log scale)
+  right   U_ce, the cross-entropy of the structure logits against the reference's structure
+          tokens, which the sampler has never used (lambda_ce = 0 all along). It starts at
+          2.397 nats at the reference, so the dashed line is its floor, not zero.
+
+Both panels are the same sequences, so the pair shows what changes when the energy changes:
+inside the folded band the green stars sit on top of the orange cloud under U_am and below it
+under U_ce (AUC 0.64 against 0.75 at Hd 0-60).
 
   cd softmax/monte_carlo && python -u plot_uam_landscape.py
 """
 import argparse
+import glob
 import os
 import sys
 
@@ -24,50 +30,80 @@ sys.path.insert(0, HERE)
 import uam_vs_rmsd as u  # noqa: E402
 
 GREEN = "#15803d"
+# U_ce of the reference against its own structure tokens: the floor of the right panel.
+U_CE_REF = 2.3974
+
+# column, axis label, floor to mark, log scale?
+PANELS = [("U_am", "U_am (attention-map energy)", None, True),
+	("U_ce_ref", "U_ce (structure-logit cross-entropy, nats)", U_CE_REF, False)]
 
 
 def main():
 	ap = argparse.ArgumentParser()
-	ap.add_argument("--additivity", default=os.path.join(HERE, "energy_rmsd", "uam_vs_rmsd", "additivity.csv"))
+	ap.add_argument("--ladder", default=os.path.join(HERE, "energy_rmsd", "scores.csv"))
+	ap.add_argument("--hot", default=os.path.join(HERE, "pten1d5r_study", "hot", "scores.csv"))
+	ap.add_argument("--controls", default=os.path.join(HERE, "energy_rmsd", "controls_scores.csv"))
+	ap.add_argument("--extra", nargs="*", default=None)
+	ap.add_argument("--random", nargs="*", default=None)
+	ap.add_argument("--natural", nargs="*", default=None)
 	ap.add_argument("--out", default=os.path.join(HERE, "energy_rmsd", "uam_vs_rmsd", "uam_landscape.png"))
 	a = ap.parse_args()
-	d = pd.read_csv(a.additivity)
-	d = d[(d.U_am > 0) & (d.U_add > 0)]            # U_am 0 marks a row score never recomputed
-	s, r, n = (d[d.group == g] for g in ("sampled", "random", "natural"))
+	if a.extra is None:
+		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
+			("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv", "band40_scores.csv"))
+			if os.path.isfile(x)]
+	if a.random is None:
+		a.random = sorted(glob.glob(os.path.join(HERE, "energy_rmsd", "matched_random*_scores.csv")))
+	if a.natural is None:
+		a.natural = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
+			("natural_scores.csv", "natural2_scores.csv")) if os.path.isfile(x)]
+
+	s, _, _ = u.load(a)
+	def cat(paths):
+		if not paths:
+			return pd.DataFrame(columns=["Hd", "U_am", "U_ce_ref"])
+		d = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+		return d[d.frame_id != "reference"].drop_duplicates("frame_id")
+	r, n = cat(a.random), cat(a.natural)
+	print(f"sampled {len(s)}, random {len(r)}, natural {len(n)} "
+		f"({', '.join(os.path.basename(p) for p in a.natural)})")
+	if "U_ce_ref" not in s:
+		raise SystemExit("the ladder scores have no U_ce_ref column; rescore it")
+
 	plt = u.setup()
 	cmap, norm = u.t_cmap(sorted(s["T"].dropna().unique()))
-	fig, axs = plt.subplots(1, 2, figsize=(11, 4.2), constrained_layout=True)
-	ax = axs[0]
-	ax.scatter(s.Hd, s.U_am, c=s["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.5)
-	ax.scatter(r.Hd, r.U_am, s=7, lw=0, color=u.CONTROL, alpha=.5, label=f"random mutants (n {len(r)})")
-	ax.scatter(n.Hd, n.U_am, s=55, marker="*", color=GREEN, edgecolors="white", lw=.4,
-		label=f"natural homologues (n {len(n)}, all fold)")
-	ax.set_yscale("log")
-	ax.set_ylabel("U_am (attention-map energy)")
-	ax.set_title("Natural homologues cost 5-40x what the sampler's own frames cost\nat the same distance "
-		"from the reference", loc="left", fontsize=8)
-	ax.legend(loc="lower right", fontsize=7)
-	ax = axs[1]
-	for g, col, lab in ((s, None, "sampled"), (r, u.CONTROL, "random"), (n, GREEN, "natural")):
-		if col is None:
-			ax.scatter(g.Hd, g.ratio, c=g["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.5)
-		else:
-			ax.scatter(g.Hd, g.ratio, s=7 if lab == "random" else 55, marker="o" if lab == "random" else "*",
-				color=col, lw=0, alpha=.5 if lab == "random" else 1)
-	ax.axhline(1, color=u.MUTED, lw=.8, ls="--")
-	ax.text(4, 1.05, "additive", fontsize=6.5, color=u.MUTED)
-	ax.set_yscale("log")
-	ax.set_ylabel("U_am / sum of the single-mutant costs")
-	ax.set_title("Sampled frames are sub-additive at a near-constant 0.4;\nrandom mutations cost up to 7x "
-		"more together than apart", loc="left", fontsize=8)
-	for ax in axs:
+	fig, axs = plt.subplots(1, 2, figsize=(11, 4.4), constrained_layout=True)
+	for ax, (col, lab, floor, logy) in zip(axs, PANELS):
+		ax.scatter(s.Hd, s[col], c=s["T"], cmap=cmap, norm=norm, s=4, lw=0, alpha=.5)
+		ax.scatter(r.Hd, r[col], s=7, lw=0, color=u.CONTROL, alpha=.5, label=f"random mutants (n {len(r)})")
+		ax.scatter(n.Hd, n[col], s=55, marker="*", color=GREEN, edgecolors="white", lw=.4,
+			label=f"natural homologues (n {len(n)}, all fold)")
+		if floor is not None:
+			ax.axhline(floor, color=u.MUTED, lw=.8, ls="--")
+			ax.text(318, floor, " the reference itself", fontsize=6.5, color=u.MUTED, va="bottom",
+				ha="right")
+		if logy:
+			ax.set_yscale("log")
+		ax.set_ylabel(lab)
 		ax.set_xlabel("Hamming distance to the reference")
 		ax.set_xlim(0, 324)
+		ax.legend(loc="upper left", fontsize=7)
+	axs[0].set_title("U_am: the homologues sit above every sampled frame at the same distance,\n"
+		"and are indistinguishable from random mutants below Hd ~ 60", loc="left", fontsize=8)
+	axs[1].set_title("U_ce: the same homologues stay within ~1 nat of the reference,\n"
+		"below the random cloud from Hd ~ 20 up", loc="left", fontsize=8)
 	sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
 	fig.colorbar(sm, ax=axs, shrink=.85, pad=.01).set_label("sampler T")
 	fig.savefig(a.out, dpi=200)
 	print(f"Saved -> {a.out}")
-	print(f"sampled {len(s)}, random {len(r)}, natural {len(n)}")
+	# The numbers the captions claim, recomputed from what was actually plotted.
+	for col, lab, _, _log in PANELS:
+		for lo, hi in ((0, 60), (20, 80), (80, 180)):
+			g, rr = n[(n.Hd >= lo) & (n.Hd < hi)], r[(r.Hd >= lo) & (r.Hd < hi)]
+			if len(g) and len(rr):
+				pct = float(np.mean([(rr[col] < v).mean() for v in g[col]]) * 100)
+				print(f"  {lab.split(' (')[0]:6s} Hd {lo:3d}-{hi:3d}: {len(g):3d} naturals at the "
+					f"{pct:5.1f}th percentile of {len(rr)} random mutants")
 
 
 if __name__ == "__main__":
