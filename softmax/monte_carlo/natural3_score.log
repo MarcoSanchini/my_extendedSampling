@@ -1,0 +1,29 @@
+nohup: ignoring input
+# pten_1d5r, L=324; crystal 1D5R.pdb resolves N/CA/C at 307 of 324 residues, 885 CA contacts at 8.0 A
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 30933.52it/s]
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:286: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.no_grad(), torch.cuda.amp.autocast(enabled=False):  # type: ignore
+/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/vqvae.py:175: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:347.)
+  return data[ranges]
+# reference: U_ce_ref 2.397402 (the sampler's U_structure_ce(reference), 2.397 on 2026-11-18), U_ce_xtal 4.480397
+# crystal VQ tokens equal the reference's argmax tokens at 12.1% of resolved residues
+# encoder round trip: re-encoding the reference's own 2-step decode recovers 37.3% of the tokens it was decoded from (a sanity check of the encoder call: far above 1/4096 = 0.02%)
+# same sequence decoded twice differs in 0 contacts (must be 0)
+# 652 frames, 0 already in energy_rmsd/natural3_scores.csv, 652 to do; 652 distinct sequences; 50 re-decoded at 8 steps
+# reference decode: RMSD to 1D5R 1.98 A, TM 0.942, E_xtal 0.114, pLDDT 88.8
+# 50/652  0.2 min, 0.275 s/frame, 2.8 min left; nat322_49: RMSD 1.98 TM 0.941 U_ce_ref 2.5396 E_ref 0.031
+# 100/652  0.5 min, 0.275 s/frame, 2.5 min left; nat325_99: RMSD 1.98 TM 0.941 U_ce_ref 2.4908 E_ref 0.027
+# 150/652  0.7 min, 0.275 s/frame, 2.3 min left; nat327_149: RMSD 2.25 TM 0.926 U_ce_ref 2.8755 E_ref 0.058
+# 200/652  0.9 min, 0.275 s/frame, 2.1 min left; nat328_199: RMSD 2.17 TM 0.929 U_ce_ref 2.6151 E_ref 0.033
+# 250/652  1.1 min, 0.273 s/frame, 1.8 min left; nat329_249: RMSD 2.25 TM 0.926 U_ce_ref 2.8792 E_ref 0.058
+# 300/652  1.4 min, 0.273 s/frame, 1.6 min left; nat330_299: RMSD 2.18 TM 0.931 U_ce_ref 2.5696 E_ref 0.044
+# 350/652  1.6 min, 0.273 s/frame, 1.4 min left; nat331_349: RMSD 2.33 TM 0.919 U_ce_ref 2.6026 E_ref 0.051
+# 400/652  1.8 min, 0.273 s/frame, 1.1 min left; nat333_399: RMSD 2.22 TM 0.930 U_ce_ref 2.8901 E_ref 0.068
+# 450/652  2.0 min, 0.272 s/frame, 0.9 min left; nat334_449: RMSD 2.31 TM 0.921 U_ce_ref 2.6294 E_ref 0.034
+# 500/652  2.3 min, 0.273 s/frame, 0.7 min left; nat335_499: RMSD 2.14 TM 0.930 U_ce_ref 2.6611 E_ref 0.032
+# 550/652  2.5 min, 0.273 s/frame, 0.5 min left; nat337_549: RMSD 2.11 TM 0.935 U_ce_ref 2.6632 E_ref 0.048
+# 600/652  2.7 min, 0.273 s/frame, 0.2 min left; nat340_599: RMSD 2.08 TM 0.935 U_ce_ref 2.5674 E_ref 0.033
+# 650/652  3.0 min, 0.273 s/frame, 0.0 min left; nat348_649: RMSD 2.23 TM 0.926 U_ce_ref 3.0246 E_ref 0.075
+# 652/652  3.0 min, 0.274 s/frame, 0.0 min left; nat348_651: RMSD 2.15 TM 0.930 U_ce_ref 2.6616 E_ref 0.042
+# peak GPU memory 6276 MB
+Saved -> energy_rmsd/natural3_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/natural3_scores.csv

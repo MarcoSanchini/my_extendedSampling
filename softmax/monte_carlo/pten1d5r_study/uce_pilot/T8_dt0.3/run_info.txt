@@ -14,3 +14,19 @@ gpu NVIDIA RTX 4500 Ada Generation
 peak_allocated_MB 5901
 peak_reserved_MB 5932
 
+# 2026-12-11 12:43:58  moves=5000  resume=True
+T 8.0
+n_sites 1
+dt 0.0171425
+grad_mode one_pass
+seed 906
+start resume
+ref pten_1d5r
+ref_len 324
+lambda_am 0.0
+lambda_structure_ce 1000.0
+wall_total_s 936.9
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 5901
+peak_reserved_MB 5932
+
