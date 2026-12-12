@@ -84,12 +84,39 @@ def t_equiv(Tf):
 
 
 def read(run):
-	"""data.dat as a DataFrame with move, U, U_am, Hd_to_ref, accepted (None if absent)."""
-	for name in ("data.dat", "data.dat.gz"):
+	"""The per-move trajectory of a run, or None.
+
+	data.dat on the machine that ran it; in a clone, the pushed file is
+	data_acc.dat.gz -- the accepted rows only (compact_data.py). U, U_am and Hd change
+	only on an accepted move, so forward-filling the kept rows reproduces every per-move
+	series exactly (analyze_nsites.expand_compact says the same for the U_am chains).
+	"""
+	import gzip
+	for name in ("data.dat", "data.dat.gz", "data_acc.dat.gz"):
 		p = os.path.join(run, name)
-		if os.path.isfile(p):
-			d = pd.read_csv(p, sep="\t", comment="#")
-			return d.drop_duplicates("move", keep="last").sort_values("move").reset_index(drop=True)
+		if not os.path.isfile(p):
+			continue
+		compact, total = False, None
+		op = gzip.open if p.endswith(".gz") else open
+		with op(p, "rt") as f:
+			for line in f:
+				if not line.startswith("#"):
+					break
+				if line.startswith("# compact: accepted-rows-only"):
+					compact = True
+				elif line.startswith("# total_moves:"):
+					total = int(line.split(":")[1])
+		d = pd.read_csv(p, sep="\t", comment="#")
+		d = d.drop_duplicates("move", keep="last").sort_values("move").reset_index(drop=True)
+		if not compact:
+			return d
+		total = int(d.move.iloc[-1]) if total is None else total
+		full = pd.DataFrame({"move": np.arange(total + 1)})
+		out = pd.merge_asof(full, d, on="move", direction="backward")
+		# accepted is an event, not a state: it belongs to its own move alone
+		out["accepted"] = 0
+		out.loc[out.move.isin(d.move[d.accepted == 1]), "accepted"] = 1
+		return out
 	return None
 
 

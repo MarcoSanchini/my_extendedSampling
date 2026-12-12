@@ -127,6 +127,9 @@ if [ "$DO_0" = 1 ]; then
 	if ! python -u logquad_sweep.py smoke "$out"; then
 		echo "FATAL: smoke test failed; see logquad_$(echo "$out" | tr '/' '_').log"; exit 1
 	fi
+	# data.dat is gitignored under pten1d5r_study: without this the push carries only
+	# pars.txt and wall.dat, and the chain cannot be read in the cloud.
+	python -u compact_data.py --all pten1d5r_study/logquad_smoke || true
 fi
 
 if [ "$DO_A" = 1 ]; then
@@ -139,6 +142,7 @@ if [ "$DO_A" = 1 ]; then
 	done
 	run_queue 100 "${jobs[@]}"
 	echo; echo "===== PART A report  $(date +%H:%M)"
+	python -u compact_data.py --all "$PILOT_DIR" || true
 	python -u logquad_sweep.py pilot "$PILOT_DIR" || true
 fi
 
