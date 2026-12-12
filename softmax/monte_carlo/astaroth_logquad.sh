@@ -42,6 +42,7 @@ DO_0=${DO_0:-1}
 DO_A=${DO_A:-1}
 PROD_T=${PROD_T:-}                     # e.g. PROD_T="0.0015 0.003 0.018 0.35"
 PROD_MOVES=${PROD_MOVES:-150000}
+PROD_RFLOOR=${PROD_RFLOOR:-1.0}       # tolerance in angstroms; 0 disables the floor
 PROD_DIR=pten1d5r_study/logquad
 PAR=${PAR:-2}                          # chains at once; each needs ~5 GB
 NEED_MIB=${NEED_MIB:-5500}             # free memory required before EACH launch
@@ -194,13 +195,21 @@ fi
 
 [ $((PROD_MOVES % 500)) -eq 0 ] || { echo "FATAL: PROD_MOVES must be a multiple of 500."; exit 1; }
 echo; echo "===== PART B: production at T_f = $PROD_T, $PROD_MOVES moves x 2 starts  $(date +%H:%M)"
+PROD_EXTRA=""
+[ "$PROD_RFLOOR" = "0" ] || PROD_EXTRA="--map-rfloor_$PROD_RFLOOR"
+echo "      r-floor: ${PROD_EXTRA:-none}"
 jobs=()
 for T in $PROD_T; do
-	jobs+=("$PROD_DIR/T$T/ref|$T|$PROD_MOVES|100|reference")
-	jobs+=("$PROD_DIR/T$T/hom|$T|$PROD_MOVES|300|$HOMOLOG")
+	jobs+=("$PROD_DIR/T$T/ref|$T|$PROD_MOVES|100|reference|$PROD_EXTRA")
+	jobs+=("$PROD_DIR/T$T/hom|$T|$PROD_MOVES|300|$HOMOLOG|$PROD_EXTRA")
 done
+# data.dat is gitignored, so a push mid-run carries nothing unless it has been compacted.
+# Compact every 30 min while the queue runs, and once more at the end.
+( while :; do sleep 1800; python -u compact_data.py --all "$PROD_DIR" >/dev/null 2>&1 || true; done ) &
+COMPACTOR=$!
+trap 'kill $COMPACTOR 2>/dev/null' EXIT
 run_queue 500 "${jobs[@]}"
-# data.dat is gitignored: compact every finished chain so a push carries it.
+kill $COMPACTOR 2>/dev/null
 python -u compact_data.py --all "$PROD_DIR" || true
 echo; echo "===== PART B verdict  $(date +%H:%M)"
 python -u logquad_sweep.py verdict "$PROD_DIR" || true
