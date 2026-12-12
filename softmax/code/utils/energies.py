@@ -56,3 +56,55 @@ def compute_FoC(cm, ref_cm):
 	return DoC / norm
 
 
+
+
+# --------------------------------------------------------------------------- #
+# U = f(U_am): the attention energy read as the RMSD (in angstroms) that the   #
+# log-quadratic fit of 2026-12-11 predicts for it (monte_carlo/               #
+# fit_u_of_rmsd.py, all temperatures + 879 homologues, randoms held out):     #
+#                                                                             #
+#     ln U_am = a + b x + c x^2,   x = ln r,   c < 0                          #
+#                                                                             #
+# Inverted on its increasing branch (x below the maximum x* = -b/2c):         #
+#                                                                             #
+#     x = (-b + sqrt(b^2 + 4c(ln U_am - a))) / (2c)                           #
+#                                                                             #
+# and dr/dU_am = r / (U_am * sqrt(disc)), so the gradient is f'(U) grad U_am: #
+# same direction as U_am's, rescaled, no decode needed. Two guards:           #
+#  - above r_cap (default 25 A, U_am ~ 3.6e4 for the default fit) the form    #
+#    turns towards its maximum (r* = 33 A, U* = 4.5e4) and then over, where   #
+#    it would order sequences backwards. It is continued LINEARLY with the    #
+#    slope it has at r_cap, so f stays monotone and C1 at every U_am.         #
+#  - U_am is floored at u_floor (default 1) inside the log: U_am = 0 at the   #
+#    reference itself, where f' ~ U^(1/b - 1) diverges. Below the floor f is  #
+#    constant, which only affects the reference sequence (any single mutant  #
+#    has U_am of order 10-1000).                                              #
+# --------------------------------------------------------------------------- #
+LOGQUAD_DEFAULT = (6.731, 2.285, -0.3271)
+
+
+def logquad_cap(a, b, c, r_cap):
+	"""U_am and dr/dU_am at r_cap; refuses an r_cap at or past the maximum."""
+	import math
+	assert c < 0. and b > 0., f"logquad map needs b > 0 and c < 0, found b={b}, c={c}"
+	x_cap = math.log(r_cap)
+	slope_lnU = b + 2.*c*x_cap
+	assert slope_lnU > 0., (
+		f"r_cap={r_cap} is at or past the maximum of the fit (r* = {math.exp(-b/(2.*c)):.1f} A)")
+	U_cap = math.exp(a + b*x_cap + c*x_cap*x_cap)
+	return U_cap, r_cap/(U_cap*slope_lnU)
+
+
+def map_U_am_logquad(U_am, a=LOGQUAD_DEFAULT[0], b=LOGQUAD_DEFAULT[1], c=LOGQUAD_DEFAULT[2],
+		r_cap=25.0, u_floor=1.0):
+	"""Differentiable f(U_am) in angstroms. Works on a 0-d tensor or a batch."""
+	U_cap, slope = logquad_cap(a, b, c, r_cap)
+	U = torch.clamp(U_am, min=u_floor)
+	below = U < U_cap
+	# Evaluate the inverse only where it is defined, so the branch torch.where
+	# discards cannot put a NaN into the backward pass.
+	U_in = torch.where(below, U, torch.full_like(U, u_floor))
+	disc = b*b + 4.*c*(torch.log(U_in) - a)
+	r_in = torch.exp((-b + torch.sqrt(disc))/(2.*c))
+	r_out = r_cap + slope*(U - U_cap)
+	return torch.where(below, r_in, r_out)

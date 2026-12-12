@@ -142,10 +142,19 @@ def main(args):
 		f"--moves ({args.moves}) must be a multiple of --log-step ({args.log_step}): "
 		"data.dat and wall.dat are only flushed at checkpoints.")
 
-	dt = args.dt if args.dt is not None else dt_for_T(args.T, args.dt_at_t2, args.dt_exp, args.dt_factor)
+	T_rule = args.T if args.dt_T_equiv is None else args.dt_T_equiv
+	dt = args.dt if args.dt is not None else dt_for_T(T_rule, args.dt_at_t2, args.dt_exp, args.dt_factor)
 	if args.dt is None and args.grad_mode == "one_pass":
 		# Same informedness as the site_soft rule: dt times c (docs/one_pass_move.tex, Section 5).
 		dt *= one_pass_dt_scale(0.1)
+	if args.dt is None and args.dt_T_equiv is not None:
+		# A mapped energy U = f(U_am) at temperature T behaves, near its operating point, like U_am
+		# at T_equiv = T / f'(U). Scaling energy and temperature by the same k = T / T_equiv leaves
+		# the proposal unchanged only if dt goes as 1/sqrt(k): sigma = dt sqrt(T/M) and the drift
+		# dt^2 grad U / 2M are then exactly those of the U_am chain at T_equiv.
+		dt *= (args.dt_T_equiv / args.T) ** 0.5
+	assert args.energy_map == "logquad" or args.dt_T_equiv is None, (
+		"--dt-T-equiv only makes sense with a mapped energy (--energy-map logquad)")
 
 	if args.resume:
 		start_seq, start_note = None, "resume"
@@ -175,6 +184,10 @@ def main(args):
 	if args.grad_mode != "site_soft":
 		# Only written when not the default, so pars.txt of earlier runs still match on --resume.
 		pars["grad_mode"] = args.grad_mode
+	if args.energy_map != "none":
+		# Same rule: absent from pars.txt for every U_am run.
+		pars.update({"energy_map": args.energy_map, "map_a": args.map_a, "map_b": args.map_b,
+			"map_c": args.map_c, "map_rcap": args.map_rcap, "map_ufloor": args.map_ufloor})
 	if args.resume:
 		# The sampler silently starts over (and clears the directory) when a
 		# restart file is missing, so check them here, as main_rate.py --extend does.
@@ -209,6 +222,10 @@ def main(args):
 		# on the command line, and getting it wrong is silent or confusing.
 		f.write(f"ref {ref_name}\nref_len {len(ref_seq)}\n")
 		f.write(f"lambda_am {args.lambda_am}\nlambda_structure_ce {args.lambda_ce}\n")
+		f.write(f"energy_map {args.energy_map}\n")
+		if args.energy_map != "none":
+			f.write(f"map {args.map_a} {args.map_b} {args.map_c} r_cap {args.map_rcap} u_floor {args.map_ufloor}\n"
+				f"dt_T_equiv {args.dt_T_equiv}\n")
 		f.write(f"wall_total_s {wall_total:.1f}\n")
 		if torch.cuda.is_available():
 			f.write(f"gpu {torch.cuda.get_device_name(0)}\n")
@@ -233,6 +250,18 @@ def create_parser():
 	p.add_argument("--dt-at-t2", type=float, default=63.0)
 	p.add_argument("--dt-exp", type=float, default=0.5)
 	p.add_argument("--dt-factor", type=float, default=1.0)
+	p.add_argument("--dt-T-equiv", type=float, default=None,
+		help="with --energy-map: take dt from the rule at this U_am temperature, times sqrt(T_equiv/T), "
+		"so the proposal is the one a U_am chain at T_equiv would make")
+	p.add_argument("--energy-map", choices=["none", "logquad"], default="none",
+		help="logquad: sample U = f(U_am), the RMSD in angstroms that the all-T log-quadratic fit "
+		"(fit_u_of_rmsd.py, 2026-12-11) predicts; T is then in angstroms too")
+	p.add_argument("--map-a", type=float, default=6.731)
+	p.add_argument("--map-b", type=float, default=2.285)
+	p.add_argument("--map-c", type=float, default=-0.3271)
+	p.add_argument("--map-rcap", type=float, default=25.0,
+		help="above this RMSD the inverse is continued linearly (the fit has a maximum at 33 A)")
+	p.add_argument("--map-ufloor", type=float, default=1.0)
 	p.add_argument("--grad-mode", choices=["site_soft", "one_pass"], default="site_soft",
 		help="one_pass: docs/one_pass_move.tex. The dt rule above is then multiplied by one_pass_dt_scale() (4.5e-4); a fixed --dt is used as given")
 	p.add_argument("--log-step", type=int, default=500)

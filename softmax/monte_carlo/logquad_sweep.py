@@ -1,0 +1,228 @@
+"""
+Sampling with U = f(U_am): the attention energy read as the RMSD (angstroms) that the all-T
+log-quadratic fit of 2026-12-11 predicts (fit_u_of_rmsd.py; sampler side in
+utils.energies.map_U_am_logquad, flag `run_nsites.py --energy-map logquad`).
+
+  tequiv T [T ...]   the U_am temperature each mapped temperature corresponds to, used for
+                     --dt-T-equiv so the proposal matches the U_am chain's there
+  smoke DIR          after the GPU smoke test: U == f(U_am) on every logged row, s/move,
+                     acceptance against the U_am ladder
+  pilot ROOT         the pilot table: per chain acceptance, <U>, <U_am>, <Hd>, drift, s/move,
+                     and the gap between the two starts at each T
+  verdict ROOT       the equilibrium verdict, SAME RULE AS THE U_am LADDER
+                     (pten-equilibrium-verdict-rule, plot_sweep.row_verdict): each chain cut at
+                     its own MSER plateau; z = (<U>_ref - <U>_hom) / s.e. with each s.e.
+                     inflated by sqrt(tau_U/n); R-hat on the post-plateau tails; PASS when
+                     |z| < 2 AND R-hat < 1.05, with N_eff beside it (R-hat's third digit is
+                     noise below N_eff ~ 50). U here is the MAPPED energy, which is what the
+                     chain samples; U_am is reported beside it.
+
+Directory layout ROOT/T<T>/{ref,hom}: ref starts at the reference (seed 100), hom at the
+Drosophila rhopaloa homologue, Hd 175 (seed 300), as on the U_am ladder.
+
+THE MAPPING, and the one thing it predicts before any chain runs. A mapped chain at T_f
+behaves, near a state of energy U_am, like a U_am chain at T_eff = T_f / f'(U_am). Each
+converged U_am temperature T therefore corresponds to T_f*(T) = f'(<U_am>_T) * T. On the
+ladder (medians of the scored frames):
+
+    T_am   1      1.5    2      2.5    3      4      5      8      16     64     316    700   1000
+    T_f*   .0022  .0018  .0017  .0017  .0018  .0020  .0022  .0030  .0052  .018   .094   .35   3.5
+
+T_f* is NOT monotone at the cold end: it falls from T=1 to T=2.5 and rises again after. The
+falling segment is thermodynamically unstable under the mapped energy, so between
+T_f ~ 0.0017 and 0.0022 there are two stable states -- one like the U_am T=1 ensemble
+(U_am ~ 50, Hd ~ 19) and one like T=4-5 (U_am ~ 1000, Hd ~ 160) -- and no T_f gives the
+T=2-3 ensembles at all. The reason is that f is concave there (r ~ U_am^0.44) while <U_am>
+grows only as T^0.5 at the cold end, so the mapped energy is nearly marginal. Expect the two
+starts to disagree inside that window FOR A PHYSICAL REASON; the pilot is placed to see it.
+"""
+import argparse
+import glob
+import math
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+A, B, C = 6.731, 2.285, -0.3271
+R_CAP, U_FLOOR = 25.0, 1.0
+
+# (T_f*, T_am) on the WARM branch, from the converged ladder + hot sweep (docstring table).
+WARM = [(0.0018, 3), (0.0020, 4), (0.0022, 5), (0.0024, 6), (0.0027, 7), (0.0030, 8),
+	(0.0052, 16), (0.0074, 24), (0.0096, 32), (0.0138, 48), (0.0180, 64), (0.0263, 96),
+	(0.0348, 128), (0.0528, 192), (0.0941, 316), (0.1854, 500), (0.3525, 700), (3.4876, 1000)]
+FP_T1 = 2.19e-3   # f'(<U_am>) at T = 1, for mapped temperatures below the warm branch
+# U_am ladder acceptance (one_pass, whole chain), for comparison at T_equiv
+UAM_ACC = {1.0: 0.011, 1.5: 0.028, 2.0: 0.050, 4.0: 0.125, 8.0: 0.212, 16.0: 0.295}
+
+
+def f_np(U, a=A, b=B, c=C, r_cap=R_CAP, u_floor=U_FLOOR):
+	"""numpy twin of utils.energies.map_U_am_logquad (forward only)."""
+	U = np.maximum(np.asarray(U, float), u_floor)
+	x_cap = math.log(r_cap)
+	U_cap = math.exp(a + b * x_cap + c * x_cap * x_cap)
+	slope = r_cap / (U_cap * (b + 2 * c * x_cap))
+	with np.errstate(invalid="ignore"):
+		r_in = np.exp((-b + np.sqrt(b * b + 4 * c * (np.log(U) - a))) / (2 * c))
+	return np.where(U < U_cap, r_in, r_cap + slope * (U - U_cap))
+
+
+def t_equiv(Tf):
+	"""U_am temperature whose proposal a mapped chain at Tf should copy (log-log interpolation
+	on the warm branch; below it, the T = 1 slope)."""
+	x = np.log([w[0] for w in WARM])
+	y = np.log([w[1] for w in WARM])
+	if Tf < WARM[0][0]:
+		return Tf / FP_T1
+	if Tf > WARM[-1][0]:
+		return float(WARM[-1][1] * Tf / WARM[-1][0])
+	return float(np.exp(np.interp(math.log(Tf), x, y)))
+
+
+def read(run):
+	"""data.dat as a DataFrame with move, U, U_am, Hd_to_ref, accepted (None if absent)."""
+	for name in ("data.dat", "data.dat.gz"):
+		p = os.path.join(run, name)
+		if os.path.isfile(p):
+			d = pd.read_csv(p, sep="\t", comment="#")
+			return d.drop_duplicates("move", keep="last").sort_values("move").reset_index(drop=True)
+	return None
+
+
+def s_per_move(run):
+	p = os.path.join(run, "run_info.txt")
+	if not os.path.isfile(p):
+		return float("nan")
+	moves = wall = None
+	for line in open(p):
+		if line.startswith("wall_total_s"):
+			wall = float(line.split()[1])
+		if line.startswith("# ") and "moves=" in line:
+			moves = int(line.split("moves=")[1].split()[0])
+	d = read(run)
+	return wall / len(d) if wall and d is not None and len(d) else float("nan")
+
+
+def cmd_tequiv(a):
+	for T in a.T:
+		print(f"{T:g} {t_equiv(T):.4g}")
+
+
+def cmd_smoke(a):
+	d = read(a.dir)
+	assert d is not None, f"no data.dat in {a.dir}"
+	pred = f_np(d.U_am.to_numpy())
+	err = np.abs(d.U.to_numpy() - pred)
+	print(f"{len(d)} rows; U range {d.U.min():.4f}-{d.U.max():.4f} A, U_am {d.U_am.min():.1f}-{d.U_am.max():.1f}")
+	print(f"max |U - f(U_am)| = {err.max():.2e} A (median {np.median(err):.1e})")
+	ok = err.max() < 2e-3 * max(1.0, d.U.abs().max())
+	acc = d.accepted.mean()
+	T = next(float(l.split()[1]) for l in open(os.path.join(a.dir, "pars.txt"))
+		if l.split() and l.split()[0] == "T")
+	Te = t_equiv(T)
+	near = min(UAM_ACC, key=lambda t: abs(math.log(t / Te)))
+	print(f"T_f {T:g} ~ T_am {Te:.3g}: acceptance {acc:.3f}; U_am ladder at T={near:g}: {UAM_ACC[near]:.3f}")
+	print(f"{s_per_move(a.dir):.3f} s/move (U_am chains: 0.112 alone, ~0.135 paired)")
+	print("SMOKE TEST", "PASSED" if ok else "FAILED: the logged U is not f(U_am) -- do NOT start the pilot")
+	sys.exit(0 if ok else 1)
+
+
+def runs(root):
+	out = []
+	for tdir in sorted(glob.glob(os.path.join(root, "T*")), key=lambda p: float(os.path.basename(p)[1:])):
+		T = float(os.path.basename(tdir)[1:])
+		for kind in ("ref", "hom"):
+			r = os.path.join(tdir, kind)
+			if os.path.isfile(os.path.join(r, "data.dat")) or os.path.isfile(os.path.join(r, "data.dat.gz")):
+				out.append((T, kind, r))
+	return out
+
+
+def cmd_pilot(a):
+	rows = []
+	for T, kind, r in runs(a.root):
+		d = read(r)
+		if d is None or len(d) < 20:
+			continue
+		h = d.iloc[len(d) // 2:]
+		q = d.iloc[3 * len(d) // 4:]
+		rows.append(dict(T=T, start=kind, moves=int(d.move.iloc[-1]), T_equiv=round(t_equiv(T), 3),
+			acc=round(d.accepted.mean(), 3), acc_2nd=round(h.accepted.mean(), 3),
+			U0=round(d.U.iloc[0], 3), U_2nd=round(h.U.mean(), 3), U_last_q=round(q.U.mean(), 3),
+			U_am_2nd=round(h.U_am.mean(), 0), Hd0=int(d.Hd_to_ref.iloc[0]), Hd_2nd=round(h.Hd_to_ref.mean(), 1),
+			Hd_last_q=round(q.Hd_to_ref.mean(), 1), s_move=round(s_per_move(r), 3)))
+	t = pd.DataFrame(rows)
+	if t.empty:
+		print("no pilot chain yet"); return
+	pd.set_option("display.width", 250)
+	print("== pilot chains (U is the mapped energy, angstroms; 2nd = second half, last_q = last quarter)")
+	print(t.to_string(index=False))
+	print("\n== the two starts at each T, last quarter: do they meet?")
+	for T, g in t.groupby("T"):
+		g = g.set_index("start")
+		if {"ref", "hom"} <= set(g.index):
+			print(f"T_f {T:<8g} (T_am ~{t_equiv(T):<6.3g}) U ref {g.U_last_q['ref']:7.3f} hom {g.U_last_q['hom']:7.3f}"
+				f"  |  Hd ref {g.Hd_last_q['ref']:6.1f} hom {g.Hd_last_q['hom']:6.1f}"
+				f"  |  acc ref {g.acc_2nd['ref']:.3f} hom {g.acc_2nd['hom']:.3f}")
+	print("\nReading it: a hot point is 'where folding breaks' when <U> -- itself the predicted RMSD --")
+	print("passes ~8 A (the U_am ladder's T=500, TM 0.63) and heads for ~25 A (T=1000, TM 0.25).")
+	print("Inside the predicted bistable window (T_f 0.0017-0.0022) the two starts may stay apart.")
+	t.to_csv(os.path.join(a.root, "pilot_table.csv"), index=False)
+
+
+def cmd_verdict(a):
+	import hot_sweep as hs
+	rows = []
+	print(f"{'T_f':>8s} {'T_am~':>6s} {'start':>5s} {'moves':>7s} {'plateau':>8s} {'past':>7s} {'tau_U':>7s} "
+		f"{'N_eff':>6s} {'Geweke':>7s} {'<U> A':>8s} {'s.e.':>7s} {'<U_am>':>7s} {'<Hd>':>6s} {'acc':>6s}")
+	by_T = {}
+	for T, kind, r in runs(a.root):
+		p = hs.plateau(r, min_eq=a.min_eq, k_tau=a.k_tau)
+		if p is None:
+			continue
+		d = read(r)
+		post = d[d.move >= p["plateau_at"]]
+		by_T.setdefault(T, {})[kind] = (p, post.U.to_numpy(), post.U_am.mean())
+		print(f"{T:8g} {t_equiv(T):6.3g} {kind:>5s} {p['moves']:7d} {p['plateau_at']:8d} {p['post']:7d} "
+			f"{p['tau_U']:7.0f} {p['N_eff']:6.1f} {p['z']:+7.2f} {p['U']:8.3f} {p['U_se']:7.3f} "
+			f"{post.U_am.mean():7.0f} {p['Hd']:6.1f} {p['acc']:6.3f}  {'plateau ok' if p['ok'] else p['why']}")
+	print(f"\n{'T_f':>8s} {'z<U>':>6s} {'R-hat':>7s} {'n':>7s} {'N_eff':>6s}  verdict")
+	for T in sorted(by_T):
+		k = by_T[T]
+		if not {"ref", "hom"} <= set(k):
+			print(f"{T:8g}  one start only"); continue
+		(pr, ur, _), (ph, uh, _) = k["ref"], k["hom"]
+		se = math.hypot(pr["U_se"], ph["U_se"])
+		z = (pr["U"] - ph["U"]) / se if se else float("nan")
+		rh, n = hs.rhat_of([ur, uh])
+		neff = n / max(pr["tau_U"], ph["tau_U"]) if n else float("nan")
+		ok = abs(z) < 2 and rh < 1.05
+		why = "PASS" if ok else (f"<U> differs by {abs(z):.1f} s.e." if not abs(z) < 2 else f"R-hat {rh:.3f} >= 1.05")
+		rows.append(dict(T=T, T_equiv=t_equiv(T), z_U=z, rhat=rh, n=n, N_eff=neff, verdict=why,
+			U_ref=pr["U"], U_hom=ph["U"], Hd_ref=pr["Hd"], Hd_hom=ph["Hd"]))
+		print(f"{T:8g} {z:+6.1f} {rh:7.3f} {n:7d} {neff:6.1f}  {why}")
+	if rows:
+		pd.DataFrame(rows).to_csv(os.path.join(a.root, "equilibrium_status.csv"), index=False)
+	print("\nSame rule as the U_am ladder: PASS needs |z| < 2 on <U>_ref - <U>_hom (tau-corrected s.e.)")
+	print("AND R-hat < 1.05. Below N_eff ~ 50 R-hat's third digit is noise; z is the sharper test.")
+
+
+def main():
+	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	sub = ap.add_subparsers(dest="cmd", required=True)
+	s = sub.add_parser("tequiv"); s.add_argument("T", type=float, nargs="+"); s.set_defaults(fn=cmd_tequiv)
+	s = sub.add_parser("smoke"); s.add_argument("dir"); s.set_defaults(fn=cmd_smoke)
+	s = sub.add_parser("pilot"); s.add_argument("root"); s.set_defaults(fn=cmd_pilot)
+	s = sub.add_parser("verdict"); s.add_argument("root")
+	s.add_argument("--min-eq", type=int, default=1000); s.add_argument("--k-tau", type=float, default=20.0)
+	s.set_defaults(fn=cmd_verdict)
+	a = ap.parse_args()
+	a.fn(a)
+
+
+if __name__ == "__main__":
+	main()

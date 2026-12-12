@@ -18,7 +18,7 @@ from .ExtendedProtein import ExtendedProtein
 from generator.custom_generator import CustomGenerator
 from utils.general import create_path
 from utils.predictions import init_structure_config
-from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy
+from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy, map_U_am_logquad, logquad_cap
 from utils.operations import compute_Hd, is_subset, merge_dict
 from utils.proposals import log_pointing_prob
 
@@ -362,7 +362,7 @@ class ExtendedProteinRateSampler():
 		am = self.model.predict_attention(sequence_probs=probs)
 		U_am = compute_U_am(am, self.ref_eprot.am)
 		entropy = compute_entropy(soft_rows, pars['eps'])
-		U = pars['lambda_am']*U_am + pars['lambda_S']*entropy
+		U = pars['lambda_am']*self._E_am(U_am, pars) + pars['lambda_S']*entropy
 
 		lambda_structure_ce = pars.get('lambda_structure_ce', 0.)
 		if lambda_structure_ce > 0.:
@@ -397,7 +397,7 @@ class ExtendedProteinRateSampler():
 		with torch.enable_grad():
 			am = self.model.predict_attention(sequence_probs=probs)
 			U_am = compute_U_am(am, self.ref_eprot.am)
-			U = pars['lambda_am']*U_am
+			U = pars['lambda_am']*self._E_am(U_am, pars)
 
 			lambda_structure_ce = pars.get('lambda_structure_ce', 0.)
 			if lambda_structure_ce > 0.:
@@ -418,7 +418,26 @@ class ExtendedProteinRateSampler():
 	# The cache key is the sequence plus the energy weights, so a cache
 	# left by another chain or another energy is never used.
 	def _cache_key(self, sequence: str, pars: dict):
-		return (sequence, pars['lambda_am'], pars.get('lambda_structure_ce', 0.))
+		return (sequence, pars['lambda_am'], pars.get('lambda_structure_ce', 0.),
+			pars.get('energy_map', 'none'), pars.get('map_a'), pars.get('map_b'), pars.get('map_c'),
+			pars.get('map_rcap'), pars.get('map_ufloor'))
+
+	# ------------------------------------------------------------------ #
+	# The attention term as it enters U. energy_map='none' is U_am       #
+	# itself (every run before 2026-12-12). 'logquad' reads U_am as the  #
+	# RMSD in angstroms the all-T log-quadratic fit predicts             #
+	# (utils.energies.map_U_am_logquad): monotone, so every ranking is   #
+	# unchanged, and differentiable, so the one-pass gradient is just    #
+	# f'(U_am) grad U_am. U_am is still logged as U_am; the U column is  #
+	# the mapped energy, which is what the Metropolis test uses.         #
+	# ------------------------------------------------------------------ #
+	def _E_am(self, U_am, pars: dict):
+		if pars.get('energy_map', 'none') == 'none':
+			return U_am
+		# float32 whatever the autocast dtype of U_am: the log and the square
+		# root of the inverse lose the third digit in bfloat16.
+		return map_U_am_logquad(U_am.float(), pars['map_a'], pars['map_b'], pars['map_c'],
+			pars['map_rcap'], pars['map_ufloor'])
 
 	def _set_cache(self, eprot: ExtendedProtein, U: float, U_am: float, grad: torch.Tensor, pars: dict):
 		self._grad_cache = {
@@ -452,7 +471,7 @@ class ExtendedProteinRateSampler():
 		with torch.no_grad():
 			am = self.model.predict_attention(sequence_probs=eprot.get_probs())
 			U_am = compute_U_am(am, self.ref_eprot.am)
-			U = pars['lambda_am']*U_am
+			U = pars['lambda_am']*self._E_am(U_am, pars)
 
 			lambda_structure_ce = pars.get('lambda_structure_ce', 0.)
 			if lambda_structure_ce > 0.:
@@ -548,6 +567,13 @@ class ExtendedProteinRateSampler():
 		assert pars["grad_mode"] != "one_pass" or pars["lambda_S"] == 0., (
 			f'{self.name}._setup(): grad_mode="one_pass" needs lambda_S=0 (found {pars["lambda_S"]}): the entropy gradient at a one-hot sequence is ~log(eps) and would swamp the energy gradient.'
 		)
+		assert pars["energy_map"] in ("none", "logquad"), (
+			f'{self.name}._setup(): invalid value for "energy_map" ({pars["energy_map"]}). Allowed values: "none", "logquad".'
+		)
+		if pars["energy_map"] == "logquad":
+			# Refuses a cap at or past the fit's maximum, where f would turn over.
+			logquad_cap(pars["map_a"], pars["map_b"], pars["map_c"], pars["map_rcap"])
+			assert pars["map_ufloor"] > 0., f'{self.name}._setup(): map_ufloor must be > 0, found {pars["map_ufloor"]}.'
 		assert 1 <= pars["n_sites"] <= len(ref_seq), (
 			f'{self.name}._setup(): invalid value for "n_sites" ({pars["n_sites"]}). Allowed values: 1 <= n_sites <= {len(ref_seq)}.'
 		)
@@ -788,6 +814,8 @@ class ExtendedProteinRateSampler():
 		lines.append(f'# gradient mode:              {pars["grad_mode"]}')
 		lines.append(f'# attention multiplier:       {pars["lambda_am"]:.1e}')
 		lines.append(f'# structure_ce multiplier:    {pars["lambda_structure_ce"]:.1e}')
+		if pars["energy_map"] != "none":
+			lines.append(f'# energy map:                 {pars["energy_map"]} a={pars["map_a"]} b={pars["map_b"]} c={pars["map_c"]} r_cap={pars["map_rcap"]} u_floor={pars["map_ufloor"]}')
 		lines.append(f'# entropy multiplier:         {pars["lambda_S"]:.1e}')
 		lines.append(f'# ')
 		lines.append(f'# results directory: {settings["results_dir"]}')
@@ -847,6 +875,12 @@ class ExtendedProteinRateSampler():
 				"init_muts": (0, int),
 				"n_sites": (1, int),
 				"grad_mode": ("site_soft", str),
+				"energy_map": ("none", str),
+				"map_a": (6.731, float),
+				"map_b": (2.285, float),
+				"map_c": (-0.3271, float),
+				"map_rcap": (25.0, float),
+				"map_ufloor": (1.0, float),
 				"eps": (1.0e-9, float),
 				"seed": (0, int),
 		}
