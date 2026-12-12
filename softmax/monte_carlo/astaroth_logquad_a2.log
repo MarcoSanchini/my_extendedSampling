@@ -1,0 +1,28 @@
+nohup: ignoring input
+== host
+astaroth
+Sat 12 Dec 16:32:50 CET 2026
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23807 MiB
+
+===== PART A2: runaway test and the r-floor, 5000 moves each  16:32
+  launch T_f=0.0019 (T_equiv 3.477) start=start_T2_typical.txt -> pten1d5r_study/logquad_pilot2/runaway_T0.0019/eqT2 ( seed 410, at 0 of 5000) 16:32
+  launch T_f=0.0019 (T_equiv 3.477) start=start_T3_typical.txt -> pten1d5r_study/logquad_pilot2/runaway_T0.0019/eqT3 ( seed 420, at 0 of 5000) 16:33
+  launch T_f=0.0025 (T_equiv 6.329) start=start_T2_typical.txt -> pten1d5r_study/logquad_pilot2/runaway_T0.0025/eqT2 ( seed 410, at 0 of 5000) 16:45
+  launch T_f=0.0025 (T_equiv 6.329) start=start_T3_typical.txt -> pten1d5r_study/logquad_pilot2/runaway_T0.0025/eqT3 ( seed 420, at 0 of 5000) 16:45
+  launch T_f=0.0019 (T_equiv 3.477) start=reference -> pten1d5r_study/logquad_pilot2/rfloor_T0.0019/ref ( seed 100, at 0 of 5000) 16:57
+  launch T_f=0.0019 (T_equiv 3.477) start=start_homolog.txt -> pten1d5r_study/logquad_pilot2/rfloor_T0.0019/hom ( seed 300, at 0 of 5000) 16:58
+  launch T_f=0.0052 (T_equiv 16) start=reference -> pten1d5r_study/logquad_pilot2/rfloor_T0.0052/ref ( seed 100, at 0 of 5000) 17:09
+  launch T_f=0.0052 (T_equiv 16) start=start_homolog.txt -> pten1d5r_study/logquad_pilot2/rfloor_T0.0052/hom ( seed 300, at 0 of 5000) 17:10
+pten1d5r_study/logquad_pilot2/rfloor_T0.0019/hom: 843 kept of 5000 moves (16.86%)  0.9 MB -> 0.1 MB from data.dat
+pten1d5r_study/logquad_pilot2/rfloor_T0.0019/ref: 713 kept of 5000 moves (14.26%)  0.9 MB -> 0.0 MB from data.dat
+pten1d5r_study/logquad_pilot2/rfloor_T0.0052/hom: 1345 kept of 5000 moves (26.90%)  0.9 MB -> 0.1 MB from data.dat
+pten1d5r_study/logquad_pilot2/rfloor_T0.0052/ref: 1467 kept of 5000 moves (29.34%)  0.9 MB -> 0.1 MB from data.dat
+pten1d5r_study/logquad_pilot2/runaway_T0.0019/eqT2: 267 kept of 5000 moves (5.34%)  0.9 MB -> 0.0 MB from data.dat
+pten1d5r_study/logquad_pilot2/runaway_T0.0019/eqT3: 457 kept of 5000 moves (9.14%)  0.9 MB -> 0.0 MB from data.dat
+pten1d5r_study/logquad_pilot2/runaway_T0.0025/eqT2: 530 kept of 5000 moves (10.60%)  0.9 MB -> 0.0 MB from data.dat
+pten1d5r_study/logquad_pilot2/runaway_T0.0025/eqT3: 680 kept of 5000 moves (13.60%)  0.9 MB -> 0.1 MB from data.dat
+no pilot chain yet
+
+===== PART B skipped: no PROD_T. Read the table above, then
+      PROD_T="<four T_f>" DO_0=0 DO_A=0 nohup bash astaroth_logquad.sh > astaroth_logquad_prod.log 2>&1 &
