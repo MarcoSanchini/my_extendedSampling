@@ -1,0 +1,412 @@
+% ---------------------------------------------------------------------------
+% Sampling with U = f(U_am): the attention energy read in angstroms through the
+% log-quadratic fit of 2026-12-11. Written 2026-12-12, while the sweep runs.
+%
+% Everything measured here is CPU work on frames already in the repository.
+% Sources, with the script that wrote each:
+%   energy_rmsd/u_of_rmsd/fits.csv, extrapolation*.csv  <- monte_carlo/fit_u_of_rmsd.py,
+%                                                          monte_carlo/extrapolate_u_of_rmsd.py
+%   energy_rmsd/u_of_rmsd/mapped_response.csv           <- monte_carlo/plot_logquad_energy.py
+%   docs/figures/logquad_*.png                          <- monte_carlo/plot_logquad_energy.py
+%   _ladder_rows.tex (table 2)                          <- generated from mapped_response.csv
+% Sampler side: code/utils/energies.py (map_U_am_logquad), code/classes/rate_sampler.py,
+% monte_carlo/run_nsites.py (--energy-map, --dt-T-equiv), monte_carlo/logquad_sweep.py,
+% monte_carlo/astaroth_logquad.sh.
+% Companions: energy_rmsd.tex (the fold is kept), uam_dilemma.tex (is U_am the right
+% energy at all), pten_equilibrium.md (the equilibrium rule used in section 7).
+%
+% Section 7 is deliberately EMPTY: it is where the smoke test, the pilot and the
+% production pairs go as they land. Each placeholder says exactly which file fills it.
+%
+% Build:  cd softmax/docs && pdflatex logquad_energy.tex && pdflatex logquad_energy.tex
+% ---------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\sloppy
+
+\newcommand{\Uam}{U_{am}}
+\newcommand{\Tf}{T_{f}}
+
+% A visible slot for a result that has not landed yet.
+\newcommand{\pending}[2]{%
+	\begin{center}
+	\fcolorbox{gray!60}{gray!8}{%
+	\begin{minipage}{0.93\textwidth}
+	\small\textbf{To be filled: #1}\\[2pt]#2
+	\end{minipage}}
+	\end{center}}
+
+\title{Sampling with $U=f(\Uam)$: the attention energy read in \aa ngstr\"oms\\
+\large The mapping, the temperature dictionary, and why the cold end is bistable}
+\author{Marco Sanchini}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The log-quadratic fit of 11 December turns the attention energy into a predicted structural
+deviation, $r=f(\Uam)$ in \aa ngstr\"oms. Because $f$ is monotone, every ranking in the thesis
+is untouched; because it is differentiable, the gradient-informed move survives as
+$\nabla f = f'(\Uam)\,\nabla \Uam$. This note documents the sampler change, the dictionary that
+turns the existing temperature ladder into mapped temperatures, and one prediction that must be
+tested before any production run: \emph{the mapped energy is not a reparametrised $\Uam$
+ensemble}. Its response $\Tf^{*}(\Uam)=f'(\Uam)\,T_{am}(\Uam)$ is non-monotone over
+$T_{am}=1$ to $2.5$, so the states with $r$ between $0.35$ and $0.77$~\AA\ belong to no
+temperature at all, two stable states coexist near $\Tf\approx0.0020$~\AA, and the reference
+sequence is a free-energy minimum of its own at every temperature. The runs in section~7 are
+designed to see this, and section~7 is left empty until they land.
+\end{abstract}
+
+\tableofcontents
+
+% ===========================================================================
+\section{What changed in the sampler}
+
+The energy is now
+\begin{equation}
+	U \;=\; \lambda_{am}\, E(\Uam), \qquad
+	E(\Uam) = \begin{cases} \Uam & \text{\texttt{energy\_map=none}, every run before today}\\[2pt]
+	f(\Uam) & \text{\texttt{energy\_map=logquad}}\end{cases}
+\end{equation}
+with $f$ defined in section~2. It is applied in all three energy paths of
+\texttt{rate\_sampler.py} (the exact energy of the Metropolis test, the one-pass energy and
+gradient, and the soft-relaxed pass), always in \texttt{float32} whatever the autocast dtype,
+and it is part of the gradient cache key so a cache written under one energy can never be read
+under the other. \texttt{data.dat} keeps logging $\Uam$ in its own column; the \texttt{U} column
+is now the mapped energy, in \aa ngstr\"oms, which is what the chain samples.
+
+Nothing is written into \texttt{pars.txt} when \texttt{energy\_map=none}, so every existing
+$\Uam$ run still passes the strict \texttt{--resume} parameter check.
+
+\paragraph{The gradient.} $f$ is a function of $\Uam$ alone, so
+\begin{equation}
+	\nabla_{p} f(\Uam) = f'(\Uam)\,\nabla_{p} \Uam ,
+\end{equation}
+the same direction as before, rescaled by a scalar. The one-pass move therefore costs exactly
+what it cost under $\Uam$: no second forward pass, no decode, no loss of differentiability. This
+is the whole practical argument for $U=f(\Uam)$ over $U=f(\text{RMSD})$, which would need a
+stochastic, schedule-dependent decode at every move.
+
+% ===========================================================================
+\section{The map and its two guards}
+
+The fit, taken on all temperatures plus the 879 natural homologues with the random mutants held
+out, is log-quadratic in $\log r$:
+\begin{equation}
+	\ln \Uam = a + b\,\ln r + c\,(\ln r)^2, \qquad
+	a = 6.731,\; b = 2.285,\; c = -0.3271 .
+	\label{eq:fit}
+\end{equation}
+Inverted on its increasing branch,
+\begin{equation}
+	f(\Uam) \;=\; \exp\!\left(\frac{-b+\sqrt{b^{2}+4c\,(\ln \Uam - a)}}{2c}\right),
+	\qquad
+	f'(\Uam) \;=\; \frac{f(\Uam)}{\Uam\,\sqrt{b^{2}+4c\,(\ln \Uam - a)}} .
+	\label{eq:inverse}
+\end{equation}
+
+Two guards, both in \texttt{map\_U\_am\_logquad}:
+
+\begin{enumerate}
+\item \textbf{The cap.} Since $c<0$, \eqref{eq:fit} has a maximum at
+$\ln r^{*}=-b/2c$, i.e.\ $r^{*}=33$~\AA\ and $\Uam^{*}=4.5\times10^{4}$. Beyond it the fit turns
+over, the inverse stops existing, and a naive evaluation would order sequences backwards. $f$ is
+therefore continued linearly above $r_{cap}=25$~\AA\ ($\Uam=4.42\times10^{4}$) with the slope it
+has there, $3.15\times10^{-3}$~\AA\ per unit of $\Uam$, so $f$ is monotone and $C^{1}$ at every
+energy. On the existing ladder $4.42\times10^{4}$ is reached only at $T_{am}=1000$.
+
+\item \textbf{The floor.} $f'(\Uam)\to\infty$ as $\Uam\to0$, and the reference has $\Uam=0$
+exactly. $\Uam$ is clamped to \texttt{u\_floor} $=1$ inside the logarithm, so $f$ is flat and its
+gradient zero below that. This is a convention with a consequence, discussed in section~6: it
+fixes how deep the reference's own free-energy well is.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logquad_map.png}
+\caption{\textbf{Left:} the fit over the data it was fitted on --- 13593 sampled frames coloured
+by the temperature that produced them, and the 879 natural homologues. The 3400 random mutants
+were held out of the fit and are drawn in grey; they sit above the curve, so $f$ is not one
+curve for every kind of sequence. \textbf{Right:} the same curve read backwards, which is the
+energy the sampler now uses. Dots are the ladder medians. The dashed line is the cap.}
+\label{fig:map}
+\end{figure}
+
+% ===========================================================================
+\section{Temperatures become \aa ngstr\"oms}
+
+A mapped chain at temperature $\Tf$, sitting near a state of energy $\Uam$, weights moves by
+$\exp[-\Delta f/\Tf] \approx \exp[-f'(\Uam)\,\Delta \Uam/\Tf]$. It therefore behaves locally like
+a $\Uam$ chain at
+\begin{equation}
+	T_{eff}(\Uam) \;=\; \frac{\Tf}{f'(\Uam)} .
+	\label{eq:teff}
+\end{equation}
+Reading this backwards gives the dictionary: the mapped temperature that reproduces the ladder's
+temperature $T_{am}$, whose ensemble sits at $\langle \Uam\rangle$, is
+\begin{equation}
+	\Tf^{*}(T_{am}) \;=\; f'\!\left(\langle \Uam\rangle_{T_{am}}\right)\, T_{am} .
+	\label{eq:dictionary}
+\end{equation}
+Table~\ref{tab:ladder} lists it for every temperature that has been run, and
+figure~\ref{fig:ladder} draws it.
+
+\paragraph{The step size.} $\sigma = \mathrm{d}t\sqrt{T/M}$ and the drift is
+$\mathrm{d}t^{2}\nabla U/2M$, so a chain that scales energy and temperature by the same factor
+$k$ keeps its proposal only if $\mathrm{d}t$ is divided by $\sqrt{k}$. Running the usual rule at
+$\Tf\sim10^{-3}$ would therefore shrink $\mathrm{d}t$ by a factor of $\sim30$ and the chain would
+barely move. \texttt{run\_nsites.py --dt-T-equiv TEQ} takes $\mathrm{d}t$ from the rule at the
+equivalent $\Uam$ temperature and multiplies it by $\sqrt{T_{eq}/\Tf}$, so the noise and the
+drift of every proposal are exactly those of the $\Uam$ chain at $T_{eq}$. The launcher sets it
+for each chain from \eqref{eq:dictionary}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logquad_ladder.png}
+\caption{The dictionary \eqref{eq:dictionary}. It is not monotone: $T_{am}=1$ and $T_{am}=5$ both
+map to $\Tf\approx0.0022$~\AA, and $T_{am}=2$ dips to $0.00166$. Everything that follows is a
+consequence of that fold.}
+\label{fig:ladder}
+\end{figure}
+
+% ===========================================================================
+\section{A monotone map is not a change of temperature}
+
+Monotonicity buys a great deal and it is worth being precise about what. At a fixed temperature,
+$f$ reorders nothing: Spearman correlations, percentiles, $K$-site sets and the ranking of any
+two sequences are identical under $\Uam$ and under $f(\Uam)$. That is why none of the thesis's
+prediction results can change, and why the homologues' percentile inside a fixed set --- the
+acceptance test of the energy dilemma --- cannot be passed by re-reading the same number.
+
+What monotonicity does \emph{not} buy is the ensemble. Equilibrium is set not by the ordering of
+the energies but by the balance between the slope of the energy and the slope of the entropy:
+\begin{equation}
+	S'(\Uam) \;=\; \frac{f'(\Uam)}{\Tf},
+	\label{eq:saddle}
+\end{equation}
+where $S(\Uam)$ is the log number of sequences at that energy and is untouched by the mapping.
+Only an \emph{affine} $f$ leaves \eqref{eq:saddle} with the single crossing that a change of
+temperature would give. Our $f$ is monotone but curved, and the quantity that enters is $f'$,
+which is itself non-monotone: it falls by a factor of eight from the cold end to a minimum near
+$\Uam\approx8000$, then rises again (figure~\ref{fig:fprime}). A non-monotone $f'$ is enough for
+\eqref{eq:saddle} to have three roots.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/logquad_fprime.png}
+\caption{$f'(\Uam)$, the factor by which the mapping rescales every energy difference. A change
+of temperature is a constant; this is not.}
+\label{fig:fprime}
+\end{figure}
+
+% ===========================================================================
+\section{The fold, and the states no temperature reaches}
+
+Substituting $S'(\Uam)=1/T_{am}(\Uam)$, read off the existing ladder, turns \eqref{eq:saddle}
+into $\Tf=\Tf^{*}(\Uam)$ of \eqref{eq:dictionary}. Differentiating the stationary condition gives
+a stability criterion with no free parameters:
+\begin{equation}
+	\text{stable}\iff \frac{\mathrm{d}\ln \Tf^{*}}{\mathrm{d}\ln \Uam} > 0
+	\iff q - 1 + \frac{1}{p} > 0
+	\iff p < \frac{1}{1-q},
+	\label{eq:stability}
+\end{equation}
+where $p=\mathrm{d}\ln \Uam/\mathrm{d}\ln T_{am}$ and $q=\mathrm{d}\ln f/\mathrm{d}\ln \Uam$ are
+the local exponents, both measured. This is the familiar statement that a branch with negative
+heat capacity cannot be occupied.
+
+Table~\ref{tab:ladder} evaluates it. The cold end fails: $p\approx2.5$ there while
+$1/(1-q)\approx1.55$, because $\langle \Uam\rangle$ grows roughly as $T_{am}^{2.5}$ while $f$
+grows only as $\Uam^{0.35}$, so $f'$ falls with energy faster than $S'$ does. The unstable
+stretch is $T_{am}=1$ to $2.5$, that is $\Uam$ from 54 to 454, or $r$ from $0.35$ to
+$0.77$~\AA. Stability starts at $T_{am}=3$ and holds all the way to $T_{am}=1000$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The dictionary and the stability test, from \texttt{mapped\_response.csv}.
+$\langle \Uam\rangle$ is the median of the scored frames at that temperature; $r=f(\Uam)$ is the
+deviation the energy predicts for it; $p$ and $q$ are the local exponents of
+\eqref{eq:stability}.}
+\label{tab:ladder}
+\begin{tabular}{rrrrrrrrl}
+\toprule
+$T_{am}$ & $\langle \Uam\rangle$ & $r$ (\AA) & $f'$ & $\Tf^{*}$ (\AA) & $p$ & $q$ &
+$\mathrm{d}\ln \Tf^{*}/\mathrm{d}\ln \Uam$ & verdict\\
+\midrule
+1 & 54 & 0.35 & 2.20e-03 & 0.00220 & 2.55 & 0.35 & -0.26 & \textbf{unstable} \\
+1.5 & 152 & 0.51 & 1.22e-03 & 0.00183 & 2.53 & 0.37 & -0.24 & \textbf{unstable} \\
+2 & 314 & 0.67 & 8.32e-04 & 0.00166 & 2.03 & 0.39 & -0.12 & \textbf{unstable} \\
+2.5 & 454 & 0.77 & 6.93e-04 & 0.00173 & 1.84 & 0.41 & -0.05 & \textbf{unstable} \\
+3 & 652 & 0.90 & 5.84e-04 & 0.00175 & 1.74 & 0.42 & +0.00 & stable \\
+4 & 961 & 1.06 & 4.92e-04 & 0.00197 & 1.41 & 0.45 & +0.16 & stable \\
+5 & 1330 & 1.23 & 4.31e-04 & 0.00215 & 1.11 & 0.47 & +0.37 & stable \\
+6 & 1547 & 1.32 & 4.07e-04 & 0.00244 & 0.84 & 0.48 & +0.67 & stable \\
+7 & 1762 & 1.41 & 3.88e-04 & 0.00271 & 0.76 & 0.49 & +0.79 & stable \\
+8 & 1933 & 1.47 & 3.75e-04 & 0.00300 & 0.68 & 0.49 & +0.96 & stable \\
+16 & 2952 & 1.83 & 3.28e-04 & 0.00524 & 0.55 & 0.53 & +1.35 & stable \\
+24 & 3633 & 2.04 & 3.10e-04 & 0.00743 & 0.52 & 0.55 & +1.47 & stable \\
+32 & 4230 & 2.23 & 2.99e-04 & 0.00956 & 0.52 & 0.57 & +1.51 & stable \\
+48 & 5176 & 2.50 & 2.87e-04 & 0.01377 & 0.45 & 0.59 & +1.83 & stable \\
+64 & 5828 & 2.69 & 2.82e-04 & 0.01802 & 0.48 & 0.61 & +1.68 & stable \\
+96 & 7388 & 3.12 & 2.74e-04 & 0.02632 & 0.59 & 0.65 & +1.35 & stable \\
+128 & 8758 & 3.49 & 2.72e-04 & 0.03482 & 0.62 & 0.68 & +1.30 & stable \\
+192 & 11423 & 4.22 & 2.75e-04 & 0.05284 & 0.68 & 0.75 & +1.21 & stable \\
+316 & 16348 & 5.62 & 2.98e-04 & 0.09413 & 0.77 & 0.88 & +1.17 & stable \\
+500 & 23862 & 8.10 & 3.71e-04 & 0.18536 & 0.78 & 1.12 & +1.40 & stable \\
+700 & 30691 & 11.04 & 5.03e-04 & 0.35245 & 0.89 & 1.65 & +1.78 & stable \\
+1000 & 44388 & 25.52 & 3.15e-03 & 3.15448 & 1.03 & 2.27 & +2.24 & stable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logquad_response.png}
+\caption{\textbf{Left:} the response $\Tf^{*}(\Uam)$. A horizontal line is one mapped
+temperature; where it cuts the curve more than once, that temperature has more than one state.
+The dotted part is extrapolated below the coldest chain that has been run. \textbf{Right:} the
+same curve plotted as the sampler sees it, $\langle U\rangle$ against $\Tf$, zoomed on the fold.
+The dashed branch is thermodynamically unstable, so the band of structures between $0.35$ and
+$0.77$~\AA\ is not the equilibrium of any mapped temperature.}
+\label{fig:response}
+\end{figure}
+
+% ===========================================================================
+\section{The reference is a minimum of its own}
+
+Integrating $S'=1/T_{am}$ over the ladder gives the free energy the mapped chain actually sees,
+\begin{equation}
+	F(\Uam) \;=\; \frac{f(\Uam)}{\Tf} \;-\; S(\Uam),
+\end{equation}
+drawn in figure~\ref{fig:free}. Two features matter.
+
+First, $T_{eff}$ of \eqref{eq:teff} \emph{rises} with $\Uam$ across the whole folded range: a
+mapped chain leaving the reference heats itself as it goes, which is the dynamical face of the
+same instability. Under $\Uam$ the effective temperature is constant by construction.
+
+Second, the reference sequence sits at a minimum of $F$ at every temperature, because
+$f\sim\Uam^{0.35}$ has infinite slope at the origin while the entropy rises more slowly. The two
+minima exchange stability at $\Tf\approx0.0020$~\AA\ ($F_{\text{ref}}=53.6$ against
+$F_{\text{extended}}=57.1$ at $\Tf=0.0020$, and $51.1$ against $30.0$ at $0.0021$), with a
+barrier of tens of nats between them. A barrier that size is not crossed in $10^{5}$ moves, so
+near and below that temperature each chain will stay in the state it was started in. That is a
+prediction of hysteresis, and it is why both starts are run at every pilot temperature.
+
+\paragraph{Two honest caveats.} The depth of the reference's well is set by \texttt{u\_floor},
+which is a convention rather than a measurement: $f$ at the floor is $0.107$~\AA, worth $50$
+nats at $\Tf=0.002$. And $S(\Uam)$ below $\Uam\approx50$ is an extrapolation of the ladder into a
+region where the continuum does not exist at all, since a single substitution already costs
+$\Uam\sim10$ to $30$. The shaded band in figure~\ref{fig:free} marks it. What does \emph{not}
+depend on either caveat is the fold itself, which is measured on the ladder
+(table~\ref{tab:ladder}), and the rise of $T_{eff}$, which follows from $f$ alone.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logquad_freeenergy.png}
+\caption{\textbf{Left:} the effective temperature \eqref{eq:teff} along the energy axis, for
+three mapped temperatures. \textbf{Right:} the free energy. The left edge of each curve is the
+reference itself. The grey band is where the continuum entropy is fiction.}
+\label{fig:free}
+\end{figure}
+
+% ===========================================================================
+\section{The runs}
+
+Three stages, all in \texttt{astaroth\_logquad.sh}, each with the command that reports it.
+
+\begin{enumerate}
+\item \textbf{Smoke test}, 400 moves at $\Tf=0.003$. \texttt{logquad\_sweep.py smoke} checks that
+the logged \texttt{U} equals $f(\Uam)$ on every row, prints the cost per move and compares the
+acceptance with the $\Uam$ ladder at the equivalent temperature. The script stops if the identity
+fails.
+\item \textbf{Pilot}, nine mapped temperatures $\times$ two starts $\times$ 5000 moves:
+$\Tf = 0.0012$, $0.0016$, $0.0019$, $0.0025$, $0.0052$, $0.018$, $0.19$, $0.35$, $1.0$. Four of
+the nine bracket the fold of section~5. The second start is the \emph{Drosophila rhopaloa}
+homologue at Hamming distance 175, the same one the $\Uam$ ladder uses.
+\item \textbf{Production}, two chains at each of four chosen temperatures, $1.5\times10^{5}$
+moves each, judged by the ladder's own rule: a temperature is demonstrated when
+$|z|<2$ on $\langle U\rangle_{\text{ref}}-\langle U\rangle_{\text{hom}}$, each standard error
+inflated by $\sqrt{\tau_U/n}$, \emph{and} $\hat{R}<1.05$, with $N_{\text{eff}}$ reported beside
+it.
+\end{enumerate}
+
+\paragraph{What each outcome would mean.} The pilot is worth running precisely because the
+predictions are sharp enough to be wrong.
+\begin{itemize}
+\item Below $\Tf\approx0.002$: the reference-started chain stays at small Hamming distance and the
+homologue-started chain stays out at $\Uam\sim5700$, and the two never meet. That is the
+coexistence of section~6, not slow mixing, and no amount of extra moves fixes it.
+\item Between $\Tf=0.0025$ and $0.0052$: both starts should converge on the $T_{am}\approx5$ to
+$16$ ensembles, and this is where production chains belong.
+\item At $\Tf=0.19$ to $1.0$: $\langle U\rangle$ is itself the predicted deviation, so folding
+breaks where it passes $\sim8$~\AA\ and heads for $25$~\AA. On the $\Uam$ ladder that was
+$T_{am}=500$ to $1000$; in mapped units the same crossing is stretched over a factor of 18 in
+temperature, which should make the transition easier to resolve than it was.
+\item If the two starts agree everywhere, including below $0.002$, then $S(\Uam)$ is not what the
+ladder says it is at the cold end, and the dictionary of table~\ref{tab:ladder} needs
+remeasuring rather than the sampler needing fixing.
+\end{itemize}
+
+% ===========================================================================
+\section{Results}
+
+\subsection{Smoke test}
+\pending{the smoke test}{Output of \texttt{python -u logquad\_sweep.py smoke
+pten1d5r\_study/logquad\_smoke/T0.003}: the maximum $|U-f(\Uam)|$ over the logged rows, the
+acceptance against the $\Uam$ ladder at $T_{eq}$, and the seconds per move against the $0.112$ of
+a $\Uam$ chain.}
+
+\subsection{Pilot}
+\pending{the pilot table}{\texttt{pten1d5r\_study/logquad\_pilot/pilot\_table.csv}, written by
+\texttt{logquad\_sweep.py pilot}: one row per chain with acceptance, $\langle U\rangle$ in
+\aa ngstr\"oms, $\langle \Uam\rangle$, Hamming distance at the start and over the last quarter,
+and seconds per move; then the two starts side by side at each temperature.}
+
+\pending{the pilot figure}{Trajectories of $U$ (\AA) and of the Hamming distance for both starts
+at the four temperatures around the fold, which is where coexistence would show. One panel per
+temperature, reference in black and homologue in orange.}
+
+\subsection{Production and equilibrium}
+\pending{the production verdict}{\texttt{pten1d5r\_study/logquad/equilibrium\_status.csv}, written
+by \texttt{logquad\_sweep.py verdict}: per temperature the plateau of each chain, $\tau_U$,
+$N_{\text{eff}}$, Geweke, $\langle U\rangle$ and its $\tau$-corrected standard error, then $z$,
+$\hat{R}$ and the PASS/FAIL verdict under the rule of section~7.}
+
+\pending{the ensembles themselves}{Once a temperature passes: Hamming distance to the reference,
+decoded RMSD and pLDDT of its frames, and the typicality test --- where do the natural homologues
+sit inside \emph{this} ensemble at matched Hamming distance? Under $\Uam$ they were at the 100th
+percentile in every band above $Hd=20$. A monotone map cannot change that percentile at a fixed
+set of sequences, but the ensemble itself is a different set, so the test has to be redone.}
+
+% ===========================================================================
+\section{Reproducing this}
+
+\begin{verbatim}
+cd softmax/monte_carlo
+H=pten1d5r_study/hot/scores_1dec.csv
+python -u fit_u_of_rmsd.py --hot $H                 # the fit of section 2
+python -u extrapolate_u_of_rmsd.py --hot $H         # why this form and not another
+python -u plot_logquad_energy.py --hot $H           # every figure here, and table 2
+python -u logquad_sweep.py tequiv 0.0019 0.003      # the dictionary, one value at a time
+
+cd ~/my_project/extendedSampling/softmax/monte_carlo && git pull && \
+  nohup bash astaroth_logquad.sh > astaroth_logquad.log 2>&1 &
+PROD_T="..." DO_0=0 DO_A=0 nohup bash astaroth_logquad.sh > astaroth_logquad_prod.log 2>&1 &
+\end{verbatim}
+
+The original \texttt{pten1d5r\_study/hot/scores.csv} was removed from the repository, so
+\texttt{--hot pten1d5r\_study/hot/scores\_1dec.csv} must be passed until the rescore lands.
+
+\end{document}
