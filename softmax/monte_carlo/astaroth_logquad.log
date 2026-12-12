@@ -1,0 +1,34 @@
+nohup: ignoring input
+== host
+astaroth
+Sat 12 Dec 14:21:18 CET 2026
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23804 MiB
+
+===== PART 0: smoke test  14:21
+  launch T_f=0.003 (T_equiv 8) start=reference -> pten1d5r_study/logquad_smoke/T0.003 ( seed 777, at 0 of 400) 14:21
+401 rows; U range 0.1073-0.1073 A, U_am 0.0-0.0
+max |U - f(U_am)| = 2.33e-08 A (median 2.3e-08)
+T_f 0.003 ~ T_am 8: acceptance 0.000; U_am ladder at T=8: 0.212
+0.114 s/move (U_am chains: 0.112 alone, ~0.135 paired)
+SMOKE TEST PASSED
+
+===== PART A: pilot, 5000 moves x 2 starts at T_f = 0.0012 0.0016 0.0019 0.0025 0.0052 0.018 0.19 0.35 1.0  14:22
+  launch T_f=0.0012 (T_equiv 0.5479) start=reference -> pten1d5r_study/logquad_pilot/T0.0012/ref ( seed 100, at 0 of 5000) 14:22
+  launch T_f=0.0012 (T_equiv 0.5479) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.0012/hom ( seed 300, at 0 of 5000) 14:22
+  launch T_f=0.0016 (T_equiv 0.7306) start=reference -> pten1d5r_study/logquad_pilot/T0.0016/ref ( seed 100, at 0 of 5000) 14:35
+  launch T_f=0.0016 (T_equiv 0.7306) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.0016/hom ( seed 300, at 0 of 5000) 14:35
+  launch T_f=0.0019 (T_equiv 3.477) start=reference -> pten1d5r_study/logquad_pilot/T0.0019/ref ( seed 100, at 0 of 5000) 14:48
+  launch T_f=0.0019 (T_equiv 3.477) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.0019/hom ( seed 300, at 0 of 5000) 14:49
+  launch T_f=0.0025 (T_equiv 6.329) start=reference -> pten1d5r_study/logquad_pilot/T0.0025/ref ( seed 100, at 0 of 5000) 15:01
+  launch T_f=0.0025 (T_equiv 6.329) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.0025/hom ( seed 300, at 0 of 5000) 15:02
+  launch T_f=0.0052 (T_equiv 16) start=reference -> pten1d5r_study/logquad_pilot/T0.0052/ref ( seed 100, at 0 of 5000) 15:15
+  launch T_f=0.0052 (T_equiv 16) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.0052/hom ( seed 300, at 0 of 5000) 15:15
+  launch T_f=0.018 (T_equiv 64) start=reference -> pten1d5r_study/logquad_pilot/T0.018/ref ( seed 100, at 0 of 5000) 15:28
+  launch T_f=0.018 (T_equiv 64) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.018/hom ( seed 300, at 0 of 5000) 15:28
+  launch T_f=0.19 (T_equiv 506.5) start=reference -> pten1d5r_study/logquad_pilot/T0.19/ref ( seed 100, at 0 of 5000) 15:41
+  launch T_f=0.19 (T_equiv 506.5) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.19/hom ( seed 300, at 0 of 5000) 15:41
+  launch T_f=0.35 (T_equiv 697.4) start=reference -> pten1d5r_study/logquad_pilot/T0.35/ref ( seed 100, at 0 of 5000) 15:53
+  launch T_f=0.35 (T_equiv 697.4) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T0.35/hom ( seed 300, at 0 of 5000) 15:54
+  launch T_f=1.0 (T_equiv 823.3) start=reference -> pten1d5r_study/logquad_pilot/T1.0/ref ( seed 100, at 0 of 5000) 16:05
+  launch T_f=1.0 (T_equiv 823.3) start=start_homolog.txt -> pten1d5r_study/logquad_pilot/T1.0/hom ( seed 300, at 0 of 5000) 16:06
