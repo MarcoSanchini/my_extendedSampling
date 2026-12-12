@@ -55,8 +55,9 @@ python -u logquad_sweep.py tequiv 1 > /dev/null || { echo "FATAL: logquad_sweep.
 # Sets LAUNCHED_PID; returns 1 if nothing started. NEVER $(launch ...): that captures these
 # echoes along with the pid, and once handed `wait` text and started eight chains at once.
 LAUNCHED_PID=""
-launch() {  # out T moves seed start(reference|file) log_step
-	local out=$1 T=$2 moves=$3 seed=$4 start=$5 ls=$6
+launch() {  # out T moves seed start(reference|file) log_step [extra run_nsites flags]
+	local out=$1 T=$2 moves=$3 seed=$4 start=$5 ls=$6; shift 6
+	local extra=("$@")
 	local flag="" have=0 tag teq now_free
 	LAUNCHED_PID=""
 	tag=$(echo "$out" | tr '/' '_')
@@ -93,6 +94,7 @@ launch() {  # out T moves seed start(reference|file) log_step
 	echo "  launch T_f=$T (T_equiv $teq) start=$(basename "$start") -> $out ($flag seed $seed, at ${have:-0} of $moves) $(date +%H:%M)"
 	nohup python -u run_nsites.py --ref "$REF" --T "$T" --moves "$moves" --seed "$seed" \
 		--grad-mode one_pass --energy-map logquad --dt-T-equiv "$teq" \
+		${extra[@]+"${extra[@]}"} \
 		--out "$out" $flag --start "$start" --log-step "$ls" --print-step "$ls" \
 		> "logquad_${tag}.log" 2>&1 &
 	LAUNCHED_PID=$!
@@ -102,9 +104,9 @@ launch() {  # out T moves seed start(reference|file) log_step
 # Runs "out|T|moves|seed|start" jobs, at most PAR at a time, waiting for a slot.
 run_queue() {  # log_step job...
 	local ls=$1; shift
-	local running=() job out T moves seed start alive p
+	local running=() job out T moves seed start extra alive p
 	for job in "$@"; do
-		IFS='|' read -r out T moves seed start <<< "$job"
+		IFS='|' read -r out T moves seed start extra <<< "$job"
 		while :; do
 			alive=()
 			for p in ${running[@]+"${running[@]}"}; do kill -0 "$p" 2>/dev/null && alive+=("$p"); done
@@ -112,7 +114,9 @@ run_queue() {  # log_step job...
 			[ "${#running[@]}" -lt "$PAR" ] && break
 			sleep 30
 		done
-		if launch "$out" "$T" "$moves" "$seed" "$start" "$ls"; then
+		# extra is passed through the job string, which is split on '|', so it carries no
+		# spaces: an underscore stands for the space between a flag and its value.
+		if launch "$out" "$T" "$moves" "$seed" "$start" "$ls" ${extra:+${extra//_/ }}; then
 			running+=("$LAUNCHED_PID"); sleep 20
 		fi
 	done
@@ -144,6 +148,42 @@ if [ "$DO_A" = 1 ]; then
 	echo; echo "===== PART A report  $(date +%H:%M)"
 	python -u compact_data.py --all "$PILOT_DIR" || true
 	python -u logquad_sweep.py pilot "$PILOT_DIR" || true
+fi
+
+# --------------------------------------------------------------------------- PART A2
+# Two follow-ups the first pilot made necessary.
+#
+# (1) THE RUNAWAY TEST. The dictionary says T_am = 1 to 2.5 is thermodynamically unstable
+#     under the mapped energy. A chain STARTED in one of those ensembles must therefore
+#     leave it, upward, however long it is run -- it cannot simply be slow. The two
+#     equilibrated cold frames are start_T2_typical.txt (Hd 80, U_am 306) and
+#     start_T3_typical.txt (Hd 130, U_am 647).
+# (2) THE FLOOR. With u_floor = 1 the map has infinite slope at the reference: the cheapest
+#     single mutation (dU_am = 4.8) costs e^17 at T_f = 0.0019, and the reference-started
+#     chains of the first pilot accepted NOTHING in 5000 moves at every T_f up to 0.0052.
+#     --map-rfloor r0 makes the energy flat below r0, which is also where the fit stops
+#     being measurable. r0 = 1 A frees every single mutant; the chain should then leave the
+#     reference and the two starts can be compared at a cold temperature for the first time.
+DO_A2=${DO_A2:-0}
+A2_DIR=pten1d5r_study/logquad_pilot2
+A2_MOVES=${A2_MOVES:-5000}
+A2_RFLOOR=${A2_RFLOOR:-1.0}
+EQ2=pten1d5r_study/equil_frames/start_T2_typical.txt
+EQ3=pten1d5r_study/equil_frames/start_T3_typical.txt
+if [ "$DO_A2" = 1 ]; then
+	echo; echo "===== PART A2: runaway test and the r-floor, $A2_MOVES moves each  $(date +%H:%M)"
+	jobs=()
+	for T in 0.0019 0.0025; do
+		jobs+=("$A2_DIR/runaway_T$T/eqT2|$T|$A2_MOVES|410|$EQ2|")
+		jobs+=("$A2_DIR/runaway_T$T/eqT3|$T|$A2_MOVES|420|$EQ3|")
+	done
+	for T in 0.0019 0.0052; do
+		jobs+=("$A2_DIR/rfloor_T$T/ref|$T|$A2_MOVES|100|reference|--map-rfloor_$A2_RFLOOR")
+		jobs+=("$A2_DIR/rfloor_T$T/hom|$T|$A2_MOVES|300|$HOMOLOG|--map-rfloor_$A2_RFLOOR")
+	done
+	run_queue 100 "${jobs[@]}"
+	python -u compact_data.py --all "$A2_DIR" || true
+	python -u logquad_sweep.py pilot "$A2_DIR" || true
 fi
 
 if [ -z "$PROD_T" ]; then

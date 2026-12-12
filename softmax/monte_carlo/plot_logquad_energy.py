@@ -317,6 +317,51 @@ def fig_free_energy(a):
 	save(fig, "logquad_freeenergy")
 
 
+
+def fig_pilot(root):
+	"""The pilot trajectories: the mapped energy and the Hamming distance, both starts."""
+	import logquad_sweep as LS
+	runs = LS.runs(root)
+	if not runs:
+		print("no pilot chains under", root)
+		return
+	Ts = sorted({t for t, _, _ in runs})
+	cmap = plt.get_cmap("viridis")
+	norm = matplotlib.colors.LogNorm(min(Ts), max(Ts))
+	fig, ax = plt.subplots(1, 2, figsize=(11.4, 4.6))
+	for T, kind, r in runs:
+		d = LS.read(r)
+		if d is None or len(d) < 10:
+			continue
+		col = cmap(norm(T))
+		st = "-" if kind == "ref" else "--"
+		ax[0].plot(d.move, d.U, st, color=col, lw=1.3)
+		ax[1].plot(d.move, d.Hd_to_ref, st, color=col, lw=1.3)
+		if kind == "hom" and T in (0.0012, 0.0052, 0.018, 0.19, 1.0):
+			ax[0].annotate(f"$T_f$={T:g}", xy=(d.move.iloc[-1], d.U.iloc[-1]), xytext=(4, -3),
+				textcoords="offset points", fontsize=7.5, color=col)
+	ax[0].set_yscale("log")
+	ax[0].set_xlim(0, 6200)
+	ax[0].set_ylabel("$U = f(U_{am})$  (A)")
+	ax[0].set_title("Solid: started at the reference. Dashed: at the homologue.\n"
+		"Labels are $T_f$ in angstroms.", fontsize=10)
+	ax[1].set_ylabel("Hamming distance to the reference")
+	ax[1].set_title("Below $T_f$ = 0.018 the reference start never moves,\n"
+		"and the homologue start never comes in", fontsize=10)
+	ax[1].annotate("the $T_f$ = 0.018 reference chain waits 1150 moves\n"
+		"for its first acceptance, against the 871 predicted\n"
+		"from the single-mutant table", xy=(1150, 10), xytext=(0.30, 0.18),
+		textcoords="axes fraction", fontsize=8, color="#0e7490",
+		arrowprops=dict(arrowstyle="->", color="#0e7490", lw=0.8))
+	for x in ax:
+		x.set_xlabel("move")
+		x.grid(alpha=0.25, lw=0.5)
+	cb = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, pad=0.02)
+	cb.set_label("$T_f$ (A)", fontsize=8)
+	cb.ax.tick_params(labelsize=7)
+	save(fig, "logquad_pilot")
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__,
 		formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -326,11 +371,15 @@ def main():
 	ap.add_argument("--extra", nargs="*", default=None)
 	ap.add_argument("--converged-only", action="store_true")
 	ap.add_argument("--target", default="rmsd_ref")
+	ap.add_argument("--pilot", default=None,
+		help="also draw the pilot trajectories under this directory")
 	a = ap.parse_args()
 	if a.extra is None:
 		a.extra = [x for x in (os.path.join(HERE, "energy_rmsd", f) for f in
 			("extra_scores.csv", "extra2_scores.csv", "extra3_scores.csv", "band40_scores.csv"))
 			if os.path.isfile(x)]
+	if a.pilot:
+		fig_pilot(a.pilot)
 	s, nat, rnd = load_frames(a)
 	fig_map(a, s, nat, rnd)
 	fig_fprime(a)

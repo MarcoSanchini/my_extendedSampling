@@ -64,8 +64,12 @@ tested before any production run: \emph{the mapped energy is not a reparametrise
 ensemble}. Its response $\Tf^{*}(\Uam)=f'(\Uam)\,T_{am}(\Uam)$ is non-monotone over
 $T_{am}=1$ to $2.5$, so the states with $r$ between $0.35$ and $0.77$~\AA\ belong to no
 temperature at all, two stable states coexist near $\Tf\approx0.0020$~\AA, and the reference
-sequence is a free-energy minimum of its own at every temperature. The runs in section~7 are
-designed to see this, and section~7 is left empty until they land.
+sequence is a free-energy minimum of its own at every temperature. The pilot ran on 12 December and found it: above
+$\Tf=0.018$ both starts agree and the dictionary is accurate to a few per cent, while at every
+colder temperature the reference-started chain accepted \emph{exactly zero} moves in 5000 and
+its homologue partner never came in. The cause is a cusp --- reading an energy as a distance
+gives $f'\to\infty$ at the minimum, where the reference sits --- and the fix, a floor in
+\aa ngstr\"oms that turns the tolerance into the control parameter, is section~7.3.
 \end{abstract}
 
 \tableofcontents
@@ -335,7 +339,7 @@ fails.
 $\Tf = 0.0012$, $0.0016$, $0.0019$, $0.0025$, $0.0052$, $0.018$, $0.19$, $0.35$, $1.0$. Four of
 the nine bracket the fold of section~5. The second start is the \emph{Drosophila rhopaloa}
 homologue at Hamming distance 175, the same one the $\Uam$ ladder uses.
-\item \textbf{Production}, two chains at each of four chosen temperatures, $1.5\times10^{5}$
+\item \textbf{Production}, two chains at each of four temperatures chosen from the pilot, $1.5\times10^{5}$
 moves each, judged by the ladder's own rule: a temperature is demonstrated when
 $|z|<2$ on $\langle U\rangle_{\text{ref}}-\langle U\rangle_{\text{hom}}$, each standard error
 inflated by $\sqrt{\tau_U/n}$, \emph{and} $\hat{R}<1.05$, with $N_{\text{eff}}$ reported beside
@@ -363,32 +367,162 @@ remeasuring rather than the sampler needing fixing.
 \section{Results}
 
 \subsection{Smoke test}
-\pending{the smoke test}{Output of \texttt{python -u logquad\_sweep.py smoke
-pten1d5r\_study/logquad\_smoke/T0.003}: the maximum $|U-f(\Uam)|$ over the logged rows, the
-acceptance against the $\Uam$ ladder at $T_{eq}$, and the seconds per move against the $0.112$ of
-a $\Uam$ chain.}
+
+400 moves at $\Tf=0.003$ from the reference. The logged \texttt{U} equals $f(\Uam)$ to
+$2.3\times10^{-8}$~\AA\ on every row, and the move costs $0.114$~s against the $0.112$~s of a
+$\Uam$ chain: the mapping is free, as it must be, since it adds a scalar function to a forward
+pass that was already being done. Across the pilot the figure is $0.139$ to $0.152$~s per move
+with two chains on the card.
+
+The chain also accepted nothing in 400 moves, which was the first sign of section~7.2.
 
 \subsection{Pilot}
-\pending{the pilot table}{\texttt{pten1d5r\_study/logquad\_pilot/pilot\_table.csv}, written by
-\texttt{logquad\_sweep.py pilot}: one row per chain with acceptance, $\langle U\rangle$ in
-\aa ngstr\"oms, $\langle \Uam\rangle$, Hamming distance at the start and over the last quarter,
-and seconds per move; then the two starts side by side at each temperature.}
 
-\pending{the pilot figure}{Trajectories of $U$ (\AA) and of the Hamming distance for both starts
-at the four temperatures around the fold, which is where coexistence would show. One panel per
-temperature, reference in black and homologue in orange.}
+Nine mapped temperatures, both starts, 5000 moves each, 4.2~h of GPU in pairs. The result splits
+cleanly in two.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The pilot, from \texttt{logquad\_pilot/pilot\_table.csv}. $T_{eq}$ is the $\Uam$
+temperature the chain's proposal was taken from. $\langle U\rangle$ and $\langle Hd\rangle$ are
+over the last quarter; $\langle \Uam\rangle$ over the second half. The $\Tf=1.0$ pair was at
+4300 and 3700 moves when it was read.}
+\label{tab:pilot}
+\begin{tabular}{rrlrrrr}
+\toprule
+$\Tf$ (\AA) & $T_{eq}$ & start & acceptance & $\langle U\rangle$ (\AA) & $\langle \Uam\rangle$ &
+$\langle Hd\rangle$\\
+\midrule
+0.0012 & 0.548 & ref & 0.000 & 0.107 & 0 & 0.0 \\
+0.0012 & 0.548 & hom & 0.116 & 1.399 & 1844 & 204.4 \\
+0.0016 & 0.731 & ref & 0.000 & 0.107 & 0 & 0.0 \\
+0.0016 & 0.731 & hom & 0.142 & 1.323 & 1605 & 194.0 \\
+0.0019 & 3.477 & ref & 0.000 & 0.107 & 0 & 0.0 \\
+0.0019 & 3.477 & hom & 0.168 & 1.339 & 1677 & 209.8 \\
+0.0025 & 6.329 & ref & 0.000 & 0.107 & 0 & 0.0 \\
+0.0025 & 6.329 & hom & 0.187 & 1.497 & 2077 & 219.1 \\
+0.0052 & 16 & ref & 0.000 & 0.107 & 0 & 0.0 \\
+0.0052 & 16 & hom & 0.264 & 1.933 & 3597 & 239.5 \\
+0.018 & 64 & ref & 0.351 & 2.636 & 5417 & 266.2 \\
+0.018 & 64 & hom & 0.489 & 2.621 & 5521 & 275.8 \\
+0.19 & 506.458 & ref & 0.610 & 7.698 & 23304 & 292.6 \\
+0.19 & 506.458 & hom & 0.611 & 7.345 & 21308 & 296.9 \\
+0.35 & 697.396 & ref & 0.605 & 10.049 & 28557 & 292.8 \\
+0.35 & 697.396 & hom & 0.654 & 10.907 & 27153 & 295.2 \\
+1 & 823.323 & ref & 0.662 & 17.382 & 39809 & 299.4 \\
+1 & 823.323 & hom & 0.572 & 16.614 & 39812 & 298.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Above $\Tf=0.018$ the energy works and the dictionary is right.} The two starts land
+on the same ensemble at every hot temperature: $\langle U\rangle = 2.64$ against $2.62$~\AA\ at
+$\Tf=0.018$, $7.70$ against $7.35$ at $0.19$, $10.0$ against $10.9$ at $0.35$, $17.4$ against
+$16.6$ at $1.0$. The mapped $\langle \Uam\rangle$ at $\Tf=0.018$ is 5417 and 5521 against the
+5828 that table~\ref{tab:ladder} predicted for it, so \eqref{eq:dictionary} is accurate to a few
+per cent where it can be tested. The unfolding transition is where it was predicted to be and it
+is stretched: $\langle U\rangle$, which is itself the predicted deviation, passes 8~\AA\ between
+$\Tf=0.19$ and $0.35$ and reaches 17~\AA\ at $1.0$.
+
+\paragraph{Below $\Tf=0.018$ nothing moves, and the two starts never meet.} At
+$\Tf=0.0012$, $0.0016$, $0.0019$, $0.0025$ and $0.0052$ the reference-started chain accepted
+\emph{exactly zero} moves in 5000 --- not a slow chain, an immobile one --- while its homologue
+partner ran at acceptance $0.12$ to $0.26$ and settled at $\Uam$ between 1605 and 3597, moving
+\emph{away} from the reference (Hamming distance 175 to between 194 and 240). The two starts are
+in different states at all five temperatures, which is the coexistence of section~6, and the
+barrier between them is not going to be crossed by running longer.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logquad_pilot.png}
+\caption{The pilot. Solid: started at the reference; dashed: at the \emph{Drosophila} homologue.
+The flat lines at the bottom are the five frozen reference chains. The $\Tf=0.018$ reference
+chain waits 1150 moves for its first acceptance and then leaves.}
+\label{fig:pilot}
+\end{figure}
+
+\paragraph{The freeze is the map, not the step size.} The single-mutant scan from the reference
+(6156 substitutions) settles it without any appeal to the sampler: the \emph{cheapest} mutation
+costs $\Delta \Uam = 4.8$, the median 32.3. Under $f$ with \texttt{u\_floor}=1 that cheapest move
+costs $f(4.8)-f(1) = 0.033$~\AA, which is $17$ nats at $\Tf=0.0019$. Averaging
+$\min(1,e^{-\Delta f/\Tf})$ over all 6156:
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$\Tf$ & acceptance from the reference & moves to the first one\\
+\midrule
+0.0019 & $3.1\times10^{-17}$ & --- \\
+0.0052 & $4.5\times10^{-8}$ & $2\times10^{7}$ \\
+0.0080 & $4.8\times10^{-6}$ & $2\times10^{5}$ \\
+0.0120 & $1.1\times10^{-4}$ & 8900 \\
+0.0180 & $1.1\times10^{-3}$ & 871 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last line predicts the one escape that was observed: the $\Tf=0.018$ reference chain waited
+1150 moves. The same calculation for a $\Uam$ chain at the equivalent temperature gives $0.013$
+to $0.56$, so this is specific to the mapped energy.
+
+The cause is the cusp. $f\sim \Uam^{0.35}$ near the origin, so $f'\to\infty$ there: reading an
+energy as a \emph{distance} necessarily gives infinite slope at the minimum, and the reference
+is at the minimum exactly. The harmonic reading $r=\sqrt{\Uam/782}$ has the same cusp, so this is
+a property of the idea and not of this particular fit.
+
+\paragraph{What it costs us.} The dictionary's cold entries describe where a chain would sit
+\emph{if} it were there; they do not describe what a chain started at the reference does, which
+is nothing. Under this energy as it stands there is no cold regime and no cold two-start
+equilibrium test, and the usable range begins at $\Tf\approx0.018$, which is $T_{am}\approx64$.
+
+\subsection{The floor, and the runaway test}
+
+Two follow-ups, both in \texttt{astaroth\_logquad.sh} under \texttt{DO\_A2=1}, 25 minutes each.
+
+\textbf{A floor in \aa ngstr\"oms.} \texttt{--map-rfloor $r_0$} makes the energy flat below a
+deviation $r_0$, which says the energy does not resolve structures closer than $r_0$ --- true
+anyway, since the decode's own noise is $0.05$ to $0.17$~\AA\ and the cold chains leave the
+fitted curve below 1~\AA. It removes the cusp. From the reference at $\Tf=0.0019$ the
+Metropolis acceptance over the single-mutant table becomes
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$r_0$ (\AA) & \texttt{u\_floor} & acceptance & single mutants inside the floor\\
+\midrule
+0.35 & 53 & 0.73 & 72\%\\
+0.50 & 147 & 0.94 & 94\%\\
+1.00 & 838 & 0.995 & 100\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This is also the first form of the energy that states the aim of the project literally: sample
+sequence space by foldability \emph{at tolerance $r_0$}, with $r_0$ the control parameter and
+$\Tf$ setting how far beyond the tolerance the chain is allowed to stray.
+
+\textbf{The runaway test.} Section~5 says $T_{am}=1$ to $2.5$ is unstable, which is a statement
+about chains that are \emph{already there}. Two chains started from equilibrated cold frames ---
+\texttt{start\_T2\_typical.txt} ($Hd$ 80, $\Uam$ 306) and \texttt{start\_T3\_typical.txt}
+($Hd$ 130, $\Uam$ 647) --- at $\Tf=0.0019$ and $0.0025$ must therefore drift \emph{upward}, out
+of the ensemble they were drawn from, rather than sit in it. If they sit, the instability is
+wrong and the dictionary needs remeasuring; nothing else in this document would survive that.
+
+\pending{the result of both follow-ups}{\texttt{logquad\_pilot2/pilot\_table.csv}: whether the
+floored chains leave the reference and whether the two starts then meet at a cold temperature,
+and whether the cold equilibrated starts run away as section~5 requires.}
 
 \subsection{Production and equilibrium}
-\pending{the production verdict}{\texttt{pten1d5r\_study/logquad/equilibrium\_status.csv}, written
-by \texttt{logquad\_sweep.py verdict}: per temperature the plateau of each chain, $\tau_U$,
-$N_{\text{eff}}$, Geweke, $\langle U\rangle$ and its $\tau$-corrected standard error, then $z$,
-$\hat{R}$ and the PASS/FAIL verdict under the rule of section~7.}
+\pending{the production verdict}{\texttt{pten1d5r\_study/logquad/equilibrium\_status.csv},
+written by \texttt{logquad\_sweep.py verdict}: per temperature the plateau of each chain,
+$\tau_U$, $N_{\text{eff}}$, Geweke, $\langle U\rangle$ and its $\tau$-corrected standard error,
+then $z$, $\hat{R}$ and the PASS/FAIL verdict under the rule of section~7.}
 
-\pending{the ensembles themselves}{Once a temperature passes: Hamming distance to the reference,
-decoded RMSD and pLDDT of its frames, and the typicality test --- where do the natural homologues
-sit inside \emph{this} ensemble at matched Hamming distance? Under $\Uam$ they were at the 100th
-percentile in every band above $Hd=20$. A monotone map cannot change that percentile at a fixed
-set of sequences, but the ensemble itself is a different set, so the test has to be redone.}
+\pending{the ensembles themselves}{Once a temperature passes: Hamming distance, decoded RMSD and
+pLDDT of its frames, and the typicality test --- where do the natural homologues sit inside
+\emph{this} ensemble at matched Hamming distance? Under $\Uam$ they were at the 100th percentile
+in every band above $Hd=20$.}
 
 % ===========================================================================
 \section{Reproducing this}

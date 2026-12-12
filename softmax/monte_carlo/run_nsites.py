@@ -40,6 +40,7 @@ import sys
 import glob
 import time
 import argparse
+import math
 
 import numpy as np
 
@@ -155,6 +156,11 @@ def main(args):
 		dt *= (args.dt_T_equiv / args.T) ** 0.5
 	assert args.energy_map == "logquad" or args.dt_T_equiv is None, (
 		"--dt-T-equiv only makes sense with a mapped energy (--energy-map logquad)")
+	if args.map_rfloor is not None:
+		assert args.energy_map == "logquad", "--map-rfloor needs --energy-map logquad"
+		lr = math.log(args.map_rfloor)
+		args.map_ufloor = math.exp(args.map_a + args.map_b * lr + args.map_c * lr * lr)
+		print(f"--map-rfloor {args.map_rfloor} A -> u_floor {args.map_ufloor:.4g}")
 
 	if args.resume:
 		start_seq, start_note = None, "resume"
@@ -225,7 +231,7 @@ def main(args):
 		f.write(f"energy_map {args.energy_map}\n")
 		if args.energy_map != "none":
 			f.write(f"map {args.map_a} {args.map_b} {args.map_c} r_cap {args.map_rcap} u_floor {args.map_ufloor}\n"
-				f"dt_T_equiv {args.dt_T_equiv}\n")
+				f"r_floor {args.map_rfloor}\ndt_T_equiv {args.dt_T_equiv}\n")
 		f.write(f"wall_total_s {wall_total:.1f}\n")
 		if torch.cuda.is_available():
 			f.write(f"gpu {torch.cuda.get_device_name(0)}\n")
@@ -262,6 +268,13 @@ def create_parser():
 	p.add_argument("--map-rcap", type=float, default=25.0,
 		help="above this RMSD the inverse is continued linearly (the fit has a maximum at 33 A)")
 	p.add_argument("--map-ufloor", type=float, default=1.0)
+	p.add_argument("--map-rfloor", type=float, default=None,
+		help="set the floor in ANGSTROMS instead: the energy is flat below this deviation. "
+		"With the default u_floor = 1 the map has infinite slope at the reference, and the "
+		"cheapest single mutation (dU_am = 4.8) already costs e^17 at T_f = 0.0019, so a "
+		"chain started at the reference never leaves it. A floor at r0 says the energy does "
+		"not resolve deviations under r0, which is also where the fit itself stops being "
+		"measurable (decode noise 0.05-0.17 A, and the cold chains leave the curve below 1 A).")
 	p.add_argument("--grad-mode", choices=["site_soft", "one_pass"], default="site_soft",
 		help="one_pass: docs/one_pass_move.tex. The dt rule above is then multiplied by one_pass_dt_scale() (4.5e-4); a fixed --dt is used as given")
 	p.add_argument("--log-step", type=int, default=500)

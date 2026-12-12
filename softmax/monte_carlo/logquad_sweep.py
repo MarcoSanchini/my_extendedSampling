@@ -164,7 +164,8 @@ def runs(root):
 		T = float(os.path.basename(tdir)[1:])
 		for kind in ("ref", "hom"):
 			r = os.path.join(tdir, kind)
-			if os.path.isfile(os.path.join(r, "data.dat")) or os.path.isfile(os.path.join(r, "data.dat.gz")):
+			if any(os.path.isfile(os.path.join(r, n))
+					for n in ("data.dat", "data.dat.gz", "data_acc.dat.gz")):
 				out.append((T, kind, r))
 	return out
 
