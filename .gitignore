@@ -133,3 +133,4 @@ softmax/monte_carlo/pten_natural/raw/
 # scratch output of kset_all_T.sh: twelve copies of the same inputs, one per pass;
 # only the concatenated kset_*_all_T.tsv next to them is worth keeping
 softmax/monte_carlo/pten_variants/allT/
+softmax/monte_carlo/pten1d5r_study/**/pilot_table.csv

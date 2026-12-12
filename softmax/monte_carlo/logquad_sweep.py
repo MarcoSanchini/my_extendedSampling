@@ -159,15 +159,29 @@ def cmd_smoke(a):
 
 
 def runs(root):
+	"""(T, start name, directory) for every chain under root, coldest first.
+
+	A temperature directory is anything ending in T<number> -- T0.0019, but also
+	runaway_T0.0019 and rfloor_T0.0019 -- and every subdirectory of it that holds a
+	trajectory is a chain, named by the subdirectory (ref, hom, eqT2, ...). The group,
+	the part of the name before the T, keeps the follow-up runs apart in the table.
+	"""
 	out = []
-	for tdir in sorted(glob.glob(os.path.join(root, "T*")), key=lambda p: float(os.path.basename(p)[1:])):
-		T = float(os.path.basename(tdir)[1:])
-		for kind in ("ref", "hom"):
-			r = os.path.join(tdir, kind)
+	for tdir in sorted(glob.glob(os.path.join(root, "*T*"))):
+		base = os.path.basename(tdir)
+		try:
+			T = float(base[base.rindex("T") + 1:])
+		except ValueError:
+			continue
+		group = base[:base.rindex("T")].rstrip("_")
+		for r in sorted(glob.glob(os.path.join(tdir, "*"))):
+			if not os.path.isdir(r):
+				continue
 			if any(os.path.isfile(os.path.join(r, n))
 					for n in ("data.dat", "data.dat.gz", "data_acc.dat.gz")):
-				out.append((T, kind, r))
-	return out
+				kind = os.path.basename(r)
+				out.append((T, f"{group}/{kind}" if group else kind, r))
+	return sorted(out, key=lambda x: (x[1].split("/")[0], x[0], x[1]))
 
 
 def cmd_pilot(a):
@@ -190,12 +204,16 @@ def cmd_pilot(a):
 	print("== pilot chains (U is the mapped energy, angstroms; 2nd = second half, last_q = last quarter)")
 	print(t.to_string(index=False))
 	print("\n== the two starts at each T, last quarter: do they meet?")
-	for T, g in t.groupby("T"):
-		g = g.set_index("start")
-		if {"ref", "hom"} <= set(g.index):
-			print(f"T_f {T:<8g} (T_am ~{t_equiv(T):<6.3g}) U ref {g.U_last_q['ref']:7.3f} hom {g.U_last_q['hom']:7.3f}"
-				f"  |  Hd ref {g.Hd_last_q['ref']:6.1f} hom {g.Hd_last_q['hom']:6.1f}"
-				f"  |  acc ref {g.acc_2nd['ref']:.3f} hom {g.acc_2nd['hom']:.3f}")
+	t["group"] = [s.split("/")[0] if "/" in s else "" for s in t.start]
+	for (grp, T), g in t.groupby(["group", "T"]):
+		g = g.copy()
+		g.index = [s.split("/")[-1] for s in g.start]
+		if len(g) == 2:
+			k1, k2 = g.index[0], g.index[1]
+			print(f"{grp or 'pilot':10s} T_f {T:<8g} U {k1} {g.U_last_q[k1]:7.3f} {k2} {g.U_last_q[k2]:7.3f}"
+				f"  |  Hd {g.Hd_last_q[k1]:6.1f} {g.Hd_last_q[k2]:6.1f}"
+				f"  |  U_am {g.U_am_2nd[k1]:7.0f} {g.U_am_2nd[k2]:7.0f}"
+				f"  |  acc {g.acc_2nd[k1]:.3f} {g.acc_2nd[k2]:.3f}")
 	print("\nReading it: a hot point is 'where folding breaks' when <U> -- itself the predicted RMSD --")
 	print("passes ~8 A (the U_am ladder's T=500, TM 0.63) and heads for ~25 A (T=1000, TM 0.25).")
 	print("Inside the predicted bistable window (T_f 0.0017-0.0022) the two starts may stay apart.")

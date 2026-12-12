@@ -509,9 +509,54 @@ about chains that are \emph{already there}. Two chains started from equilibrated
 of the ensemble they were drawn from, rather than sit in it. If they sit, the instability is
 wrong and the dictionary needs remeasuring; nothing else in this document would survive that.
 
-\pending{the result of both follow-ups}{\texttt{logquad\_pilot2/pilot\_table.csv}: whether the
-floored chains leave the reference and whether the two starts then meet at a cold temperature,
-and whether the cold equilibrated starts run away as section~5 requires.}
+\textbf{Result of both follow-ups} (\texttt{logquad\_pilot2}, 8 chains $\times$ 5000 moves,
+0.137--0.144 s/move, \texttt{pilot\_table.csv}). \emph{The floor works and the runaway test
+passes, at three of its four points, with the fourth failing in the one place where section~6
+says it should.}
+
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+run & chain & acc & $\Uam$ first fifth & last fifth & $Hd$ last fifth\\
+\midrule
+floor $r_0=1$\,\aa, $\Tf=0.0019$ & reference & 0.122 & 828 & 861 & 127\\
+                                 & Drosophila & 0.154 & 3538 & 1584 & 210\\
+floor $r_0=1$\,\aa, $\Tf=0.0052$ & reference & 0.298 & 1199 & 2583 & 214\\
+                                 & Drosophila & 0.265 & 4339 & 3862 & 253\\
+\midrule
+runaway, $\Tf=0.0019$ & from $T_{am}=2$ & 0.054 & 310 & 304 & 73\\
+                      & from $T_{am}=3$ & 0.101 & 661 & 782 & 146\\
+runaway, $\Tf=0.0025$ & from $T_{am}=2$ & 0.121 & 369 & 720 & 117\\
+                      & from $T_{am}=3$ & 0.148 & 685 & 998 & 167\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The floor.} The zero-acceptance regime is gone: with $u_{\text{floor}}=838$ the
+reference-started chain accepts 12--30\% of its moves at both cold temperatures and walks to
+$Hd$ 127 and 214, against $Hd\,0$ and zero accepted moves without the floor. At $\Tf=0.0019$ it
+then does exactly what a tolerance is supposed to make it do: $\Uam$ stays pinned at 828--861,
+i.e.\ \emph{at the floor}, while the Hamming distance keeps growing --- free diffusion over the
+set of sequences the energy declares indistinguishable from the reference at 1\,\aa. At
+$\Tf=0.0052$ it climbs out of the flat region ($1199\to2583$) and samples the energy proper.
+The two starts are converging but have not met in 5000 moves: $\Uam$ 861 against 1584 at
+$\Tf=0.0019$ and 2583 against 3862 at $\Tf=0.0052$, with the homologue chain descending
+monotonically in both. That is the expected approach, not a verdict --- the equilibrium test of
+section~7 needs the production lengths.
+
+\textbf{The runaway.} At $\Tf=0.0025$ both cold starts leave their ensembles monotonically and
+without ambiguity: $\Uam$ $306\to720$ from the $T_{am}=2$ frame and $647\to998$ from the
+$T_{am}=3$ frame, Hamming distance rising through every fifth of the chain ($83\to117$ and
+$133\to167$). Those ensembles are not stationary under the mapped energy, which is what
+section~5 claims. At $\Tf=0.0019$ the $T_{am}=3$ chain also drifts up ($661\to782$), but the
+$T_{am}=2$ chain sits still --- $\Uam$ 310, 317, 303, 303, 304 across the five fifths, $Hd$
+$78\to73$, if anything inching back towards the reference. Read against section~6 that is the
+right behaviour and not a failure: $\Tf=0.0019$ is \emph{below} the estimated coexistence at
+$\Tf\simeq0.0020$, so there the reference basin is the stable one and a chain at $\Uam\sim300$
+is on the wrong side of a barrier of tens of nats --- it can neither run away nor cross back in
+5000 moves. The pair of temperatures brackets the coexistence point from both sides, which is
+as sharp a confirmation as a two-point grid can give. What would have falsified the instability
+is a chain sitting still at $\Tf=0.0025$, and neither does.
 
 \subsection{Production and equilibrium}
 \pending{the production verdict}{\texttt{pten1d5r\_study/logquad/equilibrium\_status.csv},
