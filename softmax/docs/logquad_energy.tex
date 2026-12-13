@@ -559,15 +559,82 @@ as sharp a confirmation as a two-point grid can give. What would have falsified 
 is a chain sitting still at $\Tf=0.0025$, and neither does.
 
 \subsection{Production and equilibrium}
-\pending{the production verdict}{\texttt{pten1d5r\_study/logquad/equilibrium\_status.csv},
-written by \texttt{logquad\_sweep.py verdict}: per temperature the plateau of each chain,
-$\tau_U$, $N_{\text{eff}}$, Geweke, $\langle U\rangle$ and its $\tau$-corrected standard error,
-then $z$, $\hat{R}$ and the PASS/FAIL verdict under the rule of section~7.}
+\textbf{Result} (\texttt{pten1d5r\_study/logquad}, four temperatures $\times$ two starts
+$\times$ 150\,000 moves with $r_0=1$\,\aa, 0.147 s/move; $\Tf=0.35$ read at 114\,000 and still
+running). \emph{Three of the four pass; the cold point agrees in sequence space but keeps a
+4\% residual in $\langle U\rangle$.}
 
-\pending{the ensembles themselves}{Once a temperature passes: Hamming distance, decoded RMSD and
-pLDDT of its frames, and the typicality test --- where do the natural homologues sit inside
-\emph{this} ensemble at matched Hamming distance? Under $\Uam$ they were at the 100th percentile
-in every band above $Hd=20$.}
+\begin{center}
+\begin{tabular}{lrrrrrl}
+\toprule
+$\Tf$ & $T_{am}\!\sim$ & $\langle U\rangle_{\text{ref}}$ & $\langle U\rangle_{\text{hom}}$ & $z$ & $\hat{R}$ & verdict\\
+\midrule
+0.0019 & 3.5 & 1.068 & 1.112 & $-3.3$ & 1.261 & $\langle U\rangle$ differs by 3.3 s.e.\\
+0.0052 & 16  & 1.834 & 1.819 & $+1.2$ & 1.018 & PASS\\
+0.19   & 506 & 8.328 & 7.951 & $+1.8$ & 1.030 & PASS\\
+0.35   & 697 & 11.013 & 11.355 & $-1.1$ & 1.016 & PASS\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$\langle U\rangle$ is in \aa ngstr\"oms and is the predicted deviation itself, so the table
+reads directly: the chain sits at 1.07\,\aa\ (at the tolerance) at $\Tf=0.0019$, at 1.83\,\aa\
+at 0.0052, and crosses 8\,\aa\ at 0.19 on its way to 11\,\aa\ at 0.35. The fold therefore
+breaks between the last two, where it was predicted to, and the two hot points are the first
+mapped temperatures at which both starts agree on an unfolded ensemble.
+
+\textbf{The cold point.} The gap is 0.044\,\aa\ out of 1.09 and it is stable, not a transient:
+on 12-block standard errors over moves $\ge$50\,000 / 75\,000 / 100\,000 it reads $z=-3.57$,
+$-3.90$, $-3.99$, with the homologue chain flat at 1.11 after its first sixth. But the two
+chains are in the \emph{same region of sequence space}: the basin test of
+\texttt{plot\_sweep.fig\_basin\_test} --- cross-chain against within-chain Hamming distances,
+101 frames from each chain past move 50\,000 --- gives a cross median of 206 against a within
+median of 200 with a within spread of 24.9, an excess of \textbf{+0.24 s.d.}, inside the
+$+0.07$ to $+0.22$ band of every temperature that passes on the $\Uam$ ladder and far from the
+$+3.34$ of its positive control. That is the $T_{am}=2$ situation of the $\Uam$ ladder exactly:
+a higher-energy shell of one region, i.e.\ slow mixing, which there took 768\,000 moves to
+close. The cheapest fix is length, not a new energy, and $\tau_U\simeq8900$ here means
+150\,000 moves is only 17 correlation times.
+
+\subsection{The typicality test, in \aa ngstr\"oms}
+
+The standing acceptance test for an energy is that natural homologues be \emph{typical} of its
+ensemble at matched Hamming distance. Only the cold point reaches the naturals' distance range,
+and there the answer is unchanged: over $Hd$ 154--175 the 38 scored naturals have $\Uam$ median
+3872 against this ensemble's $1000\pm86$, i.e.\ the \textbf{100th percentile}, $z=+33$. That
+was guaranteed in one sense --- $f$ is monotone, so no reading of $\Uam$ can move a percentile
+--- but the ensemble it is measured against is new, and it is \emph{tighter} than the $\Uam$
+ladder's, which makes $z$ larger rather than smaller.
+
+What the map adds is that the failure can now be quoted as a length, and that turns out to say
+something the percentile does not.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & predicted deviation & $Hd$\\
+\midrule
+naturals, $Hd$ 154--175 (IQR) & 2.00 -- 2.30\,\aa & 154--175\\
+sampled, $\Tf=0.0019$ & 1.06 -- 1.11\,\aa & 162--169\\
+sampled, $\Tf=0.0052$ & 1.82 -- 1.84\,\aa & 249--252\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The naturals read 2.1\,\aa. The sampler reaches that energy --- 1.83\,\aa\ at $\Tf=0.0052$ ---
+but to get there it has travelled to $Hd\simeq250$, seventy-five substitutions further out than
+the naturals it is being compared with. Equivalently: at the naturals' sequence distance the
+sampler is twice as close to the reference structure as they are, and at the naturals' energy
+it is twice as far away in sequence. That is the same anomaly as before, stated as two numbers
+in \aa ngstr\"oms and substitutions rather than as a percentile, and it says which direction a
+fix has to move: a tolerance of $r_0\simeq2$\,\aa\ would make the naturals typical in energy,
+and the question is then whether the ensemble at that tolerance stays at their Hamming distance
+or overshoots it as the $\Tf=0.0052$ ensemble does. That is one more pair of chains, not a new
+energy.
+
+\pending{the fold itself}{Decoded RMSD and pLDDT of frames from each passing temperature, which
+needs a GPU \texttt{score} pass: whether $\langle U\rangle$ --- a \emph{predicted} deviation ---
+is the deviation ESM3 actually decodes, at 1\,\aa, 1.8\,\aa\ and 8\,\aa.}
 
 % ===========================================================================
 \section{Reproducing this}
