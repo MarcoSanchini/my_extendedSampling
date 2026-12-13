@@ -1,0 +1,17 @@
+nohup: ignoring input
+== host
+astaroth
+Sat 12 Dec 19:30:12 CET 2026
+name, memory.total [MiB], memory.free [MiB]
+NVIDIA RTX 4500 Ada Generation, 24570 MiB, 23807 MiB
+
+===== PART B: production at T_f = 0.0019 0.0052 0.19 0.35, 150000 moves x 2 starts  19:30
+      r-floor: --map-rfloor_1.0
+  launch T_f=0.0019 (T_equiv 3.477) start=reference -> pten1d5r_study/logquad/T0.0019/ref ( seed 100, at 0 of 150000) 19:30
+  launch T_f=0.0019 (T_equiv 3.477) start=start_homolog.txt -> pten1d5r_study/logquad/T0.0019/hom ( seed 300, at 0 of 150000) 19:30
+  launch T_f=0.0052 (T_equiv 16) start=reference -> pten1d5r_study/logquad/T0.0052/ref ( seed 100, at 0 of 150000) 01:37
+  launch T_f=0.0052 (T_equiv 16) start=start_homolog.txt -> pten1d5r_study/logquad/T0.0052/hom ( seed 300, at 0 of 150000) 01:38
+  launch T_f=0.19 (T_equiv 506.5) start=reference -> pten1d5r_study/logquad/T0.19/ref ( seed 100, at 0 of 150000) 07:44
+  launch T_f=0.19 (T_equiv 506.5) start=start_homolog.txt -> pten1d5r_study/logquad/T0.19/hom ( seed 300, at 0 of 150000) 07:45
+  launch T_f=0.35 (T_equiv 697.4) start=reference -> pten1d5r_study/logquad/T0.35/ref ( seed 100, at 0 of 150000) 13:52
+  launch T_f=0.35 (T_equiv 697.4) start=start_homolog.txt -> pten1d5r_study/logquad/T0.35/hom ( seed 300, at 0 of 150000) 13:52
