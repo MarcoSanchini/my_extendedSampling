@@ -1,0 +1,61 @@
+nohup: ignoring input
+== host
+astaroth
+Sun 13 Dec 19:13:43 CET 2026
+
+===== PART C1: GPU score pass on energy_rmsd/logquad_frames.tsv  19:13
+  waiting: 2 sampler(s) still running  19:13
+  waiting: 2 sampler(s) still running  19:18
+  waiting: 2 sampler(s) still running  19:23
+  waiting: 2 sampler(s) still running  19:28
+  waiting: 2 sampler(s) still running  19:33
+  waiting: 2 sampler(s) still running  19:38
+  waiting: 2 sampler(s) still running  19:43
+  waiting: 2 sampler(s) still running  19:48
+  waiting: 2 sampler(s) still running  19:53
+  waiting: 2 sampler(s) still running  19:58
+WARNING: lq0.0019.hom@142727: recomputed U_am 1156.727 vs data.dat 1.155
+WARNING: lq0.0019.hom@143030: recomputed U_am 1158.393 vs data.dat 1.156
+WARNING: lq0.0019.hom@143333: recomputed U_am 1129.843 vs data.dat 1.143
+WARNING: lq0.0019.hom@143636: recomputed U_am 1163.495 vs data.dat 1.158
+WARNING: lq0.0019.hom@143939: recomputed U_am 1185.241 vs data.dat 1.168
+WARNING: lq0.0019.hom@144242: recomputed U_am 1134.966 vs data.dat 1.145
+WARNING: lq0.0019.hom@144545: recomputed U_am 1153.658 vs data.dat 1.153
+WARNING: lq0.0019.hom@144848: recomputed U_am 1158.937 vs data.dat 1.156
+WARNING: lq0.0019.hom@145152: recomputed U_am 1166.088 vs data.dat 1.159
+WARNING: lq0.0019.hom@145455: recomputed U_am 1123.074 vs data.dat 1.139
+WARNING: lq0.0019.hom@145758: recomputed U_am 1060.991 vs data.dat 1.111
+WARNING: lq0.0019.hom@146061: recomputed U_am 1077.439 vs data.dat 1.118
+WARNING: lq0.0019.hom@146364: recomputed U_am 1088.481 vs data.dat 1.123
+WARNING: lq0.0019.hom@146667: recomputed U_am 1104.542 vs data.dat 1.131
+WARNING: lq0.0019.hom@146970: recomputed U_am 1071.435 vs data.dat 1.115
+WARNING: lq0.0019.hom@147273: recomputed U_am 1065.806 vs data.dat 1.113
+WARNING: lq0.0019.hom@147576: recomputed U_am 1064.635 vs data.dat 1.112
+WARNING: lq0.0019.hom@147879: recomputed U_am 1133.574 vs data.dat 1.144
+WARNING: lq0.0019.hom@148182: recomputed U_am 1101.609 vs data.dat 1.130
+WARNING: lq0.0019.hom@148485: recomputed U_am 1116.105 vs data.dat 1.136
+WARNING: lq0.0019.hom@148788: recomputed U_am 1120.376 vs data.dat 1.138
+WARNING: lq0.0019.hom@149091: recomputed U_am 1153.129 vs data.dat 1.153
+WARNING: lq0.0019.hom@149394: recomputed U_am 1184.931 vs data.dat 1.168
+WARNING: lq0.0019.hom@149697: recomputed U_am 1170.801 vs data.dat 1.161
+WARNING: lq0.0019.hom@150000: recomputed U_am 1183.211 vs data.dat 1.167
+# 200/800  0.6 min, 0.186 s/frame, 1.9 min left; lq0.0019.hom@150000: RMSD 2.06 TM 0.936 U_ce_ref 3.0985 E_ref 0.057
+# 250/800  0.7 min, 0.180 s/frame, 1.6 min left; lq0.0052.ref@134848: RMSD 2.24 TM 0.915 U_ce_ref 4.1610 E_ref 0.081
+# 300/800  0.9 min, 0.176 s/frame, 1.5 min left; lq0.0052.ref@150000: RMSD 2.47 TM 0.898 U_ce_ref 3.9902 E_ref 0.093
+# 350/800  1.0 min, 0.173 s/frame, 1.3 min left; lq0.0052.hom@134848: RMSD 2.39 TM 0.909 U_ce_ref 4.0634 E_ref 0.097
+# 400/800  1.1 min, 0.171 s/frame, 1.1 min left; lq0.0052.hom@150000: RMSD 2.86 TM 0.858 U_ce_ref 4.1355 E_ref 0.083
+# 450/800  1.3 min, 0.169 s/frame, 1.0 min left; lq0.19.ref@134848: RMSD 8.98 TM 0.538 U_ce_ref 6.9565 E_ref 0.484
+# 500/800  1.4 min, 0.168 s/frame, 0.8 min left; lq0.19.ref@150000: RMSD 5.09 TM 0.706 U_ce_ref 6.6361 E_ref 0.445
+# 550/800  1.5 min, 0.166 s/frame, 0.7 min left; lq0.19.hom@134848: RMSD 6.37 TM 0.603 U_ce_ref 6.9789 E_ref 0.505
+# 600/800  1.7 min, 0.165 s/frame, 0.6 min left; lq0.19.hom@150000: RMSD 5.27 TM 0.709 U_ce_ref 6.4659 E_ref 0.437
+# 650/800  1.8 min, 0.165 s/frame, 0.4 min left; lq0.35.ref@102485: RMSD 9.32 TM 0.447 U_ce_ref 6.6676 E_ref 0.427
+# 700/800  1.9 min, 0.164 s/frame, 0.3 min left; lq0.35.ref@114000: RMSD 10.77 TM 0.518 U_ce_ref 7.2640 E_ref 0.557
+# 750/800  2.0 min, 0.163 s/frame, 0.1 min left; lq0.35.hom@102035: RMSD 9.80 TM 0.427 U_ce_ref 7.6323 E_ref 0.637
+# 800/800  2.2 min, 0.163 s/frame, 0.0 min left; lq0.35.hom@113500: RMSD 8.60 TM 0.455 U_ce_ref 7.5990 E_ref 0.593
+# peak GPU memory 6213 MB
+Saved -> energy_rmsd/logquad_scores.csv. Next: python -u energy_vs_rmsd.py analyze --scores energy_rmsd/logquad_scores.csv
+  -> energy_rmsd/logquad_scores.csv  20:06
+
+===== PART C2: cold pair T_f 0.0019 -> 500000 moves  20:06
+  launch T_f=0.0019 (T_equiv 3.477) start=reference -> pten1d5r_study/logquad/T0.0019/ref (--resume seed 100, at 150000 of 500000) 20:06
+  launch T_f=0.0019 (T_equiv 3.477) start=start_homolog.txt -> pten1d5r_study/logquad/T0.0019/hom (--resume seed 300, at 150000 of 500000) 20:06
