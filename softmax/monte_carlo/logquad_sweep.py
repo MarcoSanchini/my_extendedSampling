@@ -56,8 +56,35 @@ WARM = [(0.0018, 3), (0.0020, 4), (0.0022, 5), (0.0024, 6), (0.0027, 7), (0.0030
 	(0.0052, 16), (0.0074, 24), (0.0096, 32), (0.0138, 48), (0.0180, 64), (0.0263, 96),
 	(0.0348, 128), (0.0528, 192), (0.0941, 316), (0.1854, 500), (0.3525, 700), (3.4876, 1000)]
 FP_T1 = 2.19e-3   # f'(<U_am>) at T = 1, for mapped temperatures below the warm branch
+
+# The SAME fit taken in the other direction, ln r = P + Q ln U + S ln^2 U (fit_r_of_uam.py,
+# 2026-12-14): the direction to use, see docs/logquad_energy.tex 2.1. Its dictionary is the
+# forward one recomputed with g'(<U_am>) and differs mainly at the unfolding end, where the
+# forward map's linear continuation above r_cap distorted the response.
+P, Q, S = 0.1216, -0.4698, 0.0660
+WARM_REV = [(0.00183, 4), (0.00211, 5), (0.00244, 6), (0.00276, 7), (0.00309, 8),
+	(0.00567, 16), (0.00819, 24), (0.01065, 32), (0.01550, 48), (0.02034, 64), (0.02967, 96),
+	(0.03889, 128), (0.05716, 192), (0.09257, 316), (0.14613, 500), (0.20601, 700),
+	(0.30113, 1000)]
+GP_T1 = 5.21e-4   # g'(<U_am>) at T = 1
+MAP = "logquad"   # set by --map; "logrev" switches f_np and the dictionary
 # U_am ladder acceptance (one_pass, whole chain), for comparison at T_equiv
 UAM_ACC = {1.0: 0.011, 1.5: 0.028, 2.0: 0.050, 4.0: 0.125, 8.0: 0.212, 16.0: 0.295}
+
+
+def g_np(U, p=P, q=Q, s=S, u_floor=35.2):
+	"""numpy twin of utils.energies.map_U_am_logrev: r(U_am) fitted in that direction."""
+	lu = np.log(np.maximum(np.asarray(U, float), u_floor))
+	return np.exp(p + q * lu + s * lu * lu)
+
+
+def mapped(U):
+	"""The active map, whichever --map selected."""
+	return g_np(U) if MAP == "logrev" else f_np(U)
+
+
+def warm():
+	return WARM_REV if MAP == "logrev" else WARM
 
 
 def f_np(U, a=A, b=B, c=C, r_cap=R_CAP, u_floor=U_FLOOR):
@@ -74,12 +101,13 @@ def f_np(U, a=A, b=B, c=C, r_cap=R_CAP, u_floor=U_FLOOR):
 def t_equiv(Tf):
 	"""U_am temperature whose proposal a mapped chain at Tf should copy (log-log interpolation
 	on the warm branch; below it, the T = 1 slope)."""
-	x = np.log([w[0] for w in WARM])
-	y = np.log([w[1] for w in WARM])
-	if Tf < WARM[0][0]:
-		return Tf / FP_T1
-	if Tf > WARM[-1][0]:
-		return float(WARM[-1][1] * Tf / WARM[-1][0])
+	W = warm()
+	x = np.log([w[0] for w in W])
+	y = np.log([w[1] for w in W])
+	if Tf < W[0][0]:
+		return Tf / (GP_T1 if MAP == "logrev" else FP_T1)
+	if Tf > W[-1][0]:
+		return float(W[-1][1] * Tf / W[-1][0])
 	return float(np.exp(np.interp(math.log(Tf), x, y)))
 
 
@@ -142,7 +170,7 @@ def cmd_tequiv(a):
 def cmd_smoke(a):
 	d = read(a.dir)
 	assert d is not None, f"no data.dat in {a.dir}"
-	pred = f_np(d.U_am.to_numpy())
+	pred = mapped(d.U_am.to_numpy())
 	err = np.abs(d.U.to_numpy() - pred)
 	print(f"{len(d)} rows; U range {d.U.min():.4f}-{d.U.max():.4f} A, U_am {d.U_am.min():.1f}-{d.U_am.max():.1f}")
 	print(f"max |U - f(U_am)| = {err.max():.2e} A (median {np.median(err):.1e})")
@@ -259,6 +287,9 @@ def cmd_verdict(a):
 
 def main():
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	ap.add_argument("--map", choices=["logquad", "logrev"], default="logquad",
+		help="which direction of the fit the runs used: logrev is r(U_am) fitted directly "
+		"(the one to use), logquad the inverted U_am(r) fit of the 12-12/12-14 runs")
 	sub = ap.add_subparsers(dest="cmd", required=True)
 	s = sub.add_parser("tequiv"); s.add_argument("T", type=float, nargs="+"); s.set_defaults(fn=cmd_tequiv)
 	s = sub.add_parser("smoke"); s.add_argument("dir"); s.set_defaults(fn=cmd_smoke)
@@ -267,6 +298,8 @@ def main():
 	s.add_argument("--min-eq", type=int, default=1000); s.add_argument("--k-tau", type=float, default=20.0)
 	s.set_defaults(fn=cmd_verdict)
 	a = ap.parse_args()
+	global MAP
+	MAP = a.map
 	a.fn(a)
 
 

@@ -95,6 +95,40 @@ def logquad_cap(a, b, c, r_cap):
 	return U_cap, r_cap/(U_cap*slope_lnU)
 
 
+LOGREV_DEFAULT = (0.1216, -0.4698, 0.0660)   # ln r = p + q ln U_am + s (ln U_am)^2
+
+
+def logrev_turnover(p, q, s):
+	"""U_am below which the direct fit turns over (its minimum), and r there."""
+	import math
+	assert s > 0., f"logrev map needs s > 0, found s={s}"
+	lu = -q/(2.*s)
+	return math.exp(lu), math.exp(p + q*lu + s*lu*lu)
+
+
+def logrev_ufloor(r0, p=LOGREV_DEFAULT[0], q=LOGREV_DEFAULT[1], s=LOGREV_DEFAULT[2]):
+	"""The U_am whose predicted deviation is r0, on the increasing branch: the tolerance floor."""
+	import math
+	disc = q*q - 4.*s*(p - math.log(r0))
+	assert disc >= 0., f"r0={r0} A is below the minimum of the direct fit"
+	return math.exp((-q + math.sqrt(disc))/(2.*s))
+
+
+def map_U_am_logrev(U_am, p=LOGREV_DEFAULT[0], q=LOGREV_DEFAULT[1], s=LOGREV_DEFAULT[2],
+		u_floor=1.0):
+	"""Differentiable r(U_am) in angstroms, from the fit taken in that direction.
+
+	Unlike the inverted forward fit this is monotone increasing everywhere above its turnover
+	(U_am ~ 35), so it needs no upper cap -- but it must be floored at or above that turnover,
+	which any tolerance floor worth setting already is.
+	"""
+	U_min, _ = logrev_turnover(p, q, s)
+	floor = max(u_floor, U_min)
+	U = torch.clamp(U_am, min=floor)
+	lu = torch.log(U)
+	return torch.exp(p + q*lu + s*lu*lu)
+
+
 def map_U_am_logquad(U_am, a=LOGQUAD_DEFAULT[0], b=LOGQUAD_DEFAULT[1], c=LOGQUAD_DEFAULT[2],
 		r_cap=25.0, u_floor=1.0):
 	"""Differentiable f(U_am) in angstroms. Works on a 0-d tensor or a batch."""

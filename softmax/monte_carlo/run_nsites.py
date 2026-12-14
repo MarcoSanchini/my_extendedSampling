@@ -154,12 +154,26 @@ def main(args):
 		# the proposal unchanged only if dt goes as 1/sqrt(k): sigma = dt sqrt(T/M) and the drift
 		# dt^2 grad U / 2M are then exactly those of the U_am chain at T_equiv.
 		dt *= (args.dt_T_equiv / args.T) ** 0.5
-	assert args.energy_map == "logquad" or args.dt_T_equiv is None, (
-		"--dt-T-equiv only makes sense with a mapped energy (--energy-map logquad)")
+	assert args.energy_map != "none" or args.dt_T_equiv is None, (
+		"--dt-T-equiv only makes sense with a mapped energy (--energy-map logquad|logrev)")
+	# The three map parameters mean different things in the two directions, so the defaults
+	# follow the direction rather than the flag.
+	_defaults = {"logquad": (6.731, 2.285, -0.3271), "logrev": (0.1216, -0.4698, 0.0660)}
+	if args.energy_map != "none":
+		d = _defaults[args.energy_map]
+		for i, name in enumerate(("map_a", "map_b", "map_c")):
+			if getattr(args, name) is None:
+				setattr(args, name, d[i])
 	if args.map_rfloor is not None:
-		assert args.energy_map == "logquad", "--map-rfloor needs --energy-map logquad"
-		lr = math.log(args.map_rfloor)
-		args.map_ufloor = math.exp(args.map_a + args.map_b * lr + args.map_c * lr * lr)
+		assert args.energy_map != "none", "--map-rfloor needs --energy-map logquad|logrev"
+		if args.energy_map == "logrev":
+			# invert ln r = a + b lnU + c ln^2 U on its increasing branch
+			disc = args.map_b ** 2 - 4 * args.map_c * (args.map_a - math.log(args.map_rfloor))
+			assert disc >= 0, f"--map-rfloor {args.map_rfloor} A is below the fit's minimum"
+			args.map_ufloor = math.exp((-args.map_b + math.sqrt(disc)) / (2 * args.map_c))
+		else:
+			lr = math.log(args.map_rfloor)
+			args.map_ufloor = math.exp(args.map_a + args.map_b * lr + args.map_c * lr * lr)
 		print(f"--map-rfloor {args.map_rfloor} A -> u_floor {args.map_ufloor:.4g}")
 
 	if args.resume:
@@ -230,7 +244,8 @@ def main(args):
 		f.write(f"lambda_am {args.lambda_am}\nlambda_structure_ce {args.lambda_ce}\n")
 		f.write(f"energy_map {args.energy_map}\n")
 		if args.energy_map != "none":
-			f.write(f"map {args.map_a} {args.map_b} {args.map_c} r_cap {args.map_rcap} u_floor {args.map_ufloor}\n"
+			_cap = f" r_cap {args.map_rcap}" if args.energy_map == "logquad" else ""
+			f.write(f"map {args.map_a} {args.map_b} {args.map_c}{_cap} u_floor {args.map_ufloor}\n"
 				f"r_floor {args.map_rfloor}\ndt_T_equiv {args.dt_T_equiv}\n")
 		f.write(f"wall_total_s {wall_total:.1f}\n")
 		if torch.cuda.is_available():
@@ -259,12 +274,17 @@ def create_parser():
 	p.add_argument("--dt-T-equiv", type=float, default=None,
 		help="with --energy-map: take dt from the rule at this U_am temperature, times sqrt(T_equiv/T), "
 		"so the proposal is the one a U_am chain at T_equiv would make")
-	p.add_argument("--energy-map", choices=["none", "logquad"], default="none",
-		help="logquad: sample U = f(U_am), the RMSD in angstroms that the all-T log-quadratic fit "
-		"(fit_u_of_rmsd.py, 2026-12-11) predicts; T is then in angstroms too")
-	p.add_argument("--map-a", type=float, default=6.731)
-	p.add_argument("--map-b", type=float, default=2.285)
-	p.add_argument("--map-c", type=float, default=-0.3271)
+	p.add_argument("--energy-map", choices=["none", "logquad", "logrev"], default="none",
+		help="sample U = the RMSD in angstroms the fit of 2026-12-11 predicts, so T is in "
+		"angstroms too. logrev: the fit taken as r(U_am), which is the direction to use "
+		"(fit_r_of_uam.py; docs/logquad_energy.tex 2.1). logquad: the original U_am(r) fit "
+		"inverted, kept so the runs of 2026-12-12/14 can be reproduced")
+	p.add_argument("--map-a", type=float, default=None,
+		help="default 6.731 for logquad, 0.1216 for logrev")
+	p.add_argument("--map-b", type=float, default=None,
+		help="default 2.285 for logquad, -0.4698 for logrev")
+	p.add_argument("--map-c", type=float, default=None,
+		help="default -0.3271 for logquad, 0.0660 for logrev")
 	p.add_argument("--map-rcap", type=float, default=25.0,
 		help="above this RMSD the inverse is continued linearly (the fit has a maximum at 33 A)")
 	p.add_argument("--map-ufloor", type=float, default=1.0)

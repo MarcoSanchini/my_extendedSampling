@@ -18,7 +18,7 @@ from .ExtendedProtein import ExtendedProtein
 from generator.custom_generator import CustomGenerator
 from utils.general import create_path
 from utils.predictions import init_structure_config
-from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy, map_U_am_logquad, logquad_cap
+from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy, map_U_am_logquad, logquad_cap, map_U_am_logrev, logrev_turnover
 from utils.operations import compute_Hd, is_subset, merge_dict
 from utils.proposals import log_pointing_prob
 
@@ -426,7 +426,9 @@ class ExtendedProteinRateSampler():
 	# The attention term as it enters U. energy_map='none' is U_am       #
 	# itself (every run before 2026-12-12). 'logquad' reads U_am as the  #
 	# RMSD in angstroms the all-T log-quadratic fit predicts             #
-	# (utils.energies.map_U_am_logquad): monotone, so every ranking is   #
+	# (utils.energies.map_U_am_logquad); 'logrev' is the SAME fit taken  #
+	# in the other direction, r(U_am) (map_U_am_logrev), which is the    #
+	# one to use: see docs/logquad_energy.tex section 2.1. Both are      #
 	# unchanged, and differentiable, so the one-pass gradient is just    #
 	# f'(U_am) grad U_am. U_am is still logged as U_am; the U column is  #
 	# the mapped energy, which is what the Metropolis test uses.         #
@@ -436,6 +438,9 @@ class ExtendedProteinRateSampler():
 			return U_am
 		# float32 whatever the autocast dtype of U_am: the log and the square
 		# root of the inverse lose the third digit in bfloat16.
+		if pars['energy_map'] == 'logrev':
+			return map_U_am_logrev(U_am.float(), pars['map_a'], pars['map_b'], pars['map_c'],
+				pars['map_ufloor'])
 		return map_U_am_logquad(U_am.float(), pars['map_a'], pars['map_b'], pars['map_c'],
 			pars['map_rcap'], pars['map_ufloor'])
 
@@ -567,9 +572,16 @@ class ExtendedProteinRateSampler():
 		assert pars["grad_mode"] != "one_pass" or pars["lambda_S"] == 0., (
 			f'{self.name}._setup(): grad_mode="one_pass" needs lambda_S=0 (found {pars["lambda_S"]}): the entropy gradient at a one-hot sequence is ~log(eps) and would swamp the energy gradient.'
 		)
-		assert pars["energy_map"] in ("none", "logquad"), (
-			f'{self.name}._setup(): invalid value for "energy_map" ({pars["energy_map"]}). Allowed values: "none", "logquad".'
+		assert pars["energy_map"] in ("none", "logquad", "logrev"), (
+			f'{self.name}._setup(): invalid value for "energy_map" ({pars["energy_map"]}). Allowed values: "none", "logquad", "logrev".'
 		)
+		if pars["energy_map"] == "logrev":
+			# The direct fit turns over below U_am ~ 35: the floor must be above it.
+			U_min, r_min = logrev_turnover(pars["map_a"], pars["map_b"], pars["map_c"])
+			assert pars["map_ufloor"] >= U_min, (
+				f'{self.name}._setup(): map_ufloor={pars["map_ufloor"]} is below the direct fit\'s '
+				f'turnover at U_am={U_min:.1f} (r={r_min:.3f} A), where it is not monotone. '
+				f'Pass --map-rfloor with r0 >= {r_min:.3f} A.')
 		if pars["energy_map"] == "logquad":
 			# Refuses a cap at or past the fit's maximum, where f would turn over.
 			logquad_cap(pars["map_a"], pars["map_b"], pars["map_c"], pars["map_rcap"])
@@ -815,7 +827,8 @@ class ExtendedProteinRateSampler():
 		lines.append(f'# attention multiplier:       {pars["lambda_am"]:.1e}')
 		lines.append(f'# structure_ce multiplier:    {pars["lambda_structure_ce"]:.1e}')
 		if pars["energy_map"] != "none":
-			lines.append(f'# energy map:                 {pars["energy_map"]} a={pars["map_a"]} b={pars["map_b"]} c={pars["map_c"]} r_cap={pars["map_rcap"]} u_floor={pars["map_ufloor"]}')
+			_cap = f' r_cap={pars["map_rcap"]}' if pars["energy_map"] == "logquad" else ''
+			lines.append(f'# energy map:                 {pars["energy_map"]} a={pars["map_a"]} b={pars["map_b"]} c={pars["map_c"]}{_cap} u_floor={pars["map_ufloor"]}')
 		lines.append(f'# entropy multiplier:         {pars["lambda_S"]:.1e}')
 		lines.append(f'# ')
 		lines.append(f'# results directory: {settings["results_dir"]}')
