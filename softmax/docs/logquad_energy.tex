@@ -689,6 +689,67 @@ the sampler reaches it only by $Hd\simeq250$. Does a 2\,\aa\ tolerance sit at th
 distance, or overshoot it the same way?}
 
 % ===========================================================================
+\section{What to say}
+
+Eight claims, each with the number that carries it and the caveat it has to be said with. They
+are in the order they should be made: the energy now has units, it was tested and it broke, the
+break was diagnosed and fixed, the fix produced equilibrium, and the equilibrium was checked
+against reality.
+
+\paragraph{1. The energy has units of \aa ngstr\"oms now, and the temperature with it.}
+$U=f(\Uam)$ reads the attention energy as the structural deviation the all-$T$ fit predicts, so
+``sample sequence space by foldability at tolerance $r_0$'' is a literal description of what the
+sampler does, with $r_0$ the control parameter and $\Tf$ the slack beyond it. \emph{Caveat:} $f$
+is monotone, so no ranking anywhere in the thesis changes --- this buys interpretation and a
+different ensemble shape, not a new prediction.
+
+\paragraph{2. It costs nothing.} 0.114 s/move against 0.112 for $\Uam$ alone, and the gradient
+survives as $f'(\Uam)\nabla\Uam$, so the one-pass move --- the thesis's speed-up --- is intact.
+
+\paragraph{3. A monotone map is not a reparametrised temperature, and that is a real prediction,
+not a technicality.} Equilibrium is set by the balance of slopes $f'(\Uam)/\Tf$ against
+$S'(\Uam)$, and only an affine $f$ keeps that a single crossing. Here $f'$ is itself non-monotone
+in $\Uam$, so the response $\Tf^{*}$ is multivalued and part of the old ladder belongs to no
+mapped temperature at all.
+
+\paragraph{4. The prediction was tested and it held, harder than predicted.} Below
+$\Tf=0.018$ the reference-started chain accepted \emph{exactly zero} moves in 5000 at five
+temperatures, while its homologue partner ran at acceptance 0.12--0.26 and moved away. Above it
+both starts agree and the dictionary is accurate to a few per cent. \emph{Say this as a diagnosis
+and not as a failure}: the single-mutant table gives the mean acceptance from the reference as
+$3\times10^{-17}$ at $\Tf=0.0019$ and $1.1\times10^{-3}$ at $0.018$, i.e.\ 871 moves to the first
+acceptance, and the one chain that escaped waited 1150. It is the map, not the step size.
+
+\paragraph{5. The cause is general, and worth stating as such.} Reading \emph{any} energy as a
+distance gives $f'\to\infty$ at the minimum, and the reference sits exactly at the minimum. The
+harmonic reading $r=\sqrt{\Uam/782}$ has the same cusp. Anyone who proposes an energy in
+\aa ngstr\"oms inherits this.
+
+\paragraph{6. The fix is one parameter and it states the aim.} A floor at $r_0$ --- ``the energy
+does not resolve structures closer than $r_0$'', which is true anyway at a decode noise of
+0.05--0.17\,\aa\ --- takes the acceptance from the reference at $\Tf=0.0019$ from zero to 0.995.
+The cold chain then diffuses at constant $\Uam$ while its Hamming distance grows, which is what a
+tolerance is supposed to do.
+
+\paragraph{7. All four production temperatures reach equilibrium from both starts.}
+$z=-0.3$, $+1.2$, $+1.8$, $-1.2$ with $\hat{R}\le1.03$, under the same rule as the $\Uam$ ladder.
+\emph{The methodological point worth making alongside it:} at 150\,000 moves the cold pair read
+$z=-3.3$ and $\hat{R}=1.261$ while the sequence-space basin test read $+0.24$ s.d., i.e.\ same
+region, higher-energy shell. The basin test was right --- extended to 469\,000 the pair reads
+$z=-0.3$. That is twice now that the sequence-space test has beaten the energy test on this
+project.
+
+\paragraph{8. The predicted deviation is the real one.} A decode of 800 production frames puts
+the energy's prediction within 0.03--0.09\,\aa\ of the measured deviation in the folded regime
+and about 1\,\aa\ high when unfolded (median ratio 1.11, pooled $\rho=+0.943$), with the bias one
+sign throughout, so the chain is conservative. At $r_0=1$\,\aa\ its frames sit 160--170
+substitutions out and decode onto the crystal at 2.04--2.06\,\aa\ with pLDDT 87, against the
+reference's own 1.975\,\aa\ and 88.8. \emph{Caveat, and it is the open question:} the typicality
+test still fails. At matched Hamming distance the natural homologues are at the 100th percentile
+of this ensemble, because they read 2.0--2.3\,\aa\ where the ensemble reads 1.07, and the sampler
+reaches their energy only by travelling to $Hd\simeq250$. Stated in \aa ngstr\"oms the anomaly at
+least names its own test: the $r_0=2$\,\aa\ pair at the end of section~7.6.
+
 \section{Reproducing this}
 
 \begin{verbatim}
