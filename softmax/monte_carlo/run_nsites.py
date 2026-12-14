@@ -175,6 +175,14 @@ def main(args):
 			lr = math.log(args.map_rfloor)
 			args.map_ufloor = math.exp(args.map_a + args.map_b * lr + args.map_c * lr * lr)
 		print(f"--map-rfloor {args.map_rfloor} A -> u_floor {args.map_ufloor:.4g}")
+	if args.energy_map == "logrev":
+		# The direct fit turns over below U_am ~ 35 and the map clamps there regardless, so
+		# record the floor the sampler will actually use (pars.txt is what --resume checks).
+		u_min = math.exp(-args.map_b / (2 * args.map_c))
+		if args.map_ufloor < u_min:
+			print(f"u_floor raised to the direct fit's turnover: {u_min:.4f} "
+				f"(r = {math.exp(args.map_a + args.map_b * math.log(u_min) + args.map_c * math.log(u_min) ** 2):.4f} A)")
+			args.map_ufloor = u_min
 
 	if args.resume:
 		start_seq, start_note = None, "resume"

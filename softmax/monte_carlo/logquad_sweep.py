@@ -72,15 +72,19 @@ MAP = "logquad"   # set by --map; "logrev" switches f_np and the dictionary
 UAM_ACC = {1.0: 0.011, 1.5: 0.028, 2.0: 0.050, 4.0: 0.125, 8.0: 0.212, 16.0: 0.295}
 
 
-def g_np(U, p=P, q=Q, s=S, u_floor=35.2):
+def g_np(U, p=P, q=Q, s=S, u_floor=None):
 	"""numpy twin of utils.energies.map_U_am_logrev: r(U_am) fitted in that direction."""
-	lu = np.log(np.maximum(np.asarray(U, float), u_floor))
+	if u_floor is None:
+		u_floor = math.exp(-q / (2. * s))      # the turnover: the map clamps there anyway
+	lu = np.log(np.maximum(np.asarray(U, float), max(u_floor, math.exp(-q / (2. * s)))))
 	return np.exp(p + q * lu + s * lu * lu)
 
 
-def mapped(U):
-	"""The active map, whichever --map selected."""
-	return g_np(U) if MAP == "logrev" else f_np(U)
+def mapped(U, u_floor=None):
+	"""The active map, whichever --map selected, with the run's own floor if it is known."""
+	if MAP == "logrev":
+		return g_np(U, u_floor=u_floor)
+	return f_np(U, u_floor=u_floor if u_floor is not None else U_FLOOR)
 
 
 def warm():
@@ -170,7 +174,10 @@ def cmd_tequiv(a):
 def cmd_smoke(a):
 	d = read(a.dir)
 	assert d is not None, f"no data.dat in {a.dir}"
-	pred = mapped(d.U_am.to_numpy())
+	floor = next((float(l.split()[1]) for l in open(os.path.join(a.dir, "pars.txt"))
+		if l.split() and l.split()[0] == "map_ufloor"), None)
+	print(f"u_floor from pars.txt: {floor}")
+	pred = mapped(d.U_am.to_numpy(), u_floor=floor)
 	err = np.abs(d.U.to_numpy() - pred)
 	print(f"{len(d)} rows; U range {d.U.min():.4f}-{d.U.max():.4f} A, U_am {d.U_am.min():.1f}-{d.U_am.max():.1f}")
 	print(f"max |U - f(U_am)| = {err.max():.2e} A (median {np.median(err):.1e})")

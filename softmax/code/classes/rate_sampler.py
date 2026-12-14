@@ -576,12 +576,16 @@ class ExtendedProteinRateSampler():
 			f'{self.name}._setup(): invalid value for "energy_map" ({pars["energy_map"]}). Allowed values: "none", "logquad", "logrev".'
 		)
 		if pars["energy_map"] == "logrev":
-			# The direct fit turns over below U_am ~ 35: the floor must be above it.
+			# The direct fit turns over below U_am ~ 35, so the map clamps there whatever
+			# floor is asked for. Raise the recorded floor to match rather than refuse the
+			# run: the energy is still monotone, it just has a slightly wider flat bottom.
 			U_min, r_min = logrev_turnover(pars["map_a"], pars["map_b"], pars["map_c"])
-			assert pars["map_ufloor"] >= U_min, (
-				f'{self.name}._setup(): map_ufloor={pars["map_ufloor"]} is below the direct fit\'s '
-				f'turnover at U_am={U_min:.1f} (r={r_min:.3f} A), where it is not monotone. '
-				f'Pass --map-rfloor with r0 >= {r_min:.3f} A.')
+			assert pars["map_ufloor"] > 0., f'{self.name}._setup(): map_ufloor must be > 0, found {pars["map_ufloor"]}.'
+			if pars["map_ufloor"] < U_min:
+				print(f'# {self.name}: map_ufloor {pars["map_ufloor"]:g} is below the direct '
+					f'fit\'s turnover; using {U_min:.4f} (r = {r_min:.4f} A), where it stops '
+					f'being monotone.', flush=True)
+				pars["map_ufloor"] = U_min
 		if pars["energy_map"] == "logquad":
 			# Refuses a cap at or past the fit's maximum, where f would turn over.
 			logquad_cap(pars["map_a"], pars["map_b"], pars["map_c"], pars["map_rcap"])
