@@ -151,6 +151,57 @@ energy the sampler now uses. Dots are the ladder medians. The dashed line is the
 \end{figure}
 
 % ===========================================================================
+\subsection{Which direction the fit should go}
+
+Marco asked on 14 December why the curve is fitted as $\Uam(r)$ and inverted, rather than
+fitted as $r(\Uam)$ in the first place. The honest history is that the forward direction was
+inherited: the supervisor's proposal of 11 December was to \emph{``define an energy that is a
+function of the RMSD''}, equation~\eqref{eq:fit} answers that question, and when the energy was
+turned round to $U=f(\Uam)$ the fit was not refitted with it. Once the energy \emph{is} the
+predicted deviation, the quantity whose error matters is $r$, and least squares on
+$\ln \Uam$ does not minimise it. With scatter present the two directions are different curves:
+$\mathbb{E}[r\mid \Uam]\neq f^{-1}(\mathbb{E}[\Uam\mid r])$, and the difference goes the way of
+regression to the mean --- the inverted forward fit over-predicts $r$, which is exactly the sign
+of the bias the decode found in section~7.6.
+
+Fitting the same 14\,472 points the other way (\texttt{fit\_r\_of\_uam.py}) gives
+\begin{equation}
+	\ln r = p + q\,\ln \Uam + s\,(\ln \Uam)^2, \qquad
+	p = 0.1216,\; q = -0.4698,\; s = 0.0660 ,
+	\label{eq:reverse}
+\end{equation}
+and it is better in both places it can be checked.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+ & bias & mean $|e|$ & median ratio\\
+\midrule
+in sample (14\,472 points) & & & \\
+\quad forward, inverted (in use) & $+0.332$\,\aa & 0.668\,\aa & 1.028\\
+\quad reverse, direct & $-0.084$\,\aa & 0.460\,\aa & 1.014\\
+held out (800 production frames, measured decode) & & & \\
+\quad forward, inverted (in use) & $+0.550$\,\aa & 0.899\,\aa & 1.109\\
+\quad reverse, direct & $+0.290$\,\aa & 0.821\,\aa & 1.065\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+So Marco is right: the direct fit is the better one, it halves the bias on frames no fit has
+seen, and it explains where the one-sign over-prediction of section~7.6 comes from. It also
+needs \emph{no} upper guard in the sampled range --- equation~\eqref{eq:reverse} is monotone
+increasing for $\Uam>35$, where the forward fit's inverse ends at $r=33$\,\aa\ and has to be
+continued linearly --- though it turns over below $\Uam=35$, which the tolerance floor
+($u_{\text{floor}}=838$ at $r_0=1$\,\aa) is far above.
+
+\emph{What it does not change.} $f$ is still monotone, so no ranking moves. The remaining
+difference is 0.26\,\aa\ of bias inside a fit whose typical scatter is a factor of 1.48, and the
+production results that matter --- the cusp, the floor, the four equilibria, where the fold
+breaks --- are properties of reading an energy as a distance at all, not of which direction the
+quadratic was fitted. The recommendation is therefore to adopt equation~\eqref{eq:reverse} for
+the next production run rather than to re-run the sweep that already exists, and to say so
+plainly when the existing numbers are quoted.
+
 \section{Temperatures become \aa ngstr\"oms}
 
 A mapped chain at temperature $\Tf$, sitting near a state of energy $\Uam$, weights moves by
