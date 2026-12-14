@@ -95,7 +95,7 @@ launch() {  # out T moves seed start(reference|file) log_step [extra run_nsites 
 	if [ "${now_free:-0}" -lt "$NEED_MIB" ]; then
 		echo "  SKIP $out: only ${now_free} MiB free, something else is on the card."; return 1
 	fi
-	teq=$(python -u logquad_sweep.py tequiv "$T" | awk '{print $2}')
+	teq=$(python -u logquad_sweep.py --map "$MAPNAME" tequiv "$T" | awk '{print $2}')
 	echo "  launch T_f=$T (T_equiv $teq) start=$(basename "$start") -> $out ($flag seed $seed, at ${have:-0} of $moves) $(date +%H:%M)"
 	nohup python -u run_nsites.py --ref "$REF" --T "$T" --moves "$moves" --seed "$seed" \
 		--grad-mode one_pass --energy-map "$MAPNAME" --dt-T-equiv "$teq" \
