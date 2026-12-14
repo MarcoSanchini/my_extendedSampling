@@ -25,6 +25,12 @@
 # T_am 1000 read 3.5, a factor-30 stretch that was an artefact of the cap. The cold half is
 # within 15% of the old grid, so T_f 0.0018 is comparable with the 0.0019 pair already run.
 #
+# NO FLOOR by default (Marco chose this on 2026-12-14). The r-floor existed to escape the
+# cusp of the INVERTED fit, which had f' -> infinity at the reference; the direct fit has a
+# minimum with slope ZERO at U_am = 35.1 (r = 0.489 A), so the reference-started chain accepts
+# 0.635 of the 6156 single mutations at T_f = 0.0018 with no floor at all. PROD_RFLOOR is
+# therefore a deliberate tolerance now, not a fix; set it when that is what you want to study.
+#
 # Everything else is unchanged from astaroth_logquad.sh: --dt-T-equiv sets the proposal to the
 # one a U_am chain at the equivalent temperature would make, the per-directory guard skips a
 # chain something else is writing, the memory guard runs before EVERY launch, and a chain at
@@ -40,7 +46,7 @@ MAPNAME=logrev
 SMOKE_T=${SMOKE_T:-0.003}
 PROD_T=${PROD_T:-"0.0018 0.0057 0.146 0.206"}
 PROD_MOVES=${PROD_MOVES:-150000}
-PROD_RFLOOR=${PROD_RFLOOR:-1.0}        # tolerance in angstroms; 0 disables the floor
+PROD_RFLOOR=${PROD_RFLOOR:-0}          # tolerance in angstroms; 0 = none, the default here
 PROD_DIR=pten1d5r_study/logrev
 DO_0=${DO_0:-1}
 DO_A=${DO_A:-1}
