@@ -288,9 +288,52 @@ slope is 10$\times$ the curve's, and $\Tf^{*}$ inherits that. Under the direct f
 unfolding transition is \emph{compressed} into $\Tf \approx 0.15$--$0.30$.}
 \end{table}
 
-\paragraph{The temperature also has units now.} $\Tf$ is measured in \aa ngstr\"oms, and at
-equilibrium it is the slack the chain is allowed beyond the tolerance: the ensemble sits where
-$g'(\Uam) = \Tf\, S'(\Uam)$, which is section~\ref{sec:response}.
+\subsection{Why the temperature is a length, and what length it is}
+\label{sec:slack}
+
+$\Tf$ has the units of $U$, and $U$ is now \aa ngstr\"oms. That is forced, not chosen: the
+Metropolis weight is $\exp(-\Delta U/\Tf)$ and an exponent has to be a pure number, so the
+moment the energy is a predicted deviation the temperature is a distance as well. There is no
+separate choice of units left to make, and $T_{am}$ was never dimensionless either --- it was
+in units of $\Uam$, which are squared differences of log attention, and
+nobody could say what one of them was.
+
+Being a length, $\Tf$ can be read off two ways.
+
+\paragraph{Locally: the distance that costs one $e$-fold.} A state whose predicted deviation is
+$\Tf$ \aa ngstr\"oms further out is $e$ times less probable. At $\Tf = 0.0018$\,\aa\ that is
+brutal --- two thousandths of an \aa ngstr\"om --- and it is why the energy alone would pin the
+chain at the tightest structure it can reach. Nothing in the ensemble sits far out because the
+energy allows it; it sits there because there are vastly more sequences there.
+
+\paragraph{At equilibrium: the price of an \aa ngstr\"om of slack.} Write the free energy in the
+coordinate the energy now speaks in, $F(r) = r/\Tf - S(r)$, with $S(r)$ the log number of
+sequences whose decode lands at deviation $r$. Minimising gives
+\begin{equation}
+	S'(r^{*}) \;=\; 1/\Tf ,
+	\label{eq:slack}
+\end{equation}
+so \emph{$\Tf$ is the reciprocal of the sequence entropy bought per \aa ngstr\"om of extra
+deviation}, evaluated where the chain settles. The ensemble sits at the deviation where one
+more \aa ngstr\"om of structural slack is worth exactly $1/\Tf$ nats of sequence freedom, and no
+further. On the grid now running that reads: 556 nats per \aa ngstr\"om at $\Tf = 0.0018$, 175
+at $0.0057$, 6.8 at $0.146$, 4.9 at $0.206$. The exchange rate collapses by two orders of
+magnitude across the sweep, which is the same statement as the fold breaking: once the structure
+is gone, another \aa ngstr\"om of deviation costs almost nothing in sequence terms.
+
+\paragraph{Slack beyond \emph{what}.} If a tolerance floor $r_0$ is set, the energy is flat
+below it and equation~\eqref{eq:slack} applies to the shell above: $r_0$ fixes where the cost
+starts and $\Tf$ fixes how far past it the ensemble settles. With no floor --- the default here
+--- the role of $r_0$ is played by the fit's own minimum, $r = 0.489$\,\aa\ at $\Uam = 35.1$,
+where $g$ is flat for the same reason. Either way the two parameters are doing different jobs:
+$r_0$ is the deviation the energy declines to resolve, $\Tf$ the slack it grants beyond that.
+
+Two things the units do \emph{not} buy. The slack is not proportional to $\Tf$, because
+$S'(r)$ is itself a steeply falling function: $\Tf$ rises by a factor 3.2 from the first grid
+point to the second and the mean deviation only by 1.8. And $\Tf$ is not the width of the
+ensemble. The width is set by the curvature of $F$ at its minimum, $\sqrt{\Tf/F''}$, which is
+much larger: the cold pair's measured spread is 0.026--0.038\,\aa\ around a mean of 1.0, some
+fifteen times $\Tf$ itself.
 
 % ===========================================================================
 \section{A monotone map is not a change of temperature}
@@ -499,10 +542,49 @@ No tolerance floor.
 % ===========================================================================
 \section{Results}
 
-\pending{the smoke test}{\texttt{logquad\_sweep.py --map logrev smoke
-pten1d5r\_study/logrev\_smoke/T0.003}: $\max|U - g(\Uam)|$ over every logged row, the
-acceptance against the $\Uam$ ladder's at the equivalent temperature, and the cost per move
-against 0.112 s for $\Uam$ alone.}
+\subsection{The smoke test}
+
+Passed on the first row of the run: over all 401 logged moves the largest discrepancy between
+the logged $U$ and $g(\Uam)$ recomputed from the sequence is $1.3\times10^{-7}$\,\aa\ (median
+$3.2\times10^{-8}$), so the sampler is evaluating exactly the function in
+equation~\eqref{eq:fit}. The map again costs nothing: 0.116\,s per move against 0.112 for a
+$\Uam$ chain alone.
+
+Its acceptance, 0.075, is \emph{not} the ladder's 0.212 at the nominal $T_{am} = 7.7$, and that
+is the dictionary behaving as advertised rather than a fault. Four hundred moves do not reach
+any ensemble: the chain is still at $\Uam \approx 140$, where the local equivalent temperature
+is $\Tf/g'(\Uam) = 4.1$, not 7.7, and the ladder's acceptance at $T_{am} = 4$ is 0.125. The
+production chains, which do reach their ensembles, match the ladder directly --- see below.
+
+\subsection{First reading of the cold pair, at 69\,000 of 150\,000 moves}
+
+The $\Tf = 0.0018$ pair is the one the inverted fit could not sample at all, and it is the one
+already on disk. Read at 69\,000 moves, with no tolerance floor:
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+start & moves & acceptance & $\langle U\rangle$ (\aa) & $\langle\Uam\rangle$ & $\langle Hd\rangle$\\
+\midrule
+reference ($U_0 = 0.489$\,\aa) & 68\,500 & 0.124 & 1.015 & 956 & 161\\
+homologue ($U_0 = 2.716$\,\aa) & 69\,000 & 0.126 & 1.111 & 1124 & 179\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Three things to note, none of which waits for the run to finish. The reference-started chain
+\emph{moves}, at acceptance 0.124 against the ladder's 0.125 at the equivalent $T_{am} = 3.46$,
+with no floor --- under the inverted fit the same chain accepted exactly zero moves in 5000 and
+needed a 1\,\aa\ floor to move at all. Both chains are converging on the same place from
+opposite sides, 2.716 and 0.489\,\aa\ down and up to 1.111 and 1.015. And the prediction of
+section~\ref{sec:response} was $\langle\Uam\rangle = 925$, $\langle U\rangle = 0.99$\,\aa:
+the reference chain is at 956 and 1.015, within 3\%, with the homologue chain still descending.
+
+The pair is not yet equilibrated by the project's rule and should not be quoted as such:
+$z = -4.7$, $\hat{R} = 1.90$, and the reference chain's own Geweke statistic is $-8.2$, i.e.\
+still drifting upward at 69\,000 moves of 150\,000. $\tau_U$ is 2900--5200, so the chains have
+seen 7--10 autocorrelation times; the inverted sweep's cold pair needed 469\,000 moves to close.
 
 \pending{the four production pairs}{\texttt{logquad\_sweep.py --map logrev verdict
 pten1d5r\_study/logrev}: per temperature the plateau of each chain, $\tau_U$,
