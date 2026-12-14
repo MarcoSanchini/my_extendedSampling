@@ -69,7 +69,10 @@ $\Tf=0.018$ both starts agree and the dictionary is accurate to a few per cent, 
 colder temperature the reference-started chain accepted \emph{exactly zero} moves in 5000 and
 its homologue partner never came in. The cause is a cusp --- reading an energy as a distance
 gives $f'\to\infty$ at the minimum, where the reference sits --- and the fix, a floor in
-\aa ngstr\"oms that turns the tolerance into the control parameter, is section~7.3.
+\aa ngstr\"oms that turns the tolerance into the control parameter, is section~7.3. With that
+floor at $r_0=1$\,\aa\ all four production temperatures reach equilibrium from both starts
+(section~7.4), and a decode of 800 of their frames confirms that the predicted deviation is the
+real one to 0.03--0.09\,\aa\ in the folded regime (section~7.6).
 \end{abstract}
 
 \tableofcontents
@@ -473,8 +476,9 @@ a property of the idea and not of this particular fit.
 
 \paragraph{What it costs us.} The dictionary's cold entries describe where a chain would sit
 \emph{if} it were there; they do not describe what a chain started at the reference does, which
-is nothing. Under this energy as it stands there is no cold regime and no cold two-start
-equilibrium test, and the usable range begins at $\Tf\approx0.018$, which is $T_{am}\approx64$.
+is nothing. Without a floor there is no cold regime and no cold two-start equilibrium test, and
+the usable range begins at $\Tf\approx0.018$, which is $T_{am}\approx64$. Section~7.3 removes
+that limit.
 
 \subsection{The floor, and the runaway test}
 
@@ -560,19 +564,18 @@ is a chain sitting still at $\Tf=0.0025$, and neither does.
 
 \subsection{Production and equilibrium}
 \textbf{Result} (\texttt{pten1d5r\_study/logquad}, four temperatures $\times$ two starts
-$\times$ 150\,000 moves with $r_0=1$\,\aa, 0.147 s/move; $\Tf=0.35$ read at 114\,000 and still
-running). \emph{Three of the four pass; the cold point agrees in sequence space but keeps a
-4\% residual in $\langle U\rangle$.}
+$\times$ 150\,000 moves with $r_0=1$\,\aa, 0.147 s/move, the cold pair extended to 469\,000).
+\emph{All four temperatures pass.}
 
 \begin{center}
 \begin{tabular}{lrrrrrl}
 \toprule
 $\Tf$ & $T_{am}\!\sim$ & $\langle U\rangle_{\text{ref}}$ & $\langle U\rangle_{\text{hom}}$ & $z$ & $\hat{R}$ & verdict\\
 \midrule
-0.0019 & 3.5 & 1.068 & 1.112 & $-3.3$ & 1.261 & $\langle U\rangle$ differs by 3.3 s.e.\\
+0.0019 & 3.5 & 1.084 & 1.096 & $-0.3$ & 1.001 & PASS (at 469\,000 moves)\\
 0.0052 & 16  & 1.834 & 1.819 & $+1.2$ & 1.018 & PASS\\
 0.19   & 506 & 8.328 & 7.951 & $+1.8$ & 1.030 & PASS\\
-0.35   & 697 & 11.013 & 11.355 & $-1.1$ & 1.016 & PASS\\
+0.35   & 697 & 10.998 & 11.302 & $-1.2$ & 1.012 & PASS\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -583,7 +586,9 @@ at 0.0052, and crosses 8\,\aa\ at 0.19 on its way to 11\,\aa\ at 0.35. The fold 
 breaks between the last two, where it was predicted to, and the two hot points are the first
 mapped temperatures at which both starts agree on an unfolded ensemble.
 
-\textbf{The cold point.} The gap is 0.044\,\aa\ out of 1.09 and it is stable, not a transient:
+\textbf{The cold point took 469\,000 moves, and the basin test said in advance that it would
+get there.} At 150\,000 moves it was the one failure of the table: $\langle U\rangle$ 1.068
+against 1.112, $z=-3.3$, $\hat{R}=1.261$. The gap was 0.044\,\aa\ out of 1.09 and it was stable, not a transient:
 on 12-block standard errors over moves $\ge$50\,000 / 75\,000 / 100\,000 it reads $z=-3.57$,
 $-3.90$, $-3.99$, with the homologue chain flat at 1.11 after its first sixth. But the two
 chains are in the \emph{same region of sequence space}: the basin test of
@@ -591,10 +596,15 @@ chains are in the \emph{same region of sequence space}: the basin test of
 101 frames from each chain past move 50\,000 --- gives a cross median of 206 against a within
 median of 200 with a within spread of 24.9, an excess of \textbf{+0.24 s.d.}, inside the
 $+0.07$ to $+0.22$ band of every temperature that passes on the $\Uam$ ladder and far from the
-$+3.34$ of its positive control. That is the $T_{am}=2$ situation of the $\Uam$ ladder exactly:
+$+3.34$ of its positive control. That read as the $T_{am}=2$ situation of the $\Uam$ ladder exactly ---
 a higher-energy shell of one region, i.e.\ slow mixing, which there took 768\,000 moves to
-close. The cheapest fix is length, not a new energy, and $\tau_U\simeq8900$ here means
-150\,000 moves is only 17 correlation times.
+close --- and the prescription was length rather than a new energy, since $\tau_U\simeq8900$
+makes 150\,000 moves only 17 correlation times. Extended to 469\,000 the pair reads
+$\langle U\rangle$ 1.084 against 1.096, $z=-0.3$, $\hat{R}=1.001$, and over the new moves alone
+(past 150\,000) the two have crossed: 1.092 from the reference start against 1.080 from the
+homologue. So it was mixing, and the basin test called it correctly against both $z$ and
+$\hat{R}$. That is now twice on this project that the sequence-space test has been right where
+the energy test was misleading; it is worth running every time the two starts disagree.
 
 \subsection{The typicality test, in \aa ngstr\"oms}
 
@@ -632,9 +642,51 @@ and the question is then whether the ensemble at that tolerance stays at their H
 or overshoots it as the $\Tf=0.0052$ ensemble does. That is one more pair of chains, not a new
 energy.
 
-\pending{the fold itself}{Decoded RMSD and pLDDT of frames from each passing temperature, which
-needs a GPU \texttt{score} pass: whether $\langle U\rangle$ --- a \emph{predicted} deviation ---
-is the deviation ESM3 actually decodes, at 1\,\aa, 1.8\,\aa\ and 8\,\aa.}
+\subsection{Is the predicted deviation the real one?}
+
+Everything above is internal to the energy: $U$ is what the 2026-12-11 fit \emph{predicts} the
+decoded deviation would be, and a chain that samples it is sampling a prediction. The test is a
+decode. 800 frames --- 100 from the last fifth of each of the eight production chains,
+\texttt{energy\_rmsd/logquad\_frames.tsv} --- were scored on the GPU
+(\texttt{logquad\_scores.csv}, \texttt{energy\_vs\_rmsd.py score --recheck-am 200}).
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+chain & $U$ predicted & decoded $r$ & bias & $r$ to crystal & TM & pLDDT\\
+\midrule
+$\Tf=0.0019$ ref & 1.07 & 0.98 & $+0.09$ & 2.06 & 0.93 & 86.6\\
+\phantom{$\Tf=0.0019$} hom & 1.11 & 1.07 & $+0.03$ & 2.04 & 0.94 & 86.9\\
+$\Tf=0.0052$ ref & 1.84 & 1.81 & $+0.03$ & 2.33 & 0.91 & 83.3\\
+\phantom{$\Tf=0.0052$} hom & 1.81 & 1.71 & $+0.09$ & 2.30 & 0.92 & 83.5\\
+$\Tf=0.19$ ref & 8.67 & 7.72 & $+0.95$ & 6.97 & 0.60 & 58.0\\
+\phantom{$\Tf=0.19$} hom & 7.89 & 6.76 & $+1.13$ & 6.24 & 0.63 & 59.9\\
+$\Tf=0.35$ ref & 9.89 & 8.97 & $+0.92$ & 8.16 & 0.54 & 56.1\\
+\phantom{$\Tf=0.35$} hom & 11.52 & 10.37 & $+1.15$ & 9.73 & 0.46 & 52.7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{It is.} In the folded regime the energy's prediction is right to 0.03--0.09\,\aa, and in
+the unfolded one it over-predicts by about 1\,\aa\ --- a median ratio of 1.11 over all 800
+frames, with a pooled Spearman of $+0.943$ against the decoded deviation. The bias has one sign
+everywhere, so the chain is conservative: it believes it is slightly further from the reference
+structure than it is. Within a single chain the rank correlation is only $+0.10$ to $+0.59$,
+which is the fit's own factor-1.48 scatter plus the decode noise, and is why $U$ is a usable
+ensemble coordinate rather than a per-sequence measurement.
+
+Three things follow. First, the tolerance is honest: at $r_0=1$\,\aa\ the chains sit 160--170
+substitutions from the reference and decode onto the crystal at 2.04--2.06\,\aa\ with pLDDT
+86.6--86.9, against the reference's own 1.975\,\aa\ and 88.8 --- they fold as well as it does.
+Second, the fold breaks where the mapped energy said it would: TM falls from 0.91--0.92 at
+$\Tf=0.0052$ to 0.60--0.63 at 0.19 and 0.46--0.54 at 0.35, matching the $\Uam$ ladder's
+$T=500$--700. Third, the map itself is exact in production: on the 200 cold frames whose $\Uam$
+was recomputed from the sequence, $f(\Uam)$ reproduces the logged $U$ to $10^{-4}$\,\aa.
+
+\pending{the 2\,\aa\ tolerance}{\texttt{pten1d5r\_study/logquad\_r2} (\texttt{DO\_C3=1} in
+\texttt{astaroth\_logquad\_c.sh}): the naturals' own energy is 2.0--2.3\,\aa, and at $r_0=1$\,\aa\
+the sampler reaches it only by $Hd\simeq250$. Does a 2\,\aa\ tolerance sit at their Hamming
+distance, or overshoot it the same way?}
 
 % ===========================================================================
 \section{Reproducing this}
