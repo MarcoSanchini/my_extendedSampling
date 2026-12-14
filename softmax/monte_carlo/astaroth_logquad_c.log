@@ -59,3 +59,33 @@ Saved -> energy_rmsd/logquad_scores.csv. Next: python -u energy_vs_rmsd.py analy
 ===== PART C2: cold pair T_f 0.0019 -> 500000 moves  20:06
   launch T_f=0.0019 (T_equiv 3.477) start=reference -> pten1d5r_study/logquad/T0.0019/ref (--resume seed 100, at 150000 of 500000) 20:06
   launch T_f=0.0019 (T_equiv 3.477) start=start_homolog.txt -> pten1d5r_study/logquad/T0.0019/hom (--resume seed 300, at 150000 of 500000) 20:06
+pten1d5r_study/logquad/T0.0019/hom: 62874 kept of 500000 moves (12.57%)  91.1 MB -> 4.8 MB from data.dat
+pten1d5r_study/logquad/T0.0019/ref: 62979 kept of 500000 moves (12.60%)  91.2 MB -> 4.8 MB from data.dat
+pten1d5r_study/logquad/T0.0052/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logquad/T0.0052/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logquad/T0.19/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logquad/T0.19/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logquad/T0.35/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logquad/T0.35/ref: data_acc.dat.gz is up to date
+
+===== verdict  10:23
+     T_f  T_am~ start   moves  plateau    past   tau_U  N_eff  Geweke    <U> A    s.e.  <U_am>   <Hd>    acc
+  0.0019   3.48   hom  500000    19900  480101   49524    9.7   +5.56    1.088   0.015    1017  165.5  0.125  U still drifting (Geweke z +5.6); 480101 moves past the plateau, 990485 wanted
+  0.0052     16   hom  150000     4200  145801    5354   27.2   +6.12    1.819   0.011    2925  248.5  0.295  U still drifting (Geweke z +6.1)
+    0.19    506   hom  150000     3200  146801    3050   48.1   -2.70    7.951   0.145   23311  294.8  0.585  U still drifting (Geweke z -2.7)
+    0.35    697   hom  150000     3900  146101    1669   87.5   -1.77   11.302   0.142   31029  299.2  0.554  plateau ok
+  0.0019   3.48   ref  500000     4500  495501   10657   46.5   -0.54    1.084   0.007    1008  166.8  0.126  plateau ok
+  0.0052     16   ref  150000     4500  145501    2338   62.2   -1.13    1.834   0.008    2973  250.4  0.292  plateau ok
+    0.19    506   ref  150000     9800  140201    3392   41.3   -2.03    8.328   0.147   24342  296.7  0.580  U still drifting (Geweke z -2.0)
+    0.35    697   ref  150000     2200  147801    3835   38.5   +0.93   10.998   0.219   30417  298.4  0.569  plateau ok
+
+     T_f   z<U>   R-hat       n  N_eff  verdict
+  0.0019   -0.3   1.001  480101    9.7  PASS
+  0.0052   +1.2   1.018  145501   27.2  PASS
+    0.19   +1.8   1.030  140201   41.3  PASS
+    0.35   -1.2   1.012  146101   38.1  PASS
+
+Same rule as the U_am ladder: PASS needs |z| < 2 on <U>_ref - <U>_hom (tau-corrected s.e.)
+AND R-hat < 1.05. Below N_eff ~ 50 R-hat's third digit is noise; z is the sharper test.
+
+== done 10:23; 909 min total

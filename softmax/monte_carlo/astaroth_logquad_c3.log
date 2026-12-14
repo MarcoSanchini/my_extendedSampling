@@ -1,0 +1,22 @@
+nohup: ignoring input
+== host
+astaroth
+Mon 14 Dec 09:34:25 CET 2026
+
+===== PART C2: cold pair T_f 0.0019 -> 500000 moves  09:34
+
+===== PART C3: r_0 = 2 A at T_f 0.0019, 150000 moves  09:34
+  waiting: 2 sampler(s) still running  09:34
+  waiting: 2 sampler(s) still running  09:39
+  waiting: 2 sampler(s) still running  09:44
+  waiting: 2 sampler(s) still running  09:49
+  waiting: 2 sampler(s) still running  09:54
+  waiting: 2 sampler(s) still running  09:59
+  waiting: 2 sampler(s) still running  10:04
+  waiting: 2 sampler(s) still running  10:09
+  waiting: 2 sampler(s) still running  10:14
+  waiting: 2 sampler(s) still running  10:19
+  SKIP pten1d5r_study/logquad/T0.0019/ref: already at 500000 moves, target 500000.
+  SKIP pten1d5r_study/logquad/T0.0019/hom: already at 500000 moves, target 500000.
+  launch T_f=0.0019 (T_equiv 3.477) start=reference -> pten1d5r_study/logquad_r2/T0.0019/ref ( seed 100, at 0 of 150000) 10:24
+  launch T_f=0.0019 (T_equiv 3.477) start=start_homolog.txt -> pten1d5r_study/logquad_r2/T0.0019/hom ( seed 300, at 0 of 150000) 10:24
