@@ -1,11 +1,12 @@
 """
-Figures for docs/logrev_energy.tex: the energy as the deviation fitted directly, r = g(U_am).
+Figures for docs/energy_in_angstroms.tex: the energy as the deviation fitted directly, r = g(U_am).
 
   cd softmax/monte_carlo && python -u plot_logrev_energy.py --hot pten1d5r_study/hot/scores_1dec.csv
 
-CPU only; reuses the scored frames. Five figures into docs/figures/:
+CPU only; reuses the scored frames. Six figures into docs/figures/:
 
   logrev_fit          the five candidate forms over the data, and their error in angstroms
+  logrev_predicted    predicted against measured r, and the residual, per frame
   logrev_map          g(U_am) against the inverted forward fit f(U_am): the cusp and the cap
   logrev_response     T_f*(U) for both directions, with the exact stability exponent
   logrev_freeenergy   F(U) = g(U)/T_f - S(U) for both: two minima against one
@@ -140,6 +141,72 @@ def fig_fit(a, s, nat, rnd):
 	for z in ax:
 		z.grid(alpha=0.25, lw=0.5)
 	save(fig, "logrev_fit")
+
+
+def fig_predicted(a, s, nat, rnd):
+	"""The direct-fit replacement for f_of_uam.png: predicted deviation against the measured
+	one, per frame, and the residual. The inverted fit's version of this plot is the one that
+	hid its bias -- on a log-log axis spanning two decades a factor 1.1 is invisible, so the
+	residual panel, in angstroms against the measured r, is the one that decides."""
+	d = R.training_set(a)
+	U, r = d.U_am.to_numpy(), d.rmsd_ref.to_numpy()
+	par = R.fit("logquad", U, r)[0]
+	lim = (0.25, 33.0)
+	fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.6))
+
+	for df, col, lab, kw in (
+			(s, None, f"sampled frames (n={len(s)})", {}),
+			(nat, WARM, f"natural homologues (n={len(nat)})",
+				{"facecolors": "none", "linewidths": 0.6, "s": 11}),
+			(rnd, GREY, f"random mutants, held out (n={len(rnd)})",
+				{"alpha": 0.5, "linewidths": 0, "s": 6})):
+		if not len(df):
+			continue
+		pr = R.GFORMS["logquad"][0](df.U_am.to_numpy(), *par)
+		if col is None:
+			sc = ax[0].scatter(df.rmsd_ref, pr, c=np.log10(df["T"]), s=3, cmap="viridis",
+				alpha=0.3, linewidths=0, zorder=2)
+		else:
+			ax[0].scatter(df.rmsd_ref, pr, color=col, edgecolors=col, zorder=4, label=lab, **kw)
+	ax[0].scatter([], [], color="#4c7fa8", s=12, linewidths=0, label=f"sampled frames (n={len(s)})")
+	ax[0].plot(lim, lim, color=INK, lw=1.3, ls="--", zorder=5, label="$y = x$")
+	ax[0].set_xscale("log"); ax[0].set_yscale("log"); ax[0].set_xlim(*lim); ax[0].set_ylim(*lim)
+	ax[0].set_aspect("equal")
+	ax[0].set_xlabel("measured $r$: RMSD of the decode to the reference decode (Å)")
+	ax[0].set_ylabel("predicted $g(U_{am})$ (Å)")
+	ax[0].set_title("The energy against what it predicts\n"
+		f"direct fit, {len(d)} fitted points; randoms never fitted", fontsize=10)
+	ax[0].legend(fontsize=7.5, loc="upper left", framealpha=0.9)
+	cb = fig.colorbar(sc, ax=ax[0], pad=0.02); cb.set_label("$\\log_{10} T$", fontsize=8)
+	cb.ax.tick_params(labelsize=7)
+
+	for df, col, lab, kw in (
+			(s, COOL, "sampled frames", {"alpha": 0.25, "linewidths": 0, "s": 3}),
+			(nat, WARM, "natural homologues",
+				{"facecolors": "none", "linewidths": 0.6, "s": 11})):
+		if not len(df):
+			continue
+		m = df.rmsd_ref.to_numpy()
+		pr = R.GFORMS["logquad"][0](df.U_am.to_numpy(), *par)
+		ax[1].scatter(m, pr - m, color=col, edgecolors=col, zorder=3, label=lab, **kw)
+	edges = np.array([0.29, 0.8, 1.5, 2.5, 4, 7, 12, 30])
+	mid = np.sqrt(edges[:-1] * edges[1:])
+	pr_all = R.GFORMS["logquad"][0](U, *par)
+	inv_all = R.invert_forward(U)
+	for vals, col, mk, lab in ((pr_all, INK, "o", "direct fit, median per band"),
+			(inv_all, PLUM, "d", "inverted forward fit, median per band")):
+		y = [np.median(vals[m] - r[m]) if (m := (r >= lo) & (r < hi)).any() else np.nan
+			for lo, hi in zip(edges[:-1], edges[1:])]
+		ax[1].plot(mid, y, mk + "-", color=col, lw=1.8, ms=5, zorder=6, label=lab)
+	ax[1].axhline(0.0, color=INK, lw=1.0, ls="--", zorder=5)
+	ax[1].set_xscale("log"); ax[1].set_xlim(*lim); ax[1].set_ylim(-6.5, 7.5)
+	ax[1].set_xlabel("measured $r$ (Å)")
+	ax[1].set_ylabel("predicted $-$ measured (Å)")
+	ax[1].set_title("The residual, in ångströms: where the bias lives", fontsize=10)
+	ax[1].legend(fontsize=8, loc="upper left")
+	for z in ax:
+		z.grid(alpha=0.25, lw=0.5)
+	save(fig, "logrev_predicted")
 
 
 def fig_map(a):
@@ -315,6 +382,8 @@ def main():
 	want = set(a.only) if a.only else None
 	if want is None or "fit" in want:
 		fig_fit(a, s, nat, rnd)
+	if want is None or "predicted" in want:
+		fig_predicted(a, s, nat, rnd)
 	if want is None or "map" in want:
 		fig_map(a)
 	if want is None or "response" in want:

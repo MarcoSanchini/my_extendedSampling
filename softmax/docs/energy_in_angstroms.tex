@@ -77,6 +77,47 @@ section 9 is where the re-run lands; appendix A keeps what the inverted version 
 % ===========================================================================
 \section{What the sampler now computes}
 
+\subsection*{Notation}
+
+\begin{center}
+\small
+\begin{tabular}{llp{0.56\textwidth}}
+\toprule
+symbol & units & what it is\\
+\midrule
+$\Uam$ & --- & the attention energy, $\sum_{i<j}\left[\log A_{ij}(\text{seq}) - \log
+A_{ij}(\text{ref})\right]^2$ over ESM3's symmetrised final-layer attention map. Zero at the
+reference by construction, and the quantity every chain before 12 December sampled.\\
+$r$ & \aa & \textbf{the structural deviation}: the C$\alpha$ RMSD, after superposition, between
+the ESM3 decode of the sequence and the ESM3 decode of the \emph{reference sequence}
+(\texttt{rmsd\_ref} in the scored files). Reference to reference is 0 by definition; repeated
+decodes of one sequence differ by 0.05--0.17\,\aa, which is this coordinate's noise floor.\\
+$r_{\text{xtal}}$ & \aa & the same RMSD taken against the 1D5R crystal instead. Not used as
+the fit target: the reference's own decode already sits 1.98\,\aa\ from the crystal, so
+$r_{\text{xtal}}$ is floored there and has almost no range over the folded ensemble.\\
+$U = g(\Uam)$ & \aa & the sampled energy: the value of $r$ the fit predicts from $\Uam$.
+Logged in \texttt{data.dat}'s \texttt{U} column; $\Uam$ keeps its own column beside it.\\
+$\Tf$ & \aa & the temperature of a mapped chain, in the same units as $U$
+(section~\ref{sec:slack}).\\
+$T_{am}$ & --- & the temperature of a $\Uam$ chain: the ladder $T = 1 \ldots 1000$ that every
+earlier result in the project is indexed by.\\
+$r_0$, $u_{\text{floor}}$ & \aa, --- & the tolerance: the deviation below which the energy is
+declared flat, and the $\Uam$ that corresponds to it, $g(u_{\text{floor}}) = r_0$.\\
+$Hd$ & --- & Hamming distance from the reference sequence, out of 324 residues.\\
+$z$, $\hat{R}$, $\tau_U$, $N_{\text{eff}}$ & --- & the equilibrium statistics: the
+$\tau$-corrected gap between the two starts' $\langle U\rangle$ in standard errors, the
+Gelman--Rubin ratio, the integrated autocorrelation time of $U$ in moves, and the effective
+sample size.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Throughout, ``the fit'' is a relation between $\Uam$ and $r$ measured on 14\,472 frames whose
+structures were actually decoded; ``the map'' is that relation used as the energy.
+
+\subsection*{The energy}
+
 The energy is
 \begin{equation}
 	U \;=\; \lambda_{am}\, E(\Uam), \qquad
@@ -194,6 +235,23 @@ they came from, with the homologues (orange) and the held-out random mutants (gr
 of the five candidate curves plus the inverted fit. \textbf{Right:} the error in \aa ngstr\"oms
 by band of measured $r$ --- the quantity the sampler actually pays for.}
 \label{fig:fit}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logrev_predicted.png}
+\caption{The same data read as a prediction. \textbf{Left:} what the energy says, $g(\Uam)$,
+against the deviation actually decoded, with the line $y=x$. The flat shelf at 0.489\,\aa\ is
+the fit's own minimum, below which $g$ does not resolve anything. The held-out random mutants
+(grey) lie on the relation too, which the inverted fit's version of this plot did not show:
+it read their median deviation at 4.0 times the measured value, against 0.995 here.
+\textbf{Right:} the residual in \aa ngstr\"oms against measured $r$, with the median per band
+for both directions. The two agree below 5\,\aa; above it the inverted fit runs away upward
+(+1.3\,\aa\ at 7--12, +6.2 at 12--30) while the direct fit turns down ($-2.9$ at 12--30).
+Both are extrapolations as far as the sampler is concerned --- the production grid tops out
+near 10\,\aa\ --- but the inverted fit's excursion falls exactly where the fold breaks, which
+is why the hot half of the dictionary moved.}
+\label{fig:predicted}
 \end{figure}
 
 % ===========================================================================
@@ -617,10 +675,56 @@ that tests the obvious response is one pair of chains at a tolerance of $r_0 \ap
 the naturals' own reading: does that ensemble sit at their Hamming distance, or overshoot it
 the way the $\Tf=0.0057$ one does?
 
-\pending{the 2\,\aa\ tolerance}{\texttt{pten1d5r\_study/logrev\_r2}, two chains at
-$\Tf$ matched to $r_0 = 2$\,\aa\ ($u_{\text{floor}} = 3559$ under
-equation~\eqref{eq:fit}): the ensemble's Hamming distance against the naturals' 154--175, and
-their percentile inside it.}
+\subsection{It ran, and the answer is: it overshoots}
+
+\texttt{pten1d5r\_study/logrev\_r2}, two chains at $\Tf = 0.0018$ with $r_0 = 2$\,\aa\
+($u_{\text{floor}} = 3558.9$ through equation~\eqref{eq:fit}), 150\,000 moves each, 15 December.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+start & acceptance & $\langle U\rangle$ (\aa) & $\langle\Uam\rangle$ & $\langle Hd\rangle$\\
+\midrule
+reference & 0.326 & 2.001 & 3543 & 258.3\\
+homologue & 0.333 & 2.001 & 3543 & 257.8\\
+\midrule
+\multicolumn{5}{l}{$z = +1.3$, \quad $\hat{R} = 1.000$, \quad $N_{\text{eff}} = 6800$:
+\textbf{PASS}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two starts agree to three decimal places and the pair passes the equilibrium rule
+outright. That is less impressive than it looks: at this tolerance both chains live
+\emph{on} the floor --- $\langle\Uam\rangle = 3543$ against a floor at 3558.9 --- where the
+energy is flat by construction, so $U$ has nothing to fluctuate about ($\tau_U = 20$ moves,
+$N_{\text{eff}} = 6800$) and agreement in $U$ is nearly automatic. The informative coordinate
+is the sequence one, and there the result is unambiguous:
+
+\begin{quote}
+With the tolerance set at the naturals' own energy, 2\,\aa, the ensemble sits at Hamming
+distance 258, not at their 154--175.
+\end{quote}
+
+So the typicality gap is not an artefact of reading the energy too tightly. Raising the
+tolerance to exactly where the naturals sit does not bring the ensemble to them; it lets the
+chain run another eighty substitutions further out and stop only when the 2\,\aa\ wall stops
+it. Entropy presses the chain against the wall from below --- there are overwhelmingly more
+sequences at larger $\Uam$ --- so the ensemble is, as designed, close to uniform over
+everything the energy declines to distinguish at 2\,\aa, and that set reaches $Hd$ 258 of 324.
+The naturals are a hundred substitutions short of it.
+
+This is the same overshoot the $\Tf = 0.0057$ chains showed (\aa ngstr\"om for \aa ngstr\"om:
+1.8\,\aa\ at $Hd$ 250), reached by the other route, and it says the missing ingredient is not
+a scale. Nothing in $\Uam$ --- which is a squared distance from one sequence, and nearly
+additive over sites in the folded regime --- holds a chain at $Hd$ 175 while allowing 2\,\aa\
+of structural slack. A term that could is one with no reference anchor: the pseudo-likelihood
+or a Potts coupling, which charge for implausible combinations rather than for distance.
+
+\paragraph{What it does \emph{not} say.} The chains at this tolerance still fold --- that is
+what a 2\,\aa\ predicted deviation means, and the inverted sweep's decode pass confirmed the
+prediction to 0.03--0.09\,\aa\ in this range. The energy is not wrong about structure at $Hd$
+258; it is silent about everything else, and evolution is not.
 
 % ===========================================================================
 \section{What to say}
@@ -664,10 +768,13 @@ give the same $dt$ precisely when $\Tf$ is taken from the dictionary --- the two
 at $g' = \Tf/T_{am}$. \emph{Caveat:} that is a prediction; the check is the measured
 acceptance, section~\ref{sec:dt}.
 
-\paragraph{8. The typicality test is still failed, and it now names its own experiment.} The
+\paragraph{8. The typicality test is still failed, and a wider tolerance does not fix it.} The
 naturals read 2.0--2.3\,\aa\ where the ensemble at their Hamming distance reads 1.07, and the
-sampler reaches their energy only at Hamming distance 250. One pair of chains at a 2\,\aa\
-tolerance decides whether a wider tolerance closes the gap or overshoots it.
+sampler reaches their energy only at Hamming distance 250. The obvious response --- set the
+tolerance to their own 2\,\aa\ --- was run on 15 December and overshoots: the ensemble sits at
+$Hd$ 258, a hundred substitutions past them, and both starts agree on it
+(section~\ref{sec:typicality}). So the gap is not a question of scale, and the term that is
+missing is one with no reference anchor: pseudo-likelihood, or a Potts coupling.
 
 % ===========================================================================
 \appendix
