@@ -142,3 +142,98 @@ def map_U_am_logquad(U_am, a=LOGQUAD_DEFAULT[0], b=LOGQUAD_DEFAULT[1], c=LOGQUAD
 	r_in = torch.exp((-b + torch.sqrt(disc))/(2.*c))
 	r_out = r_cap + slope*(U - U_cap)
 	return torch.where(below, r_in, r_out)
+
+
+# --------------------------------------------------------------------------- #
+# A BANK OF ALTERNATIVE PAIR ENERGIES (2026-12-15)                             #
+#                                                                              #
+# The decomposition of 2026-12-15 showed that U_am is almost blind to the      #
+# contact map: contacting pairs are 1.73% of the map and carry 0.9-2.1% of the #
+# energy, and the per-pair contribution is a cross-hatch of bright rows at the #
+# substituted positions. The supervisor's reading of the same figures is that  #
+# U_am accumulates small, structurally uninformative differences over 52k      #
+# pairs, and his proposal is to replace the squared difference of logarithms   #
+# with a generalised sigmoid of A itself. These are the candidates, all        #
+# differentiable in the attention map and so in sequence_probs.                #
+#                                                                              #
+# CONVENTION: every pairwise form sums torch.triu(..., 0), exactly as          #
+# compute_U_am does, so the numbers are directly comparable.                   #
+# --------------------------------------------------------------------------- #
+
+def compute_U_sigmoid(am, x0=0.01, a=0.002):
+	"""The supervisor's form: U = sum_ij sigma((A_ij - x0)/a). NO REFERENCE.
+
+	A soft count of the attention entries above x0. Two things follow from the
+	definition and are worth knowing before fitting it:
+	  - the rows of A are normalised (measured: row sums 0.989 +- 0.134, total
+	    mass 320.4 of L = 324), so the total is fixed and this measures how
+	    CONCENTRATED the map is, not how much attention there is;
+	  - it depends on the map only through the HISTOGRAM of its entries, so any
+	    two maps with the same histogram have the same energy whatever the
+	    structure. That degeneracy is the price of dropping the reference.
+	It is reference-free, which is the property U_am lacks and the reason the
+	natural homologues cannot be typical of U_am's ensemble.
+	"""
+	return torch.triu(torch.sigmoid((am - x0) / a)).sum()
+
+
+def compute_U_sigmoid_ref(am, ref_am, x0=0.01, a=0.002, power=2.0):
+	"""The same sigmoid read as a SOFT CONTACT MAP, against the reference:
+
+	    U = sum_ij | sigma((A_ij - x0)/a) - sigma((A_ij^ref - x0)/a) |^power
+
+	sigma(.) is a differentiable stand-in for "this pair is in contact", so this
+	is the contact-map difference the sampler could never use (a decode is
+	stochastic and non-differentiable) computed from the attention instead. It
+	keeps the reference anchor but weights the pairs the threshold selects,
+	rather than the near-zero entries a squared log difference amplifies.
+	"""
+	d = torch.sigmoid((am - x0) / a) - torch.sigmoid((ref_am - x0) / a)
+	return torch.triu(d.abs() ** power).sum()
+
+
+def compute_U_sqdiff(am, ref_am):
+	"""U = sum_ij (A_ij - A_ij^ref)^2: the same quadratic form as U_am but in A
+	rather than log A. The log is what hands the near-zero entries their weight
+	(a factor of two on an entry of 1e-4 costs as much as a factor of two on one
+	of 0.1), and this is the control that isolates it."""
+	return torch.triu((am - ref_am) ** 2.).sum()
+
+
+def compute_U_rowkl(am, ref_am, eps=1.0e-12):
+	"""Row-wise KL divergence, sum_i KL(A_i^ref || A_i), renormalised per row.
+
+	The rows of A are probability distributions, so the natural distance between
+	two maps is a divergence between rows, which weights the entries that carry
+	probability. A squared difference of logarithms does the opposite. Not
+	symmetric in i,j, so this one is NOT triangular: it sums over full rows.
+	"""
+	p = ref_am / ref_am.sum(dim=-1, keepdim=True).clamp_min(eps)
+	q = am / am.sum(dim=-1, keepdim=True).clamp_min(eps)
+	return (p * (torch.log(p + eps) - torch.log(q + eps))).sum()
+
+
+def compute_U_masked(am, ref_am, mask):
+	"""U_am restricted to a set of pairs, e.g. the reference's contacting ones.
+	mask is a boolean LxL tensor; it is triangularised here."""
+	d = (torch.log(am) - torch.log(ref_am)) ** 2.
+	return torch.triu(d * mask.to(d.dtype)).sum()
+
+
+def compute_U_pll(sequence_logits, tokens):
+	"""Negative one-pass pseudo-log-likelihood, U = -sum_i log p(a_i | s).
+
+	ESM3 scores every position in one forward pass conditioned on the whole
+	sequence (the "wt-marginals" reading, not the L-mask-passes one), so this
+	costs no more than the attention does and is differentiable in
+	sequence_probs. It has NO REFERENCE ANCHOR: it is low for any sequence the
+	model finds plausible, so its Boltzmann measure is not a single basin round
+	one sequence, which is the structural defect of U_am that no parameter
+	fixes. Use it as the second term, U = U_am + lambda * U_pll, or alone.
+
+	sequence_logits: [L, V] or [1, L, V], BOS/EOS already stripped.
+	tokens:          [L] integer amino-acid tokens of the sequence scored.
+	"""
+	lg = sequence_logits if sequence_logits.dim() == 2 else sequence_logits.squeeze(0)
+	return torch.nn.functional.cross_entropy(
+		lg.float(), tokens.to(lg.device).long(), reduction="sum")

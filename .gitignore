@@ -135,3 +135,6 @@ softmax/monte_carlo/pten_natural/raw/
 softmax/monte_carlo/pten_variants/allT/
 softmax/monte_carlo/pten1d5r_study/**/pilot_table.csv
 softmax/monte_carlo/pten1d5r_study/**/equilibrium_status.csv
+
+# Potts models: 100 MB of couplings, refitted in 14 s by `potts.py fit`
+softmax/monte_carlo/energy_rmsd/potts_*.npz
