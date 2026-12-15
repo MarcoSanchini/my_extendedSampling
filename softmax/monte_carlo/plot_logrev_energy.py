@@ -145,9 +145,9 @@ def fig_fit(a, s, nat, rnd):
 
 def fig_predicted(a, s, nat, rnd):
 	"""The direct-fit replacement for f_of_uam.png: predicted deviation against the measured
-	one, per frame, and the residual. The inverted fit's version of this plot is the one that
-	hid its bias -- on a log-log axis spanning two decades a factor 1.1 is invisible, so the
-	residual panel, in angstroms against the measured r, is the one that decides."""
+	one, per frame, and the residual g(U_am) - r. A log-log scatter spanning two decades hides
+	a factor 1.1, so the residual panel, in angstroms against the measured r, is the one that
+	decides."""
 	d = R.training_set(a)
 	U, r = d.U_am.to_numpy(), d.rmsd_ref.to_numpy()
 	par = R.fit("logquad", U, r)[0]
@@ -192,16 +192,13 @@ def fig_predicted(a, s, nat, rnd):
 	edges = np.array([0.29, 0.8, 1.5, 2.5, 4, 7, 12, 30])
 	mid = np.sqrt(edges[:-1] * edges[1:])
 	pr_all = R.GFORMS["logquad"][0](U, *par)
-	inv_all = R.invert_forward(U)
-	for vals, col, mk, lab in ((pr_all, INK, "o", "direct fit, median per band"),
-			(inv_all, PLUM, "d", "inverted forward fit, median per band")):
-		y = [np.median(vals[m] - r[m]) if (m := (r >= lo) & (r < hi)).any() else np.nan
-			for lo, hi in zip(edges[:-1], edges[1:])]
-		ax[1].plot(mid, y, mk + "-", color=col, lw=1.8, ms=5, zorder=6, label=lab)
+	y = [np.median(pr_all[m] - r[m]) if (m := (r >= lo) & (r < hi)).any() else np.nan
+		for lo, hi in zip(edges[:-1], edges[1:])]
+	ax[1].plot(mid, y, "o-", color=INK, lw=1.8, ms=5, zorder=6, label="median per band")
 	ax[1].axhline(0.0, color=INK, lw=1.0, ls="--", zorder=5)
-	ax[1].set_xscale("log"); ax[1].set_xlim(*lim); ax[1].set_ylim(-6.5, 7.5)
+	ax[1].set_xscale("log"); ax[1].set_xlim(*lim); ax[1].set_ylim(-6.5, 4.5)
 	ax[1].set_xlabel("measured $r$ (Å)")
-	ax[1].set_ylabel("predicted $-$ measured (Å)")
+	ax[1].set_ylabel("$g(U_{am}) - r$: predicted $-$ measured (Å)")
 	ax[1].set_title("The residual, in ångströms: where the bias lives", fontsize=10)
 	ax[1].legend(fontsize=8, loc="upper left")
 	for z in ax:
