@@ -12,3 +12,7 @@ Mon 14 Dec 14:14:08 CET 2026
       r-floor: none
   launch T_f=0.0018 (T_equiv 3.455) start=reference -> pten1d5r_study/logrev/T0.0018/ref ( seed 100, at 0 of 150000) 14:14
   launch T_f=0.0018 (T_equiv 3.455) start=start_homolog.txt -> pten1d5r_study/logrev/T0.0018/hom ( seed 300, at 0 of 150000) 14:14
+  launch T_f=0.0057 (T_equiv 16.09) start=reference -> pten1d5r_study/logrev/T0.0057/ref ( seed 100, at 0 of 150000) 22:38
+  launch T_f=0.0057 (T_equiv 16.09) start=start_homolog.txt -> pten1d5r_study/logrev/T0.0057/hom ( seed 300, at 0 of 150000) 22:43
+  launch T_f=0.146 (T_equiv 499.6) start=reference -> pten1d5r_study/logrev/T0.146/ref ( seed 100, at 0 of 150000) 08:52
+  launch T_f=0.146 (T_equiv 499.6) start=start_homolog.txt -> pten1d5r_study/logrev/T0.146/hom ( seed 300, at 0 of 150000) 08:54

@@ -1,0 +1,37 @@
+nohup: ignoring input
+== host
+astaroth
+Mon 14 Dec 18:32:13 CET 2026
+== map logrev, grid 0.0018, r_0 2.0 A, 150000 moves
+0.0018 3.455
+
+===== PART A: production at T_f = 0.0018, 150000 moves x 2 starts  18:32
+      r-floor: --map-rfloor_2.0
+  launch T_f=0.0018 (T_equiv 3.455) start=reference -> pten1d5r_study/logrev_r2/T0.0018/ref ( seed 100, at 0 of 150000) 18:32
+  launch T_f=0.0018 (T_equiv 3.455) start=start_homolog.txt -> pten1d5r_study/logrev_r2/T0.0018/hom ( seed 300, at 0 of 150000) 18:32
+pten1d5r_study/logrev_r2/T0.0018/hom: 49856 kept of 150000 moves (33.24%)  25.9 MB -> 2.1 MB from data.dat
+pten1d5r_study/logrev_r2/T0.0018/ref: 48888 kept of 150000 moves (32.59%)  25.9 MB -> 2.1 MB from data.dat
+
+===== verdict  06:45
+== pilot chains (U is the mapped energy, angstroms; 2nd = second half, last_q = last quarter)
+     T start  moves  T_equiv   acc  acc_2nd    U0  U_2nd  U_last_q  U_am_2nd  Hd0  Hd_2nd  Hd_last_q  s_move
+0.0018   hom 150000    3.455 0.332    0.337 2.716  2.001     2.000    3543.0  175   258.4      256.5   0.293
+0.0018   ref 150000    3.455 0.326    0.319 2.000  2.001     2.001    3545.0    0   260.5      260.3   0.293
+
+== the two starts at each T, last quarter: do they meet?
+pilot      T_f 0.0018   U hom   2.000 ref   2.001  |  Hd  256.5  260.3  |  U_am    3543    3545  |  acc 0.337 0.319
+
+Reading it: a hot point is 'where folding breaks' when <U> -- itself the predicted RMSD --
+passes ~8 A (the U_am ladder's T=500, TM 0.63) and heads for ~25 A (T=1000, TM 0.25).
+Inside the predicted bistable window (T_f 0.0017-0.0022) the two starts may stay apart.
+     T_f  T_am~ start   moves  plateau    past   tau_U  N_eff  Geweke    <U> A    s.e.  <U_am>   <Hd>    acc
+  0.0018   3.45   hom  150000     1700  148301      20 7343.7   +1.07    2.001   0.000    3543  257.8  0.333  plateau ok
+  0.0018   3.45   ref  150000        0  150001      22 6827.3   -1.59    2.001   0.000    3543  258.3  0.326  plateau ok
+
+     T_f   z<U>   R-hat       n  N_eff  verdict
+  0.0018   +1.3   1.000  148301 6749.9  PASS
+
+Same rule as the U_am ladder: PASS needs |z| < 2 on <U>_ref - <U>_hom (tau-corrected s.e.)
+AND R-hat < 1.05. Below N_eff ~ 50 R-hat's third digit is noise; z is the sharper test.
+
+== done 06:45; 733 min total
