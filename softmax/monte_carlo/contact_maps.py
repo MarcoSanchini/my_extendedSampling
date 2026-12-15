@@ -342,6 +342,33 @@ def fig_attention(d, kind, path):
 	print("wrote", path)
 
 
+def fig_attention_raw(d, kind, path):
+	"""The attention maps themselves, A_ij, reference included -- not the contribution to U_am.
+	A is a softmax output spanning many decades, so the colour scale is logarithmic and shared."""
+	import matplotlib.pyplot as plt
+	from matplotlib.colors import LogNorm
+	idx = _sel(d, kind)
+	A = [d["amap_ref"] if k == 0 else d["amap"][i] for k, i in enumerate(idx)]
+	n = len(idx)
+	fig, ax = plt.subplots(1, n, figsize=(2.35 * n, 3.1), sharex=True, sharey=True)
+	ax = np.atleast_1d(ax)
+	stack = np.concatenate([a.ravel() for a in A])
+	vmin = max(float(np.percentile(stack, 50)), 1e-12)
+	vmax = float(np.percentile(stack, 99.99))
+	for k, i in enumerate(idx):
+		im = ax[k].imshow(np.maximum(A[k], vmin), origin="lower", cmap="magma",
+			norm=LogNorm(vmin=vmin, vmax=vmax), interpolation="nearest")
+		head = "reference" if k == 0 else f"$U_{{am}}$ {d['U_am'][i]:.0f}, $Hd$ {d['Hd'][i]}"
+		ax[k].set_title(head, fontsize=8)
+		ax[k].set_xlabel("residue")
+	ax[0].set_ylabel("residue")
+	fig.colorbar(im, ax=list(ax), pad=0.015, fraction=0.025, label="$A_{ij}$")
+	fig.suptitle("The attention maps themselves, one shared log scale", fontsize=10, y=1.02)
+	fig.savefig(path, dpi=190, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", path)
+
+
 def fig_decomposition(d, path):
 	import matplotlib.pyplot as plt
 	fid = [str(x) for x in d["frame_id"]]
@@ -422,6 +449,7 @@ def cmd_plot(args):
 			fig_contact(d, kind, os.path.join(out, f"curve_contacts_{kind}.png"))
 			fig_contact_diff(d, kind, os.path.join(out, f"curve_contactdiff_{kind}.png"))
 			fig_attention(d, kind, os.path.join(out, f"curve_attention_{kind}.png"))
+			fig_attention_raw(d, kind, os.path.join(out, f"curve_attentionmap_{kind}.png"))
 	fig_decomposition(d, os.path.join(out, "curve_decomposition.png"))
 
 	fid = [str(x) for x in d["frame_id"]]
