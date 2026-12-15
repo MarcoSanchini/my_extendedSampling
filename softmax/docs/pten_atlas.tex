@@ -148,6 +148,54 @@ phosphatase domain alone. BFD has no ortholog tiers because Uniclust30
 clusters at 30\,\% identity and keeps one representative per cluster.}
 \end{table}
 
+\subsection*{Which set is which}
+
+The words are used loosely in the literature, so here is what each one means in this project,
+and how the sets contain one another.
+
+\begin{itemize}
+\item A \textbf{homologue} is any protein descended from a common ancestor with PTEN. It is
+the umbrella word, and it splits into two:
+	\begin{itemize}
+	\item an \textbf{orthologue} is PTEN \emph{in another species} --- the same gene, separated
+	by speciation. These are what the vertebrate and ortholog tiers hold (92 and 123 sequences
+	in UniRef90, 844 and 1396 in UniRef100).
+	\item a \textbf{paralogue} is a relative \emph{within the same genome}, produced by gene
+	duplication: in human, TPTE and TPTE2/TPIP (the closest, same phosphatase + C2
+	architecture), then the tensins TNS1--TNS4 and auxilin\,/\,GAK, which carry the same domain
+	pair but whose phosphatase is catalytically dead or nearly so. We have \emph{no paralogue
+	tier}: paralogues enter through the family and phosphatase-domain tiers, which do not
+	separate them from distant orthologues.
+	\end{itemize}
+\item The four alignment tiers are \textbf{strictly nested}:
+\[
+	\text{vertebrate} \subset \text{orthologues} \subset \text{family} \subset \text{pdomain},
+\]
+so the family \emph{contains} the orthologues, not the other way round. The family tier is
+everything that aligns over 80\,\% of the whole construct, with no identity threshold, so it is
+orthologues plus the paralogues that share both domains. \textbf{pdomain} drops the whole-length
+requirement and asks only for 70\,\% coverage of the phosphatase domain, which lets in proteins
+built differently around that domain --- in UniRef90 it adds 3286 sequences, chiefly
+cyclin-G-associated kinase, auxilins and further tensins. Those proteins do not fold like PTEN
+overall; only the domain is shared. It is still a superset of the others, not a separate set.
+\item A \textbf{variant} is not a homologue at all. It is one amino-acid change to the
+\emph{human} protein, deposited in ClinVar, cBioPortal or gnomAD: 1269 distinct missense
+variants in the merged table (256 pathogenic or likely pathogenic, 760 of uncertain
+significance, 139 conflicting, 9 benign or likely benign). They sit at Hamming distance 1 from
+the reference by construction, which is why their per-site statistics behave so differently
+(Section~\ref{sec:ceiling}).
+\end{itemize}
+
+\paragraph{The 879 scored homologues.} The natural sequences that appear in the energy figures
+are a different object again: \textbf{879} real sequences, mined by \file{mine\_naturals.py}
+from the UniRef100 alignment, keeping only hits that cover all 324 construct columns with at
+most six non-canonical characters, one per organism per Hamming band. They are therefore a
+\emph{subset of the family tier} and contain no variants. In practice they are orthologues:
+799 of the 879 are within 70\,\% identity of PTEN and 476 within 90\,\%, with the Hamming
+distance running 2--175 and a median of 32. The family's own distribution is bimodal ---
+vertebrate orthologues at Hamming 10--50, invertebrate ones at 110--170, and almost nothing
+between --- which is why the figures have a gap there and not because of any filter of ours.
+
 \paragraph{Two statistics, used throughout.} For a site $i$:
 
 \begin{itemize}
