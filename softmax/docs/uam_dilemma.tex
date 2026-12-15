@@ -746,17 +746,96 @@ six spaced evenly in $\log \Uam$, each matched to the nearest real frame. On the
 set that spans $\Uam$ from 33 to 9035 --- a factor 270 --- at Hamming distances 13 to 291, with
 the reference as the zero of both scales.
 
-\pending{the two maps}{\file{curve\_contacts\_lin/log.png} and
-\file{curve\_attention\_lin/log.png}: per sequence, the C$\alpha$ contact map at 8\,\AA\ with
-contacts kept, lost and gained against the reference's own decode, and beside it the per-pair
-contribution $(\log A_{ij} - \log A^{\mathrm{ref}}_{ij})^2$ on one shared log colour scale.}
+The contact map is the C$\alpha$ map at the usual 8\,\AA\ cutoff with $|i-j| \ge 3$, the same
+definition as Zambon's $E$ and as \file{energy\_vs\_rmsd.py}, taken on each sequence's own
+two-step decode. The reference's decode has 903 such contacts out of 52\,326 pairs, or 1.73\,\%
+of the map.
 
-\pending{the decomposition}{\file{curve\_decomposition.png}: the share of $\Uam$ by sequence
-separation $|i-j|$; the mean contribution per pair for pairs in contact in the reference
-against pairs that are not; and the number of contacts that move, beside the RMSD to the
-crystal, as $\Uam$ runs over its two decades.}
+\subsection{It ran on 15 December, and the answer is unambiguous}
 
-\subsection{What we expect, and why}
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+$\Uam$ & $H_d$ & RMSD (\AA) & pLDDT & contacts moved & \% of $\Uam$ on contacts & \% on $|i-j|\ge12$\\
+\midrule
+33 & 13 & 1.99 & 88.6 & 38 & 0.91 & 97.3\\
+77 & 25 & 2.02 & 88.3 & 38 & 0.86 & 97.6\\
+312 & 84 & 2.07 & 89.1 & 68 & 1.20 & 96.9\\
+958 & 158 & 2.39 & 86.7 & 96 & 1.25 & 96.7\\
+1833 & 220 & 2.03 & 85.5 & 125 & 1.33 & 96.8\\
+2942 & 254 & 2.47 & 83.4 & 191 & 1.30 & 96.6\\
+3634 & 249 & 2.36 & 83.1 & 178 & 1.28 & 96.6\\
+5434 & 281 & 2.87 & 76.1 & 255 & 1.72 & 95.6\\
+7242 & 285 & 2.93 & 74.4 & 354 & 1.76 & 94.8\\
+9035 & 291 & 2.94 & 72.7 & 339 & 2.08 & 94.8\\
+\bottomrule
+\end{tabular}
+\caption{The twelve sequences (two are shared between the two spacings), in order of $\Uam$.
+The reference decodes at 1.98\,\AA\ with pLDDT 88.8 and 903 contacts. $\Uam$ grows by a factor
+270 while the RMSD to the crystal moves by 1\,\AA\ and the fold is never lost.}
+\label{tab:curve}
+\end{table}
+
+\paragraph{$\Uam$ is almost blind to the contact map.} Contacting pairs are 1.73\,\% of the map
+and carry 0.9--2.1\,\% of the energy. At the cold end they carry \emph{less} than their share:
+the mean contribution per contacting pair is 0.52 times the mean per non-contacting pair at
+$\Uam = 33$, reaching parity only at $\Uam \approx 5400$ and 1.22 at the top. Put plainly,
+\textbf{98--99\,\% of $\Uam$ comes from pairs that are not in contact}, and the pairs that
+define the fold are the ones it charges least for.
+
+\paragraph{And it is spread almost uniformly over the map.} Pairs at $|i-j| \ge 12$ are 93.3\,\%
+of all pairs and carry 94.8--97.6\,\% of the energy; pairs at $|i-j| \ge 96$ are 49.9\,\% of
+them and carry 51--59\,\%. Both shares are \emph{flat} across the factor of 270 in $\Uam$: the
+energy does not change its character as the chain moves out, it simply scales. A slight
+enrichment at long range is all the structure there is in the distribution.
+
+\paragraph{The picture says the same thing, and names the mechanism.}
+Figure~\ref{fig:curveatt} is a cross-hatch: bright rows and columns at the substituted
+positions, spread over the whole map, growing in brightness with $\Uam$ and growing in number
+with $H_d$, with the \emph{diagonal dark} --- the near-diagonal band, where contacts live, is
+where the energy is smallest. That is the row-redistribution mechanism of the previous section,
+visible by eye. The attention rows are normalised, so each substitution tilts the whole of its
+row and column, and $\Uam$ counts those tilts.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/curve_contacts_log.png}\\[4pt]
+\includegraphics[width=\textwidth]{figures/curve_attention_log.png}
+\caption{Six sequences spaced evenly in $\log \Uam$, every one of them folded.
+\textbf{Top:} the C$\alpha$ contact map at 8\,\AA\ --- the sequence's own contacts in black
+over the reference decode's in grey. \textbf{Bottom:} the per-pair contribution to $\Uam$ on one
+shared logarithmic colour scale. The contact maps are nearly the same picture; the attention
+contributions are a cross-hatch over the whole map with a dark diagonal.}
+\label{fig:curveatt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/curve_contactdiff_log.png}
+\caption{Only the contacts that \emph{moved}, for the same six sequences: kept in pale grey,
+lost in teal, gained in orange. Of the reference decode's 903 contacts, 18 are lost and 20
+gained at $\Uam = 33$, rising to 176 lost and 163 gained at $\Uam = 9035$ --- a fifth of the
+map, concentrated near the diagonal and in the C2 domain, while the fold itself stays within
+3\,\AA\ of the crystal. The same figure spaced evenly in $\Uam$ is
+\file{figures/curve\_contactdiff\_lin.png}.}
+\label{fig:curvediff}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/curve_decomposition.png}
+\caption{\textbf{Left:} the share of $\Uam$ by sequence separation, flat over two decades.
+\textbf{Centre:} the mean contribution per pair, contacting against non-contacting; the two
+track each other over three decades and the contacting pairs are \emph{below} until
+$\Uam \approx 5400$. \textbf{Right:} what does change --- contacts moved, substitutions, and
+the RMSD to the crystal.}
+\label{fig:curvedecomp}
+\end{figure}
+
+\subsection{Why that was the likely answer}
 
 Four things are already measured and they constrain the answer.
 
@@ -801,9 +880,17 @@ sequences on the same fold can differ in it.
 coupled positions, and the maps change in structured blocks rather than uniformly.
 \end{description}
 
-\subsection{The tests that would settle it}
+\paragraph{Which mechanism, then.} The measurement picks the first and gives no support to
+the third. The contribution concentrates on the rows and columns of substituted positions and
+the share by $|i-j|$ is flat --- the signature listed for row redistribution. It is not
+concentrated on contacting pairs or in blocks, which is what genuine coevolution would have
+looked like. The small-entries mechanism is not separated from the first by these figures and
+is probably also at work: the near-diagonal pairs, which carry the largest attention, are
+exactly the dark ones, so the energy is indeed living where $A$ is small.
 
-In rough order of cost. The first two are free once the maps above exist.
+\subsection{The tests that remain}
+
+In rough order of cost. The first two are free: the maps are on disk.
 
 \begin{enumerate}
 \item \textbf{Mask the energy and re-score.} Recompute $\Uam$ restricted to pairs in contact in
@@ -833,14 +920,16 @@ discriminator between hypothesis 1 and hypothesis 3, and it is cheap --- one for
 permutation, no decode.
 \end{enumerate}
 
-One outcome should be stated in advance as acceptable: that the honest answer is ``nothing
-structural''. $\Uam$ being a learned, per-site-weighted distance from one sequence is consistent
-with every measurement in this report, and it would explain both its successes --- fold
-detection, variant ranking, picking the same positions as evolution --- and the one failure that
-matters, that natural homologues cannot be typical of its ensemble. If the decomposition comes
-out flat in $|i-j|$ and indifferent to contact, we should say that plainly and move the
-structural content into the energy through a term that has it, rather than hope to find it in
-the attention map.
+The outcome stated in advance as acceptable is the one that arrived: the honest answer is
+``nothing structural''. $\Uam$ is a learned, per-site-weighted distance from one sequence,
+written in the notation of a pair energy, and that is consistent with every measurement in this
+report. It explains the successes --- fold detection, variant ranking, picking the same
+positions as evolution --- and the failure that matters, that natural homologues cannot be
+typical of its ensemble. The decomposition came out flat in $|i-j|$ and \emph{anti}-correlated
+with contact, so we should say so plainly and put the structural content into the energy
+through a term that has it, rather than hope to find it in the attention map. Test~1 is the one
+chance of finding it there cheaply, and on these numbers it is a long shot: the contacting
+pairs carry one part in fifty of the signal.
 
 \section{What to put in front of the supervisor}
 

@@ -19,7 +19,7 @@ Subcommands
          to the crystal, and the full LxL attention map. One .npz.
   plot   CPU. Four figures:
            contact_maps        per sequence: its contact map over the reference's
-           contact_diff        per sequence: contacts gained and lost
+           contact_diff        per sequence: contacts gained and lost, on their own axes
            attention_diff      per sequence: the per-pair contribution to U_am,
                                (log A_ij - log A_ij^ref)^2, on the same axes
            decomposition       where U_am comes from: by sequence separation |i-j|, by
@@ -251,29 +251,64 @@ def _sel(d, kind):
 
 
 def fig_contact(d, kind, path):
+	"""The maps themselves. 903 contacts on a 324x324 grid are single pixels under imshow, so
+	they are drawn as markers: the reference in grey underneath, the sequence's own in black."""
 	import matplotlib.pyplot as plt
 	idx = _sel(d, kind)[1:]
-	# contact_map() returns the upper triangle only; symmetrise for the picture, count on it.
 	cu = d["cmap_ref"].astype(bool)
-	cref = cu | cu.T
+	ri, rj = np.nonzero(cu)
 	n = len(idx)
 	fig, ax = plt.subplots(1, n, figsize=(2.55 * n, 3.2), sharex=True, sharey=True)
 	ax = np.atleast_1d(ax)
 	for k, i in enumerate(idx):
 		cuu = d["cmap"][i].astype(bool)
-		c = cuu | cuu.T
-		img = np.zeros(c.shape + (3,), float) + 1.0
-		img[cref & c] = (0.12, 0.12, 0.12)
-		img[cref & ~c] = (0.05, 0.45, 0.56)
-		img[~cref & c] = (0.70, 0.33, 0.04)
-		ax[k].imshow(img, origin="lower", interpolation="nearest")
+		si, sj = np.nonzero(cuu)
+		ax[k].scatter(np.r_[rj, ri], np.r_[ri, rj], s=2.0, color="#d1d5db", linewidths=0,
+			label="reference" if k == 0 else None)
+		ax[k].scatter(np.r_[sj, si], np.r_[si, sj], s=1.2, color=INK, linewidths=0,
+			label="this sequence" if k == 0 else None)
 		ax[k].set_title(f"$U_{{am}}$ {d['U_am'][i]:.0f}, $Hd$ {d['Hd'][i]}\n"
-			f"{int((cuu ^ cu).sum())} contacts moved of {int(cu.sum())}", fontsize=8)
+			f"{int(cuu.sum())} contacts, {int((cuu ^ cu).sum())} moved", fontsize=8)
 		ax[k].set_xlabel("residue")
+		ax[k].set_xlim(0, cu.shape[0]); ax[k].set_ylim(0, cu.shape[0])
+		ax[k].set_aspect("equal")
 	ax[0].set_ylabel("residue")
+	ax[0].legend(fontsize=7, loc="upper left", markerscale=4)
 	fig.suptitle(f"C$\\alpha$ contact maps at 8 Å, {'evenly' if kind == 'lin' else 'logarithmically'} "
-		f"spaced in $U_{{am}}$ — black kept, teal lost, orange gained", fontsize=10, y=1.10)
-	fig.tight_layout()
+		f"spaced in $U_{{am}}$ — every one of these sequences folds", fontsize=10, y=1.04)
+	fig.savefig(path, dpi=190, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", path)
+
+
+def fig_contact_diff(d, kind, path):
+	"""Only what moved, which is the point and is invisible inside the full map."""
+	import matplotlib.pyplot as plt
+	idx = _sel(d, kind)[1:]
+	cu = d["cmap_ref"].astype(bool)
+	ri, rj = np.nonzero(cu)
+	n = len(idx)
+	fig, ax = plt.subplots(1, n, figsize=(2.55 * n, 3.2), sharex=True, sharey=True)
+	ax = np.atleast_1d(ax)
+	for k, i in enumerate(idx):
+		cuu = d["cmap"][i].astype(bool)
+		li, lj = np.nonzero(cu & ~cuu)
+		gi, gj = np.nonzero(cuu & ~cu)
+		ax[k].scatter(np.r_[rj, ri], np.r_[ri, rj], s=1.2, color="#e5e7eb", linewidths=0,
+			label="kept" if k == 0 else None)
+		ax[k].scatter(np.r_[lj, li], np.r_[li, lj], s=7, color=COOL, linewidths=0,
+			label="lost" if k == 0 else None)
+		ax[k].scatter(np.r_[gj, gi], np.r_[gi, gj], s=7, color=WARM, linewidths=0,
+			label="gained" if k == 0 else None)
+		ax[k].set_title(f"$U_{{am}}$ {d['U_am'][i]:.0f}, $Hd$ {d['Hd'][i]}\n"
+			f"{len(li)} lost, {len(gi)} gained of {int(cu.sum())}", fontsize=8)
+		ax[k].set_xlabel("residue")
+		ax[k].set_xlim(0, cu.shape[0]); ax[k].set_ylim(0, cu.shape[0])
+		ax[k].set_aspect("equal")
+	ax[0].set_ylabel("residue")
+	ax[0].legend(fontsize=7, loc="upper left", markerscale=3)
+	fig.suptitle("What moved in the contact map, against the reference's own decode "
+		f"({'even' if kind == 'lin' else 'logarithmic'} spacing in $U_{{am}}$)", fontsize=10, y=1.04)
 	fig.savefig(path, dpi=190, bbox_inches="tight")
 	plt.close(fig)
 	print("wrote", path)
@@ -387,6 +422,7 @@ def cmd_plot(args):
 	for kind in ("lin", "log"):
 		if any(str(f).startswith(kind) for f in d["frame_id"]):
 			fig_contact(d, kind, os.path.join(out, f"curve_contacts_{kind}.png"))
+			fig_contact_diff(d, kind, os.path.join(out, f"curve_contactdiff_{kind}.png"))
 			fig_attention(d, kind, os.path.join(out, f"curve_attention_{kind}.png"))
 	fig_decomposition(d, os.path.join(out, "curve_decomposition.png"))
 
