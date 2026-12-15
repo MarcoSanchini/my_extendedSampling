@@ -251,31 +251,29 @@ def _sel(d, kind):
 
 
 def fig_contact(d, kind, path):
-	"""The maps themselves. 903 contacts on a 324x324 grid are single pixels under imshow, so
-	they are drawn as markers: the reference in grey underneath, the sequence's own in black."""
+	"""The maps themselves, each sequence on its own, the reference included as the first panel.
+	903 contacts on a 324x324 grid are single pixels under imshow, so they are drawn as markers.
+	The comparison with the reference lives in fig_contact_diff, not here."""
 	import matplotlib.pyplot as plt
-	idx = _sel(d, kind)[1:]
+	idx = _sel(d, kind)
 	cu = d["cmap_ref"].astype(bool)
-	ri, rj = np.nonzero(cu)
 	n = len(idx)
-	fig, ax = plt.subplots(1, n, figsize=(2.55 * n, 3.2), sharex=True, sharey=True)
+	fig, ax = plt.subplots(1, n, figsize=(2.35 * n, 3.1), sharex=True, sharey=True)
 	ax = np.atleast_1d(ax)
 	for k, i in enumerate(idx):
 		cuu = d["cmap"][i].astype(bool)
 		si, sj = np.nonzero(cuu)
-		ax[k].scatter(np.r_[rj, ri], np.r_[ri, rj], s=2.0, color="#d1d5db", linewidths=0,
-			label="reference" if k == 0 else None)
-		ax[k].scatter(np.r_[sj, si], np.r_[si, sj], s=1.2, color=INK, linewidths=0,
-			label="this sequence" if k == 0 else None)
-		ax[k].set_title(f"$U_{{am}}$ {d['U_am'][i]:.0f}, $Hd$ {d['Hd'][i]}\n"
-			f"{int(cuu.sum())} contacts, {int((cuu ^ cu).sum())} moved", fontsize=8)
+		ax[k].scatter(np.r_[sj, si], np.r_[si, sj], s=1.4, color=INK, linewidths=0)
+		head = "reference" if k == 0 else f"$U_{{am}}$ {d['U_am'][i]:.0f}"
+		tail = f"{int(cuu.sum())} contacts" if k == 0 else (
+			f"$Hd$ {d['Hd'][i]}, {int(cuu.sum())} contacts")
+		ax[k].set_title(f"{head}\n{tail}", fontsize=8)
 		ax[k].set_xlabel("residue")
 		ax[k].set_xlim(0, cu.shape[0]); ax[k].set_ylim(0, cu.shape[0])
 		ax[k].set_aspect("equal")
 	ax[0].set_ylabel("residue")
-	ax[0].legend(fontsize=7, loc="upper left", markerscale=4)
-	fig.suptitle(f"C$\\alpha$ contact maps at 8 Å, {'evenly' if kind == 'lin' else 'logarithmically'} "
-		f"spaced in $U_{{am}}$ — every one of these sequences folds", fontsize=10, y=1.04)
+	fig.suptitle(f"C$\\alpha$ contact maps at 8 \u00c5, {'evenly' if kind == 'lin' else 'logarithmically'} "
+		f"spaced in $U_{{am}}$ \u2014 every one of these sequences folds", fontsize=10, y=1.04)
 	fig.savefig(path, dpi=190, bbox_inches="tight")
 	plt.close(fig)
 	print("wrote", path)
