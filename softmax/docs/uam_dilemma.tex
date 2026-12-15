@@ -23,6 +23,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{array}
+\usepackage{xcolor}
 \newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage[hidelinks]{hyperref}
 \sloppy
@@ -34,6 +35,14 @@
 \author{Marco Sanchini}
 \date{10 December 2026}
 
+\newcommand{\pending}[2]{%
+	\begin{center}
+	\fcolorbox{gray!60}{gray!8}{%
+	\begin{minipage}{0.93\textwidth}
+	\small\textbf{To be filled: #1}\\[2pt]#2
+	\end{minipage}}
+	\end{center}}
+\newcommand{\file}[1]{\texttt{#1}}
 \begin{document}
 \maketitle
 
@@ -718,6 +727,121 @@ its \emph{own} ensemble. That is the only way to learn whether a $U_{\mathrm{ce}
 contains the natural homologues, and on the evidence of finding~1 it has a real chance of doing
 so where $\Uam$ cannot.
 
+\section{What is the attention map reading, if not the structure?}
+\label{sec:whatattention}
+
+The supervisor's question of 15 December. Every sampled sequence decodes onto the PTEN fold
+--- 2.01\,\AA\ to the crystal at $T=1$ and 2.30\,\AA\ at $T=16$, over 10 to 268 substitutions,
+against 1.98\,\AA\ for the reference itself --- and yet $\Uam$ runs over two orders of
+magnitude across exactly those sequences. Something in the attention map separates them, and it
+is not the backbone. The proposal is to look at both maps for a handful of sequences spread
+along the $\Uam$ axis, and then to decompose the energy over the pairs so that the answer is a
+measurement.
+
+\subsection{The sequences}
+
+\file{contact\_maps.py pick} chooses them from the scored frames: only frames whose decode is
+within 3\,\AA\ of the crystal, so every one of them folds, then six spaced evenly in $\Uam$ and
+six spaced evenly in $\log \Uam$, each matched to the nearest real frame. On the current scored
+set that spans $\Uam$ from 33 to 9035 --- a factor 270 --- at Hamming distances 13 to 291, with
+the reference as the zero of both scales.
+
+\pending{the two maps}{\file{curve\_contacts\_lin/log.png} and
+\file{curve\_attention\_lin/log.png}: per sequence, the C$\alpha$ contact map at 8\,\AA\ with
+contacts kept, lost and gained against the reference's own decode, and beside it the per-pair
+contribution $(\log A_{ij} - \log A^{\mathrm{ref}}_{ij})^2$ on one shared log colour scale.}
+
+\pending{the decomposition}{\file{curve\_decomposition.png}: the share of $\Uam$ by sequence
+separation $|i-j|$; the mean contribution per pair for pairs in contact in the reference
+against pairs that are not; and the number of contacts that move, beside the RMSD to the
+crystal, as $\Uam$ runs over its two decades.}
+
+\subsection{What we expect, and why}
+
+Four things are already measured and they constrain the answer.
+
+\begin{enumerate}
+\item \textbf{Inside the folded band the energy and the structure are nearly independent.} At
+fixed $H_d$ and fixed $T$, $\rho(\Uam, \text{RMSD})$ is $+0.11$ (\S\ref{sec:uce}). Pooled over
+the ladder no energy beats the Hamming distance.
+\item \textbf{$\Uam$ is nearly an independent-site model in that band}: the sum of single-
+mutant costs predicts it at $\rho = +0.993$ pooled and $+0.90$ within site from an equilibrated
+background, with an epistasis ratio flat at $0.33$--$0.42$ (\S\ref{sec:additivity},
+\S\ref{sec:expC}). A pair energy that is additive over \emph{sites} is not behaving like a pair
+energy.
+\item \textbf{It still has substitution resolution} --- within-site $\rho$ $+0.32/+0.34$ against
+abundance and activity --- so the per-site weights are not merely burial.
+\item \textbf{The structure head sees something different.} $U_{\mathrm{ce}}$, read off the same
+forward pass, shrinks the homologue excess tenfold and separates homologues from random mutants
+inside the folded band where $\Uam$ is at chance (\S\ref{sec:uce}).
+\end{enumerate}
+
+Taken together these say that $\Uam$ is most likely a \emph{weighted distance in sequence
+space}, whose weights the language model learned, dressed in the notation of a pair energy. The
+attention map is trained by masked language modelling, so $A_{ij}$ measures how much position
+$j$ informs the identity of position $i$ --- conservation, composition and coevolution --- and
+only indirectly contact. Three mechanisms would produce exactly the behaviour observed, and the
+figures above distinguish them:
+
+\begin{description}
+\item[The row-redistribution mechanism.] Attention rows are normalised, so substituting one
+residue moves the whole of row $i$ and column $i$, that is $2L$ entries, whatever happens to the
+structure. $\Uam$ would then grow roughly linearly in the number of substitutions and be
+additive over sites by construction. \emph{Signature:} the contribution concentrates on the rows
+and columns of mutated positions, and the share by $|i-j|$ is flat.
+\item[The small-entries mechanism.] The energy is a squared difference of \emph{logarithms},
+and most of an $L \times L$ attention map is near zero. A pair whose attention goes from
+$10^{-6}$ to $2\times10^{-6}$ contributes $(\ln 2)^2$, as much as a contact-scale pair halving.
+\emph{Signature:} the contribution is carried by pairs with the smallest $A^{\mathrm{ref}}_{ij}$
+and by large $|i-j|$, that is by everything the fold does not care about.
+\item[The genuine-coevolution mechanism.] The energy really is reading the pattern of
+informative pairs, which is a property of the family rather than of one backbone, and two
+sequences on the same fold can differ in it.
+\emph{Signature:} the contribution concentrates on contacting pairs and on the family's known
+coupled positions, and the maps change in structured blocks rather than uniformly.
+\end{description}
+
+\subsection{The tests that would settle it}
+
+In rough order of cost. The first two are free once the maps above exist.
+
+\begin{enumerate}
+\item \textbf{Mask the energy and re-score.} Recompute $\Uam$ restricted to pairs in contact in
+the reference, and separately to pairs that are not, and correlate each against the decoded
+RMSD and against VAMP-seq and Mighell. If the structural signal lives in the contact-restricted
+part, the restriction \emph{is} a better energy, and it costs nothing: the same forward pass,
+one boolean mask.
+\item \textbf{Is it a per-site penalty?} Regress $\Uam$ on the mutated positions' row sums
+$\sum_j (\Delta \log A_{ij})^2$. If a handful of rows explain it, the pair structure is
+decorative, which would also explain the near-additivity and the inability to credit
+compensating substitutions.
+\item \textbf{Change the distance between the two maps.} $\log$ is one choice among several, and
+it is the one that weights the smallest entries most. The natural alternative for two
+distributions is the Kullback--Leibler divergence row by row, $\sum_i
+\mathrm{KL}(A_i \,\|\, A^{\mathrm{ref}}_i)$, which is dominated by the entries that carry
+probability. A plain squared difference of $A$ is the other extreme. All three are the same
+forward pass; compare them on the 6156 single mutants and on the homologues' typicality.
+\item \textbf{Use the heads that were trained to see contacts.} We symmetrise the final layer.
+ESM's own contact prediction is a supervised combination over all heads and layers, so if any
+part of the attention carries the fold it is that one. An energy built on it would be a pair
+energy that really is structural, and comparing it against $\Uam$ separates ``attention knows
+the structure'' from ``this particular reduction of attention does''.
+\item \textbf{A permutation control.} Take a sampled frame and move its substitutions to
+different sites of the same burial class, keeping the composition and $H_d$ fixed. If $\Uam$ is
+a weighted site count it is unchanged; if it reads combinations it is not. This is the cleanest
+discriminator between hypothesis 1 and hypothesis 3, and it is cheap --- one forward pass per
+permutation, no decode.
+\end{enumerate}
+
+One outcome should be stated in advance as acceptable: that the honest answer is ``nothing
+structural''. $\Uam$ being a learned, per-site-weighted distance from one sequence is consistent
+with every measurement in this report, and it would explain both its successes --- fold
+detection, variant ranking, picking the same positions as evolution --- and the one failure that
+matters, that natural homologues cannot be typical of its ensemble. If the decomposition comes
+out flat in $|i-j|$ and indifferent to contact, we should say that plainly and move the
+structural content into the energy through a term that has it, rather than hope to find it in
+the attention map.
+
 \section{What to put in front of the supervisor}
 
 \begin{enumerate}
@@ -755,6 +879,12 @@ so where $\Uam$ cannot.
   the sampling loop, directly on the thesis's stated aim of making the method faster. The
   move-level confirmation is now in: $\rho=+0.95$ pooled, $+0.90$ within site, from an
   equilibrated $T=2$ background eighty substitutions from the reference (\S\ref{sec:expC}).
+\item On his own question of what the attention map is reading: the maps of twelve folded
+  sequences spread over a factor 270 in $\Uam$ are being computed, with a decomposition of the
+  energy over the pairs (\S\ref{sec:whatattention}). Three mechanisms would produce everything
+  measured here, and the decomposition distinguishes them; the cheapest consequence is that if
+  the structural signal lives on the contacting pairs, restricting $\Uam$ to those pairs is a
+  better energy for the price of one boolean mask.
 \end{enumerate}
 
 \section*{Caveats}
