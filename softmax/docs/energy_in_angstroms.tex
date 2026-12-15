@@ -166,10 +166,12 @@ interpolation between neighbours rather than prediction.
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrr}
 \toprule
-form & CV mae & in-sample mae & factor & bias (\aa) & mae (\aa)\\
+form & \multicolumn{2}{c}{mae in $\log_{10} r$} & factor & bias (\aa) & mae (\aa)\\
+\cmidrule(lr){2-3}
+ & held out & in sample & & & \\
 \midrule
 logcubic \;$\ln r = p+q\ln U+s\ln^2U+t\ln^3U$ & 0.0647 & 0.0637 & 1.206 & $-0.069$ & 0.448\\
 \textbf{logquad} \;$\ln r = p + q\ln U + s\ln^2U$ & \textbf{0.0649} & \textbf{0.0640} & \textbf{1.207} & $\mathbf{-0.084}$ & \textbf{0.460}\\
@@ -180,7 +182,17 @@ power \;$r = A\,U^b$ & 0.1061 & 0.0939 & 1.324 & $-0.337$ & 0.713\\
 the inverted forward fit & --- & 0.0724 & --- & $+0.352$ & 0.688\\
 \bottomrule
 \end{tabular}
-\caption{Forms for $r(\Uam)$, sorted by cross-validation; the first three columns are in $\log_{10} r$. The log-quadratic survives the change
+\caption{Forms for $r(\Uam)$, sorted by cross-validation. The two mae columns are the same
+quantity --- the mean of $\left|\log_{10} r_{\text{pred}} - \log_{10} r_{\text{meas}}\right|$,
+dimensionless because it is the log of a ratio --- measured on different data: the first on
+points held out with their whole chain, the second on all 14\,472 with the fit trained on all
+of them, so the gap between them is the overfitting, and here it is negligible. \emph{factor}
+is $10^{\text{rmse}}$ in the same log units: the typical multiplicative error, so 1.207 means
+predictions land within a factor 1.21 either way. The last two columns are in \aa ngstr\"oms,
+in sample: \emph{bias} the mean signed error $g(\Uam)-r$ and \emph{mae} its absolute value.
+Log units and \aa ngstr\"oms rank differently --- a log error weighs a 20\% miss at 0.5\,\aa\
+the same as at 20\,\aa, while \aa ngstr\"oms are dominated by the unfolded frames --- which is
+why both are given. The log-quadratic survives the change
 of direction: a cubic term is statistically significant ($t = 0.00277\pm0.00024$) and buys
 nothing in prediction, and the one- and two-parameter forms are clearly worse. Note that the
 harmonic law $U_{am} = 782\,r^2$, which is the clean reading of the folded manifold in the
