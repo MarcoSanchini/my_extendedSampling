@@ -199,8 +199,11 @@ def main(args):
 		start_seq, move = last_checkpoint_sequence(args.start, args.start_move)
 		start_note = f"{os.path.abspath(args.start)} move {move}"
 
-	assert args.lambda_am > 0. or args.lambda_ce > 0., (
-		"--lambda-am and --lambda-ce are both 0: there would be no energy to sample.")
+	assert args.lambda_am > 0. or args.lambda_ce > 0. or args.lambda_potts > 0., (
+		"--lambda-am, --lambda-ce and --lambda-potts are all 0: there would be no energy "
+		"to sample.")
+	assert args.lambda_potts <= 0. or args.potts_model, (
+		"--lambda-potts needs --potts-model, the npz written by potts.py fit.")
 	pars = {
 		"moves": args.moves, "T": args.T, "dt": round(dt, 4) if args.grad_mode == "site_soft" else float(f"{dt:.6g}"), "M": 1.0, "T_sftm": 0.1,
 		"lambda_am": args.lambda_am, "lambda_structure_ce": args.lambda_ce, "lambda_S": 0.0, "n_quad": 40,
@@ -209,6 +212,10 @@ def main(args):
 		"init_muts": 0 if start_seq is None or start_seq == ref_seq else 1,
 		"n_sites": args.n_sites, "eps": 1.0e-9, "seed": args.seed,
 	}
+	if args.lambda_potts > 0.:
+		# Only written when in use, so pars.txt of earlier runs still match on --resume.
+		pars["lambda_potts"] = args.lambda_potts
+		pars["potts_model"] = os.path.abspath(args.potts_model)
 	if args.grad_mode != "site_soft":
 		# Only written when not the default, so pars.txt of earlier runs still match on --resume.
 		pars["grad_mode"] = args.grad_mode
@@ -250,6 +257,9 @@ def main(args):
 		# on the command line, and getting it wrong is silent or confusing.
 		f.write(f"ref {ref_name}\nref_len {len(ref_seq)}\n")
 		f.write(f"lambda_am {args.lambda_am}\nlambda_structure_ce {args.lambda_ce}\n")
+		if args.lambda_potts > 0.:
+			f.write(f"lambda_potts {args.lambda_potts}\npotts_model "
+				f"{os.path.abspath(args.potts_model)}\n")
 		f.write(f"energy_map {args.energy_map}\n")
 		if args.energy_map != "none":
 			_cap = f" r_cap {args.map_rcap}" if args.energy_map == "logquad" else ""
@@ -314,6 +324,12 @@ def create_parser():
 		"reference's structure tokens). Its dU is ~1e3 times smaller than U_am's, so "
 		"1e3 is the scale at which it moves acceptance at all; 0 leaves it off, as the "
 		"whole project has run so far")
+	p.add_argument("--lambda-potts", type=float, default=0.0,
+		help="weight of the Potts (DCA) energy of the family, fitted by potts.py. It is the "
+		"term with no reference sequence in it, so it is what can make the natural "
+		"homologues typical of the ensemble; 0 leaves it off")
+	p.add_argument("--potts-model", type=str, default="",
+		help="npz written by `potts.py fit`, required by --lambda-potts")
 	p.add_argument("--ref", type=str, default="zero_polymer")
 	p.add_argument("--device", type=str, default="cuda:0")
 	p.add_argument("--cs-file", type=str, default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../CONSTANTS.txt"))

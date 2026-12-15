@@ -18,7 +18,7 @@ from .ExtendedProtein import ExtendedProtein
 from generator.custom_generator import CustomGenerator
 from utils.general import create_path
 from utils.predictions import init_structure_config
-from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy, map_U_am_logquad, logquad_cap, map_U_am_logrev, logrev_turnover
+from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy, map_U_am_logquad, logquad_cap, map_U_am_logrev, logrev_turnover, PottsTerm
 from utils.operations import compute_Hd, is_subset, merge_dict
 from utils.proposals import log_pointing_prob
 
@@ -131,6 +131,7 @@ class ExtendedProteinRateSampler():
 		self.config_settings = config_settings
 		self.config = init_structure_config(**self.config_settings)
 		self.name = name
+		self.potts = None   # lazily loaded by _E_potts when lambda_potts > 0
 
 		# The next commented line is necessary only for the first login
 		#login()
@@ -373,6 +374,8 @@ class ExtendedProteinRateSampler():
 			)
 			U = U + lambda_structure_ce*U_structure_ce
 
+		U = U + self._E_potts(probs, pars)
+
 		U.backward()
 		grad = site_logits.grad.detach().clone()
 		return grad
@@ -411,6 +414,8 @@ class ExtendedProteinRateSampler():
 			else:
 				eprot.U_structure_ce = torch.tensor(0.)
 
+			U = U + self._E_potts(probs, pars)
+
 			U.backward()
 		eprot.am = am.detach().clone().to("cpu")
 		return U.item(), U_am.item(), probs.grad.detach().clone(), eprot
@@ -419,6 +424,7 @@ class ExtendedProteinRateSampler():
 	# left by another chain or another energy is never used.
 	def _cache_key(self, sequence: str, pars: dict):
 		return (sequence, pars['lambda_am'], pars.get('lambda_structure_ce', 0.),
+			pars.get('lambda_potts', 0.), pars.get('potts_model', ''),
 			pars.get('energy_map', 'none'), pars.get('map_a'), pars.get('map_b'), pars.get('map_c'),
 			pars.get('map_rcap'), pars.get('map_ufloor'))
 
@@ -433,6 +439,27 @@ class ExtendedProteinRateSampler():
 	# f'(U_am) grad U_am. U_am is still logged as U_am; the U column is  #
 	# the mapped energy, which is what the Metropolis test uses.         #
 	# ------------------------------------------------------------------ #
+	# ------------------------------------------------------------------ #
+	# The Potts term, lambda_potts * E_potts(p). Off by default           #
+	# (lambda_potts = 0), loaded once from pars["potts_model"] and kept   #
+	# on the sampler. It is a family energy with no reference sequence in #
+	# it, so it is the term that can make the natural homologues typical  #
+	# of the ensemble, which no reparametrisation of U_am can. Quadratic  #
+	# in the sequence probabilities, so both gradient modes work on it.   #
+	# ------------------------------------------------------------------ #
+	def _E_potts(self, probs, pars: dict):
+		lam = pars.get('lambda_potts', 0.)
+		if lam <= 0.:
+			return torch.zeros((), device=probs.device, dtype=probs.dtype)
+		if getattr(self, 'potts', None) is None:
+			path = pars.get('potts_model', '')
+			assert path, f'{self.name}: lambda_potts > 0 needs pars["potts_model"].'
+			self.potts = PottsTerm(path, device=probs.device, dtype=torch.float32)
+			print(f'{self.name}: Potts term from {path} ({self.potts.meta})', flush=True)
+			assert self.potts.L == probs.shape[0], (
+				f'{self.name}: the Potts model has L={self.potts.L}, the chain L={probs.shape[0]}.')
+		return lam * self.potts(probs, C.SEQUENCE_VOCAB)
+
 	def _E_am(self, U_am, pars: dict):
 		if pars.get('energy_map', 'none') == 'none':
 			return U_am
@@ -489,6 +516,8 @@ class ExtendedProteinRateSampler():
 				eprot.U_structure_ce = U_structure_ce.detach().clone().to("cpu")
 			else:
 				eprot.U_structure_ce = torch.tensor(0.)
+
+			U = U + self._E_potts(eprot.get_probs(), pars)
 		eprot.am = am.detach().clone().to("cpu")
 		return U.item(), U_am.item(), eprot
 
@@ -555,10 +584,13 @@ class ExtendedProteinRateSampler():
 					except ValueError:
 						raise ValueError(f"{self.name}.setup(): pars '{key}' type should be {typ}, but found {type(pars[key])}.")
 
-		assert all([v>=0. for k,v in pars.items() if k in ["lambda_am", "lambda_structure_ce", "lambda_S", "init_muts"]]), (
+		assert all([v>=0. for k,v in pars.items() if k in ["lambda_am", "lambda_structure_ce", "lambda_potts", "lambda_S", "init_muts"]]), (
 			f'{self.name}._setup(): invalid value for one of the following keys ("lambda_am", "lambda_structure_ce", "lambda_S", "init_muts"). Allowed values: v>=0.'
 		)
-		assert (pars["lambda_am"]>0.) or (pars["lambda_structure_ce"]>0.) or (pars["lambda_S"]>0.), (
+		assert not (pars.get("lambda_potts", 0.) > 0.) or pars.get("potts_model", ""), (
+			f'{self.name}._setup(): lambda_potts > 0 needs "potts_model", the path of a potts.py npz.'
+		)
+		assert (pars["lambda_am"]>0.) or (pars["lambda_structure_ce"]>0.) or (pars.get("lambda_potts", 0.)>0.) or (pars["lambda_S"]>0.), (
 			f'{self.name}._setup(): invalid value for the keys "lambda_am" ({pars["lambda_am"]}), "lambda_structure_ce" ({pars["lambda_structure_ce"]}) '
 			f'and "lambda_S" ({pars["lambda_S"]}). At least one must be positive.'
 		)
@@ -830,6 +862,9 @@ class ExtendedProteinRateSampler():
 		lines.append(f'# gradient mode:              {pars["grad_mode"]}')
 		lines.append(f'# attention multiplier:       {pars["lambda_am"]:.1e}')
 		lines.append(f'# structure_ce multiplier:    {pars["lambda_structure_ce"]:.1e}')
+		lines.append(f'# potts multiplier:           {pars["lambda_potts"]:.1e}')
+		if pars["lambda_potts"] > 0.:
+			lines.append(f'# potts model:                {pars["potts_model"]}')
 		if pars["energy_map"] != "none":
 			_cap = f' r_cap={pars["map_rcap"]}' if pars["energy_map"] == "logquad" else ''
 			lines.append(f'# energy map:                 {pars["energy_map"]} a={pars["map_a"]} b={pars["map_b"]} c={pars["map_c"]}{_cap} u_floor={pars["map_ufloor"]}')
@@ -887,6 +922,8 @@ class ExtendedProteinRateSampler():
 				"T_sftm": (0.1, float),
 				"lambda_am": (1.0, float),
 				"lambda_structure_ce": (0.0, float),
+				"lambda_potts": (0.0, float),
+				"potts_model": ("", str),
 				"lambda_S": (0.0, float),
 				"n_quad": (40, int),
 				"init_muts": (0, int),

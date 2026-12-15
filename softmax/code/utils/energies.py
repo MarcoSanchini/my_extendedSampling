@@ -237,3 +237,67 @@ def compute_U_pll(sequence_logits, tokens):
 	lg = sequence_logits if sequence_logits.dim() == 2 else sequence_logits.squeeze(0)
 	return torch.nn.functional.cross_entropy(
 		lg.float(), tokens.to(lg.device).long(), reduction="sum")
+
+
+# --------------------------------------------------------------------------- #
+# THE POTTS TERM (2026-12-15)                                                  #
+#                                                                              #
+# E_potts(s) = - sum_i h_i(s_i) - sum_{i<j} J_ij(s_i, s_j), with h and J fitted#
+# on the family alignment by monte_carlo/potts.py. Three properties U_am does  #
+# not have: it is fitted to a FAMILY, so its measure is multi-modal and the    #
+# natural homologues are not outliers of it by construction; its couplings     #
+# carry coevolution (measured: they predict the reference decode's contacts at #
+# AUC 0.76, where U_am's own per-pair contributions give 0.42-0.51); and it    #
+# has no reference sequence in it at all. It costs one matrix-vector product,  #
+# no ESM3 forward, and is linear-quadratic in the sequence probabilities, so   #
+# the gradient-informed proposal works on it unchanged.                        #
+# --------------------------------------------------------------------------- #
+
+POTTS_AA = "ACDEFGHIKLMNPQRSTVWY-"
+
+
+class PottsTerm:
+	"""Loads a potts.py npz once and evaluates it on sequence_probs.
+
+	The relaxed form is the one the discrete energy reduces to at a one-hot corner:
+
+	    E(p) = - sum_ia p_ia h_ia - 1/2 sum_iajb p_ia J_iajb p_jb      (J_ii = 0)
+
+	so E(onehot(s)) = E_potts(s) exactly, and dE/dp is available for free.
+	"""
+
+	def __init__(self, path, device=None, dtype=torch.float32):
+		import numpy as np
+		z = np.load(path, allow_pickle=True)
+		h = torch.as_tensor(z["h"], dtype=dtype)
+		J = torch.as_tensor(z["J"], dtype=dtype)
+		self.L, self.Q = h.shape
+		self.h = h.to(device) if device is not None else h
+		self.J = (J.reshape(self.L * self.Q, self.L * self.Q).to(device)
+			if device is not None else J.reshape(self.L * self.Q, self.L * self.Q))
+		self.meta = {k: z[k] for k in ("method", "theta", "pseudo", "n_seq", "Meff")
+			if k in z.files}
+		self._proj = None
+
+	def projection(self, vocab, device, dtype=torch.float32):
+		"""[K, Q] matrix taking ESM3 sequence-vocabulary probabilities to amino-acid ones.
+		Tokens outside the 20 amino acids (X, B, U, Z, O, <mask>, ...) map to nothing, so
+		they contribute no field and no coupling rather than being silently read as a gap."""
+		if self._proj is None:
+			P = torch.zeros(len(vocab), self.Q, dtype=dtype, device=device)
+			for k, tok in enumerate(vocab):
+				if tok in POTTS_AA[:20]:
+					P[k, POTTS_AA.index(tok)] = 1.0
+			self._proj = P
+		return self._proj
+
+	def __call__(self, sequence_probs, vocab=None):
+		"""sequence_probs: [L, K] over the ESM3 vocabulary (BOS/EOS already stripped), or
+		[L, Q] already in amino-acid space."""
+		p = sequence_probs
+		if p.shape[-1] != self.Q:
+			if vocab is None:
+				raise ValueError("PottsTerm: pass vocab to project from the ESM3 vocabulary")
+			p = p @ self.projection(vocab, p.device, p.dtype)
+		v = p.reshape(-1)
+		return -(p * self.h).sum() - 0.5 * (v @ (self.J @ v))

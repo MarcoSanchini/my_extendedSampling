@@ -1,0 +1,322 @@
+% ---------------------------------------------------------------------------
+% U = U_am + lambda * E_potts, and the supervisor's sigmoid proposal.
+% Written 2026-12-15, after the supervisor gave free rein on the energy.
+%
+% Everything measured here is CPU work on frames already in the repository.
+% Sources, with the script that wrote each:
+%   energy_rmsd/potts_heldout.npz (gitignored, 14 s to refit) <- potts.py fit --exclude-seqs
+%   energy_rmsd/potts_scores_heldout.csv                      <- potts.py score
+%   energy_rmsd/uam_potts_scan.csv                            <- uam_potts.py scan
+%   energy_rmsd/forms_frames.tsv                              <- energy_forms.py prepare
+% Sampler side: code/utils/energies.py (PottsTerm and the functional bank),
+% code/classes/rate_sampler.py (_E_potts), monte_carlo/run_nsites.py (--lambda-potts).
+% Companions: uam_dilemma.tex (why a new term is needed), energy_in_angstroms.tex (the map).
+%
+% Section 6 is deliberately empty: it is where the pilot chain lands.
+%
+% Build: cd softmax/docs && pdflatex potts_term.tex && pdflatex potts_term.tex
+% ---------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\sloppy
+
+\newcommand{\Uam}{U_{am}}
+\newcommand{\Epotts}{E_{\mathrm{potts}}}
+\newcommand{\file}[1]{\texttt{\small #1}}
+
+\newcommand{\pending}[2]{%
+	\begin{center}
+	\fcolorbox{gray!60}{gray!8}{%
+	\begin{minipage}{0.93\textwidth}
+	\small\textbf{To be filled: #1}\\[2pt]#2
+	\end{minipage}}
+	\end{center}}
+
+\title{A second term for the energy\\
+\large The generalised sigmoid, and $U = \Uam + \lambda \Epotts$}
+\author{Marco Sanchini}
+\date{15 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two proposals for changing the energy are examined and one is recommended. The first,
+replacing the squared difference of logarithms in $\Uam$ with a generalised sigmoid of the
+attention itself, is built and left ready to fit; two properties of the form are established
+first, that it depends on the attention map only through the histogram of its entries, which
+makes fitting its two parameters free, and that linearity in the RMSD is not a criterion that
+can separate functional forms, because the map $r(\Uam)$ already provides it. The second is a
+Potts model of the PTEN family, added as a term with no reference sequence in it. Fitted in
+fourteen seconds on a CPU with the scored homologues held out, its couplings predict the
+reference decode's contacts at AUC $0.763$, where $\Uam$'s own per-pair contributions predict
+them at $0.42$ to $0.51$; and the natural homologues hold a flat coupling energy out to
+$H_d = 200$ while the sampled frames lose theirs at nearly the rate random mutants do. In the
+combination $U = \Uam + \lambda \Epotts$ the natural homologues become typical of the ensemble
+at $\lambda \approx 1.2$, at which point the energy's ability to tell them from random mutants
+of the same distance has risen from AUC $0.75$ to $0.85$ and its structural signal is intact.
+That is the first value of $\lambda$ a chain should be run at.
+\end{abstract}
+
+\section{What is wrong, in one paragraph}
+
+$\Uam$ is right about \emph{where} to mutate and wrong about \emph{how much}. The sites it
+picks have the same mean relative solvent accessibility and family entropy as the sites
+evolution picks ($34.4$ against $34.8$, against $25.7$ for random choice), but it is a squared
+distance from one sequence, so its Boltzmann measure has a single basin at every temperature
+and the natural homologues sit at the $99.7$--$100$th percentile of its own ensemble at matched
+Hamming distance. The decomposition of 15 December added the mechanism: contacting pairs are
+$1.73\%$ of the map and carry $0.9$--$2.1\%$ of the energy, less than their share at the cold
+end, and the per-pair contribution is a cross-hatch of bright rows at the substituted
+positions --- attention-row redistribution, not coevolution. No choice of parameters repairs
+any of this, because all of it follows from the functional form. The question is therefore
+what to add or replace.
+
+\section{The generalised sigmoid}
+
+The proposal is
+\begin{equation}
+U_{\sigma}(x_0, a) \;=\; \sum_{i \le j} \frac{1}{1 + \exp\!\big(-(A_{ij} - x_0)/a\big)},
+\label{eq:sigmoid}
+\end{equation}
+with $(x_0, a)$ fitted. It is implemented as \file{compute\_U\_sigmoid} in
+\file{code/utils/energies.py}, together with a reference-anchored variant
+\file{compute\_U\_sigmoid\_ref}, which reads the same threshold as a \emph{soft contact map}
+and sums $|\sigma(A_{ij}) - \sigma(A^{\mathrm{ref}}_{ij})|^p$. Three remarks belong beside the
+proposal.
+
+\paragraph{Linearity is already free.} The energy the sampler runs today is $U = g(\Uam)$ with
+$g$ the direct fit $r(\Uam)$, so $U$ is in \aa ngstr\"oms and linear in the decode deviation
+on average by construction. Any monotone reparametrisation does the same, and none of them
+changes a single ordering of sequences. A new functional form can therefore not be chosen for
+linearity: what it can buy is a \emph{tighter} relation, less spread in $r$ at fixed $U$, and a
+better ensemble. There is one thing the fitted map genuinely cannot do, and it is the
+supervisor's stated motivation: $g$ was fitted on PTEN frames and carries PTEN's constants, so
+it does not transfer to another protein without refitting, whereas a functional form with two
+universal parameters might. That is a real argument for \eqref{eq:sigmoid} and it is tested by
+fitting $(x_0, a)$ on one target and evaluating on another, not by looking at a single
+protein's scatter plot.
+
+\paragraph{The criteria.} What separates forms is, in order: the partial Spearman correlation
+of $U$ with $r$ \emph{given} the Hamming distance, because the raw correlation is mostly
+distance and the residual is the structural signal; the typicality test, that the natural
+homologues not be outliers of the energy's own ensemble; and the spread of $r$ at fixed $U$.
+\file{energy\_forms.py evaluate} reports all three for every form in the bank.
+
+\paragraph{The form sees only the histogram.} $U_\sigma$ is a sum over pairs of a function of
+one entry, so it depends on the map only through the histogram of its entries: two maps with
+the same histogram and different structure have the same energy. Since the attention rows are
+normalised --- the measured total mass is $320.4$ of $L = 324$, and it moves only to $318.2$
+across a factor of $270$ in $\Uam$ --- it is a soft count at fixed mass, that is, a measure of
+how \emph{concentrated} the map is. That is a real quantity, and unlike $\Uam$ it is
+reference-free; it also has no fold specificity, since any sharply determined structure
+concentrates the map. The degeneracy is turned to use in \file{energy\_forms.py}: the GPU pass
+stores a $400$-bin logarithmic histogram per frame, and every $(x_0, a)$ is then re-evaluated
+on the CPU exactly, to a relative error of $10^{-4}$, with no second GPU run. On the six
+sequences whose maps are already saved the form carries signal, $\rho \approx \pm 0.94$ with
+the RMSD, but the sign flips with the threshold --- positive below $x_0 \approx 0.02$, where
+mid-strength entries multiply, negative above $0.05$, where the strong contacts weaken --- and
+the whole dynamic range is $0.2$ to $9.5\%$ of a large constant.
+
+\section{The Potts model}
+
+A Potts model is the standard object with exactly the properties $\Uam$ lacks:
+\begin{equation}
+\Epotts(s) \;=\; -\sum_i h_i(s_i) \;-\; \sum_{i<j} J_{ij}(s_i, s_j),
+\label{eq:potts}
+\end{equation}
+fitted to a \emph{family}, so its measure is multi-modal and the homologues cannot be outliers
+of it by construction; pairwise, so it can credit compensating substitutions; and with no
+reference sequence in it at all. It costs one matrix--vector product per evaluation, no ESM3
+forward, and it is quadratic in the sequence probabilities, so the gradient-informed proposal
+works on it unchanged.
+
+\file{potts.py} fits it on \file{pten\_natural/msa\_sources/uniref100\_aligned.a3m}, whose
+query is the 324-column construct itself, so the match columns map one to one onto the
+sampler's positions. Of $2449$ sequences, $2264$ survive a $20\%$ gap cut; reweighting at
+$80\%$ identity leaves $M_{\mathrm{eff}} = 287$, which is small, and the pseudocount carries
+correspondingly more weight. The default fit is mean-field DCA, one inversion of a
+$6480 \times 6480$ covariance, \textbf{fourteen seconds on four CPU cores}; pseudo-likelihood
+maximisation by Adam is available as \file{--method plm} for the GPU and should be better.
+Because the $879$ scored homologues come out of this very alignment, every number below is
+from a fit with \file{--exclude-seqs}, which drops the $1021$ alignment rows within $95\%$
+identity of them; $M_{\mathrm{eff}}$ is unchanged at $289$ and so are the results.
+
+\subsection{The couplings see the structure, and $\Uam$ does not}
+
+The one external check on a DCA fit is whether its couplings predict contacts. Scoring the
+APC-corrected coupling norms against the reference decode's contact map at $|i-j| \ge 6$ gives
+\textbf{AUC $0.763$} and a precision in the top $L$ predictions of $0.167$ against $0.012$ at
+random, a factor of $14$. Scoring $\Uam$'s own per-pair contribution map the same way, on the
+same contacts, gives the numbers in Table~\ref{tab:auc}: at or below chance everywhere, and
+worst at the cold end, which is the quantitative form of ``almost blind to the contact map''.
+
+\begin{table}[htbp]
+\centering
+\caption{Contact prediction, $|i-j| \ge 6$, against the reference decode's contact map. The
+Potts couplings are one number for the model; $\Uam$'s per-pair contributions are one map per
+sequence, so they are listed along the curve.}
+\label{tab:auc}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{6}{c}{$\Uam$ per-pair contribution, at $\Uam =$} \\
+\cmidrule(l){2-7}
+ & $33$ & $77$ & $312$ & $958$ & $2942$ & $9035$ \\
+\midrule
+AUC & $0.434$ & $0.420$ & $0.453$ & $0.464$ & $0.469$ & $0.509$ \\
+\midrule
+\multicolumn{7}{l}{Potts coupling norms (APC): \textbf{AUC $0.763$}, top-$L$ precision $0.167$
+(random $0.012$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Where the homologues live}
+
+Splitting \eqref{eq:potts} into its two terms is worth doing, because the field term is a
+per-site profile that an independent-site model also has, and the coupling term is the part no
+independent-site model can imitate. Table~\ref{tab:split} gives the means by Hamming band for
+the three populations.
+
+\begin{table}[htbp]
+\centering
+\caption{The two terms of the Potts energy, means by Hamming distance, held-out fit. The
+natural homologues hold their coupling energy roughly constant as they diverge --- that is
+what compensating substitutions look like --- while the sampled frames lose theirs at almost
+the rate random mutants do. The field term does not separate the three.}
+\label{tab:split}
+\begin{tabular}{lrrrcrrr}
+\toprule
+ & \multicolumn{3}{c}{coupling term} & & \multicolumn{3}{c}{field term} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+$H_d$ & natural & sampled & random & & natural & sampled & random \\
+\midrule
+$\le 80$     & $-6668$ & $-5666$ & $-5555$ & & $4045$ & $3809$ & $3629$ \\
+$80$--$160$  & $-5662$ & $-3062$ & $-2789$ & & $3942$ & $3085$ & $2547$ \\
+$160$--$240$ & $-6004$ & $-1149$ & $\phantom{-}-802$ & & $3834$ & $2038$ & $1342$ \\
+$240$--$330$ & ---     & $\phantom{-}-210$ & $\phantom{-0}-90$ & & --- & $762$ & $232$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Read as a whole energy, the picture is the mirror image of $\Uam$'s. The reference is at
+$-2882$, the natural homologues at $-2596 \pm 264$, random mutants at $-335$ and the sampled
+frames at $+383$; at matched Hamming distance the homologues sit at the \textbf{0th percentile}
+of the sampled ensemble, where $\Uam$ put them at the $99.7$--$100$th. Under the family model it
+is the sampler's own frames that are implausible. Its correlation with the Hamming distance on
+sampled frames is only $-0.14$, so it is not a disguised distance from the reference, which is
+the entire point.
+
+\section{The combination, and how to choose $\lambda$}
+
+\subsection{The scale}
+
+Both terms grow with the Hamming distance, so the slopes $dU/dH_d$ fix the $\lambda$ at which
+one substitution costs the same in each. The slope depends strongly on the regime: over all
+sampled frames $d\Uam/dH_d = 87.1$ and $d\Epotts/dH_d = 6.06$, giving $\lambda^\star = 14.4$,
+while over the folded frames alone ($H_d \le 160$) the two are $6.17$ and $21.2$, giving
+$\lambda^\star = 0.29$. The difference is $\Uam$'s super-linearity: in the regime we actually
+sample it charges very little per substitution, and the Potts term already charges more at
+$\lambda = 1$. The operating range is therefore $\lambda$ of order one, not of order ten.
+
+\subsection{The scan}
+
+Table~\ref{tab:scan} scores the $1801$ prepared frames --- $60$ per temperature over all
+twenty-five, plus $150$ natural homologues and $150$ random mutants --- under
+$U = \Uam + \lambda \Epotts$.
+
+\begin{table}[htbp]
+\centering
+\caption{$U = \Uam + \lambda \Epotts$ over a grid of $\lambda$. ``nat pct'' is where the
+natural homologues fall in the sampled ensemble at matched $H_d$: $50$ is the target, $100$ is
+$\Uam$'s failure. ``AUC'' is naturals against random mutants of the same distance.
+``partial'' is the Spearman correlation with the decode RMSD given $H_d$, on this set.}
+\label{tab:scan}
+\begin{tabular}{rrrrrr}
+\toprule
+$\lambda$ & nat pct & rnd pct & AUC nat/rnd & partial $|H_d$ & Potts share of $|U|$ \\
+\midrule
+$0$      & $100.0$ & $100.0$ & $0.746$ & $0.580$ & $0.000$ \\
+$0.089$  & $100.0$ & $100.0$ & $0.755$ & $0.579$ & $0.006$ \\
+$0.38$   & $\phantom{0}99.8$ & $100.0$ & $0.781$ & $0.576$ & $0.025$ \\
+$0.79$   & $\phantom{0}80.3$ & $100.0$ & $0.805$ & $0.571$ & $0.051$ \\
+$\mathbf{1.63}$ & $\phantom{0}\mathbf{36.3}$ & $\phantom{0}99.3$ & $\mathbf{0.851}$ & $\mathbf{0.562}$ & $0.101$ \\
+$3.38$   & $\phantom{0}22.4$ & $\phantom{0}98.8$ & $0.960$ & $0.538$ & $0.188$ \\
+$7.0$    & $\phantom{00}4.3$ & $\phantom{0}97.6$ & $0.991$ & $0.456$ & $0.324$ \\
+$14.5$   & $\phantom{00}1.1$ & $\phantom{0}96.3$ & $0.998$ & $0.310$ & $0.498$ \\
+$30$     & $\phantom{00}0.1$ & $\phantom{0}94.2$ & $0.999$ & $0.237$ & $0.673$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The homologues pass through the body of the ensemble at $\lambda \approx 1.2$, and they do it
+while the random mutants stay at the top, where they belong: the combination is not simply
+lowering everything that is far from the reference. Over the same interval the energy's
+ability to tell a homologue from a random mutant of the same distance rises from $0.746$ to
+$0.851$, and the structural signal is essentially untouched ($0.580 \to 0.562$); it is only
+past $\lambda \approx 3$ that the Potts term starts to cost structure. \textbf{The recommended
+first value is $\lambda = 1.2$, with $0.4$ and $3$ as the bracket.}
+
+\subsection{What the scan cannot tell you}
+
+It scores frames that were sampled with $\Uam$, so it says which energy \emph{ranks} them
+better, not what the new ensemble looks like. The honest extension is importance reweighting,
+and it fails immediately: at $T = 4$ the effective sample size falls from $60$ frames to $3.1$
+by $\lambda = 0.07$ and to $1$ by $\lambda = 0.17$. That is itself informative --- the two
+ensembles do not overlap at any interesting $\lambda$, so the combined energy will sample
+something genuinely different --- but it means the only way to the answer is a chain.
+
+\section{What to run}
+
+The term is in the sampler, off by default. \file{run\_nsites.py} takes \file{--lambda-potts}
+and \file{--potts-model}; the term is loaded once, evaluated on the sequence probabilities, and
+recorded in \file{pars.txt} so a resume cannot silently change the energy. A pilot:
+
+\begin{quote}\small\ttfamily
+python -u potts.py fit --exclude-seqs energy\_rmsd/forms\_frames.tsv \textbackslash\\
+\phantom{xx}--out energy\_rmsd/potts\_heldout.npz\\[4pt]
+python -u run\_nsites.py --ref pten\_1d5r --T 4 --moves 5000 \textbackslash\\
+\phantom{xx}--lambda-am 1.0 --lambda-potts 1.2 \textbackslash\\
+\phantom{xx}--potts-model energy\_rmsd/potts\_heldout.npz \textbackslash\\
+\phantom{xx}--out pten1d5r\_study/potts\_pilot/T4
+\end{quote}
+
+Three things decide whether it is worth a production pair. First, \textbf{cost}: the Potts term
+is a matrix--vector product beside an ESM3 forward pass, so the time per move should not move
+at all, and if it does something is wrong. Second, \textbf{acceptance}: the energy is larger,
+so acceptance will fall; the question is whether it falls so far that the chain stops mixing,
+and the comparison is against the $\Uam$ ladder at the same temperature. Third, and the one
+that matters, the \textbf{typicality test} on the chain's own frames: the natural homologues
+must land in the body of the new ensemble at matched $H_d$, not at either end. The scan says
+they should at $\lambda \approx 1.2$; the scan has never seen a frame drawn from this energy.
+
+\section{Results of the pilot}
+
+\pending{the pilot chain at $\lambda = 1.2$}{Time per move against the $\Uam$ ladder,
+acceptance, and the typicality percentile of the natural homologues in the chain's own frames.
+Then, if those are sound, a two-start pair for the equilibrium verdict (|z| < 2 on
+$\langle U \rangle$ and $\hat{R} < 1.05$), and the per-site entropies and K-sites, which are
+the comparison that decides whether the new ensemble is better and not merely different.}
+
+\section{Caveats}
+
+The fit is mean-field with $M_{\mathrm{eff}} = 287$, which is a thin alignment; the
+pseudo-likelihood fit is the first thing to improve, and its contact AUC is the measure of
+whether it helped. The contact map the AUC is measured against is the reference's ESM3 decode,
+not the crystal, so it is a comparison between two models, though the decode is within
+$1.98$\,\AA\ of 1D5R. The typicality scan is a ranking test on frames sampled from another
+energy, as \S4.3 says. And the Potts energy is PTEN-specific by construction: it transfers to
+another protein only by refitting on that family, which is the opposite of the sigmoid's
+selling point and the reason both are worth keeping in the bank.
+
+\end{document}
