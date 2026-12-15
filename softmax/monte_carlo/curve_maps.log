@@ -1,0 +1,18 @@
+nohup: ignoring input
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 33168.47it/s]
+# pten_1d5r, L=324; reference decode: mean pLDDT 88.8, 903 CA contacts at 8.0 A
+ reference  U_am       0.0  Hd   0  pLDDT  88.8  rmsd_ref  0.00  rmsd_xtal  1.98  contacts 903
+      lin0  U_am      33.1  Hd  13  pLDDT  88.6  rmsd_ref  0.41  rmsd_xtal  1.99  contacts 905
+      lin1  U_am    1833.2  Hd 220  pLDDT  85.5  rmsd_ref  1.39  rmsd_xtal  2.03  contacts 908
+      lin2  U_am    3633.5  Hd 249  pLDDT  83.1  rmsd_ref  1.63  rmsd_xtal  2.36  contacts 917
+      lin3  U_am    5433.5  Hd 281  pLDDT  76.1  rmsd_ref  2.74  rmsd_xtal  2.87  contacts 906
+      lin4  U_am    7241.7  Hd 285  pLDDT  74.4  rmsd_ref  2.81  rmsd_xtal  2.93  contacts 913
+      lin5  U_am    9035.0  Hd 291  pLDDT  72.7  rmsd_ref  4.63  rmsd_xtal  2.94  contacts 890
+      log0  U_am      33.1  Hd  13  pLDDT  88.6  rmsd_ref  0.41  rmsd_xtal  1.99  contacts 905
+      log1  U_am      77.1  Hd  25  pLDDT  88.3  rmsd_ref  0.50  rmsd_xtal  2.02  contacts 905
+      log2  U_am     312.0  Hd  84  pLDDT  89.1  rmsd_ref  0.80  rmsd_xtal  2.07  contacts 913
+      log3  U_am     958.3  Hd 158  pLDDT  86.7  rmsd_ref  1.49  rmsd_xtal  2.39  contacts 913
+      log4  U_am    2942.1  Hd 254  pLDDT  83.4  rmsd_ref  2.13  rmsd_xtal  2.47  contacts 918
+      log5  U_am    9035.0  Hd 291  pLDDT  72.7  rmsd_ref  4.63  rmsd_xtal  2.94  contacts 890
+
+wrote energy_rmsd/curve_maps.npz
