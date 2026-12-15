@@ -77,6 +77,47 @@ section 9 is where the re-run lands; appendix A keeps what the inverted version 
 % ===========================================================================
 \section{What the sampler now computes}
 
+\subsection*{Notation}
+
+\begin{center}
+\small
+\begin{tabular}{llp{0.56\textwidth}}
+\toprule
+symbol & units & what it is\\
+\midrule
+$\Uam$ & --- & the attention energy, $\sum_{i<j}\left[\log A_{ij}(\text{seq}) - \log
+A_{ij}(\text{ref})\right]^2$ over ESM3's symmetrised final-layer attention map. Zero at the
+reference by construction, and the quantity every chain before 12 December sampled.\\
+$r$ & \aa & \textbf{the structural deviation}: the C$\alpha$ RMSD, after superposition, between
+the ESM3 decode of the sequence and the ESM3 decode of the \emph{reference sequence}
+(\texttt{rmsd\_ref} in the scored files). Reference to reference is 0 by definition; repeated
+decodes of one sequence differ by 0.05--0.17\,\aa, which is this coordinate's noise floor.\\
+$r_{\text{xtal}}$ & \aa & the same RMSD taken against the 1D5R crystal instead. Not used as
+the fit target: the reference's own decode already sits 1.98\,\aa\ from the crystal, so
+$r_{\text{xtal}}$ is floored there and has almost no range over the folded ensemble.\\
+$U = g(\Uam)$ & \aa & the sampled energy: the value of $r$ the fit predicts from $\Uam$.
+Logged in \texttt{data.dat}'s \texttt{U} column; $\Uam$ keeps its own column beside it.\\
+$\Tf$ & \aa & the temperature of a mapped chain, in the same units as $U$
+(section~\ref{sec:slack}).\\
+$T_{am}$ & --- & the temperature of a $\Uam$ chain: the ladder $T = 1 \ldots 1000$ that every
+earlier result in the project is indexed by.\\
+$r_0$, $u_{\text{floor}}$ & \aa, --- & the tolerance: the deviation below which the energy is
+declared flat, and the $\Uam$ that corresponds to it, $g(u_{\text{floor}}) = r_0$.\\
+$Hd$ & --- & Hamming distance from the reference sequence, out of 324 residues.\\
+$z$, $\hat{R}$, $\tau_U$, $N_{\text{eff}}$ & --- & the equilibrium statistics: the
+$\tau$-corrected gap between the two starts' $\langle U\rangle$ in standard errors, the
+Gelman--Rubin ratio, the integrated autocorrelation time of $U$ in moves, and the effective
+sample size.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Throughout, ``the fit'' is a relation between $\Uam$ and $r$ measured on 14\,472 frames whose
+structures were actually decoded; ``the map'' is that relation used as the energy.
+
+\subsection*{The energy}
+
 The energy is
 \begin{equation}
 	U \;=\; \lambda_{am}\, E(\Uam), \qquad
@@ -196,8 +237,24 @@ by band of measured $r$ --- the quantity the sampler actually pays for.}
 \label{fig:fit}
 \end{figure}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logrev_predicted.png}
+\caption{The same data read as a prediction. \textbf{Left:} what the energy says, $g(\Uam)$,
+against the deviation actually decoded, with the line $y=x$. The flat shelf at 0.489\,\aa\ is
+the fit's own minimum, below which $g$ does not resolve anything. The held-out random mutants
+(grey) lie on the relation too, which the inverted fit's version of this plot did not show:
+it read their median deviation at 4.0 times the measured value, against 0.995 here.
+\textbf{Right:} the residual $g(\Uam) - r$ in \aa ngstr\"oms against the measured $r$, with
+the median per band. It is flat to within 0.1\,\aa\ out to 5\,\aa, which covers the whole
+folded range and the first three points of the production grid; beyond 12\,\aa\ it turns down
+to $-2.9$, but only $T=1000$ frames live there and the grid tops out near 10\,\aa.}
+\label{fig:predicted}
+\end{figure}
+
 % ===========================================================================
 \section{The map and its one guard}
+\label{sec:guard}
 
 Equation~\eqref{eq:fit} is a parabola in $\ln \Uam$ with $s>0$, so it has a \emph{minimum} at
 \begin{equation}
@@ -298,7 +355,10 @@ separate choice of units left to make, and $T_{am}$ was never dimensionless eith
 in units of $\Uam$, which are squared differences of log attention, and
 nobody could say what one of them was.
 
-Being a length, $\Tf$ can be read off two ways.
+Being a length, $\Tf$ can be read off two ways. One word first, because it is used
+throughout: by the \emph{slack} we mean how much structural deviation the chain is allowed to
+accumulate beyond the tightest structures it could reach --- how loose the requirement is, in
+\aa ngstr\"oms, not how far the chain has wandered in sequence.
 
 \paragraph{Locally: the distance that costs one $e$-fold.} A state whose predicted deviation is
 $\Tf$ \aa ngstr\"oms further out is $e$ times less probable. At $\Tf = 0.0018$\,\aa\ that is
@@ -306,7 +366,8 @@ brutal --- two thousandths of an \aa ngstr\"om --- and it is why the energy alon
 chain at the tightest structure it can reach. Nothing in the ensemble sits far out because the
 energy allows it; it sits there because there are vastly more sequences there.
 
-\paragraph{At equilibrium: the price of an \aa ngstr\"om of slack.} Write the free energy in the
+\paragraph{At equilibrium: the price of an \aa ngstr\"om of slack.} This is the reading that
+matters, because it is what fixes where the ensemble sits. Write the free energy in the
 coordinate the energy now speaks in, $F(r) = r/\Tf - S(r)$, with $S(r)$ the log number of
 sequences whose decode lands at deviation $r$. Minimising gives
 \begin{equation}
@@ -321,7 +382,7 @@ at $0.0057$, 6.8 at $0.146$, 4.9 at $0.206$. The exchange rate collapses by two 
 magnitude across the sweep, which is the same statement as the fold breaking: once the structure
 is gone, another \aa ngstr\"om of deviation costs almost nothing in sequence terms.
 
-\paragraph{Slack beyond \emph{what}.} If a tolerance floor $r_0$ is set, the energy is flat
+\paragraph{Beyond \emph{what}.} If a tolerance floor $r_0$ is set, the energy is flat
 below it and equation~\eqref{eq:slack} applies to the shell above: $r_0$ fixes where the cost
 starts and $\Tf$ fixes how far past it the ensemble settles. With no floor --- the default here
 --- the role of $r_0$ is played by the fit's own minimum, $r = 0.489$\,\aa\ at $\Uam = 35.1$,
@@ -600,7 +661,7 @@ deviation --- is the deviation ESM3 decodes. Under the inverted fit this held to
 should halve the second number.}
 
 % ===========================================================================
-\section{The typicality test, and the one experiment left}
+\section{The typicality test, and what a wider tolerance does}
 \label{sec:typicality}
 
 The standing acceptance test for an energy is that natural homologues be \emph{typical} of its
@@ -612,15 +673,118 @@ energy, while the ensemble at matched distance sat at 1.07\,\aa, and the sampler
 naturals' own energy only by travelling out to Hamming distance 250.
 
 So at the naturals' sequence distance the sampler is twice as close to the reference structure
-as they are, and at their energy it is seventy-five substitutions further away. The experiment
-that tests the obvious response is one pair of chains at a tolerance of $r_0 \approx 2$\,\aa,
-the naturals' own reading: does that ensemble sit at their Hamming distance, or overshoot it
-the way the $\Tf=0.0057$ one does?
+as they are, and at their energy it is seventy-five substitutions further away. The obvious
+response is to stop asking for more accuracy than the naturals themselves have: set the
+tolerance to their own 2\,\aa\ and see where the ensemble goes.
 
-\pending{the 2\,\aa\ tolerance}{\texttt{pten1d5r\_study/logrev\_r2}, two chains at
-$\Tf$ matched to $r_0 = 2$\,\aa\ ($u_{\text{floor}} = 3559$ under
-equation~\eqref{eq:fit}): the ensemble's Hamming distance against the naturals' 154--175, and
-their percentile inside it.}
+\subsection{Method: what a floor is, and why run one at all}
+\label{sec:floor}
+
+The sampler as it now stands has \emph{no} floor --- the direct fit needs none, which is
+section~\ref{sec:guard}, and the four production pairs were run without one. For this
+experiment a floor was imposed deliberately: with \texttt{--map-rfloor 2.0} the energy is
+\emph{flat at 2\,\aa\ for every structure at 2\,\aa\ or closer} and rises normally above, so
+the sampler stops distinguishing anything inside that shell.
+
+That is a different experiment from simply warming the chain, and the difference is the point.
+There are two ways to let the chain reach 2\,\aa:
+
+\begin{itemize}
+	\item \textbf{raise $\Tf$} until $\langle r\rangle = 2$\,\aa. The energy still charges for
+		every fraction of an \aa ngstr\"om, so the ensemble is a soft Boltzmann cloud with a
+		tail well past 2\,\aa\ --- some of its sequences are worse than 2\,\aa, and they are
+		there because they are numerous.
+	\item \textbf{floor at $r_0 = 2$\,\aa} and keep $\Tf$ cold. Now 2\,\aa\ is a
+		\emph{requirement}, not a price: everything inside it is equally acceptable, and
+		almost nothing outside it is accepted at all.
+\end{itemize}
+
+The second is the literal statement of what this project says it is doing --- sample sequence
+space by foldability at tolerance $r_0$ --- with $r_0$ a number in \aa ngstr\"oms that a
+structural biologist can argue about, rather than a temperature nobody can interpret. It also
+separates two things that $\Tf$ alone conflates, the accuracy demanded and the looseness
+allowed around it. So the floor is a way of \emph{posing a question}, not a numerical trick,
+and the question it poses here is the sharp form of the typicality one.
+
+It does also make the chain mix faster in sequence space, since a flat energy is free
+diffusion, but that is a side effect and a slightly treacherous one: it empties the
+equilibrium test of content, as the numbers below show. And it is worth saying plainly that
+the floor's original reason is gone --- under the inverted fit a floor was \emph{required},
+because without one a reference-started chain accepted nothing at all (appendix~A.2). That was
+a defect of the curve, not a feature of the method.
+
+\subsection{The result: it overshoots}
+
+\texttt{pten1d5r\_study/logrev\_r2}, two chains at $\Tf = 0.0018$ with $r_0 = 2$\,\aa\
+($u_{\text{floor}} = 3558.9$ through equation~\eqref{eq:fit}), 150\,000 moves each, 15 December.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+start & acceptance & $\langle U\rangle$ (\aa) & $\langle\Uam\rangle$ & $\langle Hd\rangle$\\
+\midrule
+reference & 0.326 & 2.001 & 3543 & 258.3\\
+homologue & 0.333 & 2.001 & 3543 & 257.8\\
+\midrule
+\multicolumn{5}{l}{$z = +1.3$, \quad $\hat{R} = 1.000$, \quad $N_{\text{eff}} = 6800$:
+\textbf{PASS}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two starts agree to three decimal places and the pair passes the equilibrium rule
+outright. That is less impressive than it looks: at this tolerance both chains live
+\emph{on} the floor --- $\langle\Uam\rangle = 3543$ against a floor at 3558.9 --- where the
+energy is flat by construction, so $U$ has nothing to fluctuate about ($\tau_U = 20$ moves,
+$N_{\text{eff}} = 6800$) and agreement in $U$ is nearly automatic. The informative coordinate
+is the sequence one, and there the result is unambiguous:
+
+\begin{quote}
+With the tolerance set at the naturals' own energy, 2\,\aa, the ensemble sits at Hamming
+distance 258, not at their 154--175.
+\end{quote}
+
+So the typicality gap is not an artefact of reading the energy too tightly. Raising the
+tolerance to exactly where the naturals sit does not bring the ensemble to them; it lets the
+chain run another eighty substitutions further out and stop only when the 2\,\aa\ wall stops
+it. Entropy presses the chain against the wall from below --- there are overwhelmingly more
+sequences at larger $\Uam$ --- so the ensemble is, as designed, close to uniform over
+everything the energy declines to distinguish at 2\,\aa, and that set reaches $Hd$ 258 of 324.
+The naturals are a hundred substitutions short of it.
+
+It is also the same overshoot reached by the \emph{other} route --- the inverted sweep's
+$\Tf = 0.0052$ pair, warmed rather than floored, sat at 1.8\,\aa\ and $Hd$ 250 --- so the
+answer does not depend on which way the 2\,\aa\ is imposed. That is what makes it a result
+about the energy rather than about a setting.
+
+Nothing in $\Uam$ --- a squared distance from one sequence, and nearly additive over sites in
+the folded regime --- can hold a chain at $Hd$ 175 while allowing 2\,\aa\ of deviation. A term
+that could is one with \emph{no reference sequence in it at all}, so that it charges for
+implausible combinations rather than for distance from one particular protein. Two candidates:
+
+\begin{itemize}
+	\item the \textbf{ESM3 pseudo-likelihood}, $-\sum_i \log p(a_i \mid a_{\neq i})$: how
+		surprised the model is by each residue given the rest of the sequence. No reference
+		enters, and it is one forward pass per move.
+	\item a \textbf{Potts model} fitted to the PTEN family alignment, which is the standard
+		direct-coupling model of a protein family:
+		\begin{equation}
+			E(a_1\ldots a_L) = -\sum_i h_i(a_i) - \sum_{i<j} J_{ij}(a_i, a_j).
+		\end{equation}
+		The $h_i$ are per-site preferences, exactly what a conservation profile gives; the
+		$J_{ij}$ --- the \emph{couplings} --- are the part $\Uam$ has no analogue of. A
+		coupling says which \emph{pairs} of amino acids go together at two given positions,
+		so it credits a compensating double substitution that a per-site model, or a distance
+		from one sequence, would charge twice for. Evolution is full of those, which is the
+		likeliest reason the naturals sit where the sampler does not. It is a CPU model,
+		fitted once on the 2716-sequence family, and would serve as the baseline rather than
+		as the final energy.
+\end{itemize}
+
+\paragraph{What it does \emph{not} say.} The chains at this tolerance still fold --- that is
+what a 2\,\aa\ predicted deviation means, and the inverted sweep's decode pass confirmed the
+prediction to 0.03--0.09\,\aa\ in this range. The energy is not wrong about structure at $Hd$
+258; it is silent about everything else, and evolution is not.
 
 % ===========================================================================
 \section{What to say}
@@ -664,10 +828,15 @@ give the same $dt$ precisely when $\Tf$ is taken from the dictionary --- the two
 at $g' = \Tf/T_{am}$. \emph{Caveat:} that is a prediction; the check is the measured
 acceptance, section~\ref{sec:dt}.
 
-\paragraph{8. The typicality test is still failed, and it now names its own experiment.} The
+\paragraph{8. The typicality test is still failed, and a wider tolerance does not fix it.} The
 naturals read 2.0--2.3\,\aa\ where the ensemble at their Hamming distance reads 1.07, and the
-sampler reaches their energy only at Hamming distance 250. One pair of chains at a 2\,\aa\
-tolerance decides whether a wider tolerance closes the gap or overshoots it.
+sampler reaches their energy only at Hamming distance 250. The obvious response --- set the
+tolerance to their own 2\,\aa\ --- was run on 15 December and overshoots: the ensemble sits at
+$Hd$ 258, a hundred substitutions past them, and both starts agree on it
+(section~\ref{sec:typicality}). So the gap is not a question of scale, and the term that is
+missing is one with no reference sequence in it: the ESM3 pseudo-likelihood, or the pair
+couplings $J_{ij}$ of a Potts model fitted to the family, which credit compensating pairs of
+substitutions that a distance from one sequence charges for twice.
 
 % ===========================================================================
 \appendix
