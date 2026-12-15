@@ -805,11 +805,23 @@ row and column, and $\Uam$ counts those tilts.
 \includegraphics[width=\textwidth]{figures/curve_contacts_log.png}\\[4pt]
 \includegraphics[width=\textwidth]{figures/curve_attention_log.png}
 \caption{Six sequences spaced evenly in $\log \Uam$, every one of them folded.
-\textbf{Top:} the C$\alpha$ contact map at 8\,\AA\ --- black kept, teal lost, orange gained
-against the reference's own decode. \textbf{Bottom:} the per-pair contribution to $\Uam$ on one
+\textbf{Top:} the C$\alpha$ contact map at 8\,\AA\ --- the sequence's own contacts in black
+over the reference decode's in grey. \textbf{Bottom:} the per-pair contribution to $\Uam$ on one
 shared logarithmic colour scale. The contact maps are nearly the same picture; the attention
 contributions are a cross-hatch over the whole map with a dark diagonal.}
 \label{fig:curveatt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/curve_contactdiff_log.png}
+\caption{Only the contacts that \emph{moved}, for the same six sequences: kept in pale grey,
+lost in teal, gained in orange. Of the reference decode's 903 contacts, 18 are lost and 20
+gained at $\Uam = 33$, rising to 176 lost and 163 gained at $\Uam = 9035$ --- a fifth of the
+map, concentrated near the diagonal and in the C2 domain, while the fold itself stays within
+3\,\AA\ of the crystal. The same figure spaced evenly in $\Uam$ is
+\file{figures/curve\_contactdiff\_lin.png}.}
+\label{fig:curvediff}
 \end{figure}
 
 \begin{figure}[htbp]
