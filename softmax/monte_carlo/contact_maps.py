@@ -266,14 +266,17 @@ def fig_contact(d, kind, path):
 		ax[k].scatter(np.r_[sj, si], np.r_[si, sj], s=1.4, color=INK, linewidths=0)
 		head = "reference" if k == 0 else f"$U_{{am}}$ {d['U_am'][i]:.0f}"
 		tail = f"{int(cuu.sum())} contacts" if k == 0 else (
-			f"$Hd$ {d['Hd'][i]}, {int(cuu.sum())} contacts")
-		ax[k].set_title(f"{head}\n{tail}", fontsize=8)
+			f"$Hd$ {d['Hd'][i]}, {int(cuu.sum())} contacts\n"
+			f"{d['rmsd_xtal'][i]:.1f} Å to the crystal")
+		ax[k].set_title(f"{head}\n{tail}", fontsize=7.5)
 		ax[k].set_xlabel("residue")
 		ax[k].set_xlim(0, cu.shape[0]); ax[k].set_ylim(0, cu.shape[0])
 		ax[k].set_aspect("equal")
 	ax[0].set_ylabel("residue")
+	folded = np.nanmax([d["rmsd_xtal"][i] for i in idx[1:]]) < 3.0
 	fig.suptitle(f"C$\\alpha$ contact maps at 8 \u00c5, {'evenly' if kind == 'lin' else 'logarithmically'} "
-		f"spaced in $U_{{am}}$ \u2014 every one of these sequences folds", fontsize=10, y=1.04)
+		f"spaced in $U_{{am}}$" + (" \u2014 every one of these sequences folds" if folded else
+		" \u2014 the top of the range no longer folds"), fontsize=10, y=1.06)
 	fig.savefig(path, dpi=190, bbox_inches="tight")
 	plt.close(fig)
 	print("wrote", path)
@@ -337,6 +340,33 @@ def fig_attention(d, kind, path):
 		label="$(\\log A_{ij} - \\log A^{ref}_{ij})^2$")
 	fig.suptitle("Where $U_{am}$ comes from: the per-pair contribution, one shared log scale",
 		fontsize=10, y=1.02)
+	fig.savefig(path, dpi=190, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", path)
+
+
+def fig_attention_raw(d, kind, path):
+	"""The attention maps themselves, A_ij, reference included -- not the contribution to U_am.
+	A is a softmax output spanning many decades, so the colour scale is logarithmic and shared."""
+	import matplotlib.pyplot as plt
+	from matplotlib.colors import LogNorm
+	idx = _sel(d, kind)
+	A = [d["amap_ref"] if k == 0 else d["amap"][i] for k, i in enumerate(idx)]
+	n = len(idx)
+	fig, ax = plt.subplots(1, n, figsize=(2.35 * n, 3.1), sharex=True, sharey=True)
+	ax = np.atleast_1d(ax)
+	stack = np.concatenate([a.ravel() for a in A])
+	vmin = max(float(np.percentile(stack, 50)), 1e-12)
+	vmax = float(np.percentile(stack, 99.99))
+	for k, i in enumerate(idx):
+		im = ax[k].imshow(np.maximum(A[k], vmin), origin="lower", cmap="magma",
+			norm=LogNorm(vmin=vmin, vmax=vmax), interpolation="nearest")
+		head = "reference" if k == 0 else f"$U_{{am}}$ {d['U_am'][i]:.0f}, $Hd$ {d['Hd'][i]}"
+		ax[k].set_title(head, fontsize=8)
+		ax[k].set_xlabel("residue")
+	ax[0].set_ylabel("residue")
+	fig.colorbar(im, ax=list(ax), pad=0.015, fraction=0.025, label="$A_{ij}$")
+	fig.suptitle("The attention maps themselves, one shared log scale", fontsize=10, y=1.02)
 	fig.savefig(path, dpi=190, bbox_inches="tight")
 	plt.close(fig)
 	print("wrote", path)
@@ -419,10 +449,11 @@ def cmd_plot(args):
 	os.makedirs(out, exist_ok=True)
 	for kind in ("lin", "log"):
 		if any(str(f).startswith(kind) for f in d["frame_id"]):
-			fig_contact(d, kind, os.path.join(out, f"curve_contacts_{kind}.png"))
-			fig_contact_diff(d, kind, os.path.join(out, f"curve_contactdiff_{kind}.png"))
-			fig_attention(d, kind, os.path.join(out, f"curve_attention_{kind}.png"))
-	fig_decomposition(d, os.path.join(out, "curve_decomposition.png"))
+			fig_contact(d, kind, os.path.join(out, f"curve_contacts_{kind}{args.tag}.png"))
+			fig_contact_diff(d, kind, os.path.join(out, f"curve_contactdiff_{kind}{args.tag}.png"))
+			fig_attention(d, kind, os.path.join(out, f"curve_attention_{kind}{args.tag}.png"))
+			fig_attention_raw(d, kind, os.path.join(out, f"curve_attentionmap_{kind}{args.tag}.png"))
+	fig_decomposition(d, os.path.join(out, f"curve_decomposition{args.tag}.png"))
 
 	fid = [str(x) for x in d["frame_id"]]
 	idx = [i for i, f in enumerate(fid) if f != "reference"]
@@ -469,6 +500,8 @@ def main():
 
 	q = sub.add_parser("plot", help="CPU: the figures")
 	q.add_argument("--npz", default="energy_rmsd/curve_maps.npz")
+	q.add_argument("--tag", default="",
+		help="suffix for the figure names, e.g. _all for the run that includes unfolded frames")
 	q.add_argument("--out-dir", default="../docs/figures")
 	q.set_defaults(fn=cmd_plot)
 

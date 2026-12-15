@@ -814,6 +814,20 @@ contributions are a cross-hatch over the whole map with a dark diagonal.}
 
 \begin{figure}[htbp]
 \centering
+\includegraphics[width=\textwidth]{figures/curve_attentionmap_log.png}
+\caption{The attention maps themselves, $A_{ij}$, on one shared logarithmic scale, the
+reference first. They are, by eye, the same map over a factor of 270 in $\Uam$: the Pearson
+correlation of $\log A$ with the reference is 0.9998, 0.9996, 0.9985, 0.9955, 0.9862, 0.9594
+along the row, and the median relative change $|A - A^{\mathrm{ref}}|/A^{\mathrm{ref}}$ is
+1.2\%, 1.8\%, 4.4\%, 8.0\%, 14.3\%, 24.9\%. $\Uam$ is the \emph{sum of the squares} of those
+small relative changes over $52\,326$ pairs, which is why it spans two decades while the
+picture does not move. Evenly spaced in $\Uam$:
+\file{figures/curve\_attentionmap\_lin.png}.}
+\label{fig:curveraw}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
 \includegraphics[width=\textwidth]{figures/curve_contactdiff_log.png}
 \caption{Only the contacts that \emph{moved}, for the same six sequences: kept in pale grey,
 lost in teal, gained in orange. Of the reference decode's 903 contacts, 18 are lost and 20
