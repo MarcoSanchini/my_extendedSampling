@@ -359,6 +359,111 @@ def cmd_evaluate(args):
 	print(f"wrote {args.out_table}")
 
 
+def _auc_matched(d, col, window=10):
+	"""Natural homologues against random mutants of the same Hd."""
+	nat, rnd = d[d.group == "natural"], d[d.group == "random"]
+	wins = tot = 0
+	for _, a in nat.iterrows():
+		m = rnd[np.abs(rnd.Hd - a.Hd) <= window]
+		wins += float((m[col] > a[col]).sum()) + 0.5 * float((m[col] == a[col]).sum())
+		tot += len(m)
+	return wins / tot if tot else np.nan
+
+
+def cmd_plot(args):
+	"""The supervisor's sigmoid, in four panels: where the threshold sits in the map's own
+	histogram, the energy against the decode RMSD, and how the two criteria move with x0."""
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	from scipy.stats import spearmanr
+
+	d = _load_eval(args)
+	z = np.load(os.path.join(HERE, args.scores.replace(".csv", "_hist.npz")), allow_pickle=True)
+	order = {f: i for i, f in enumerate(z["frame_id"])}
+	d = d[d.frame_id.isin(order)].reset_index(drop=True)
+	H = z["hist"][[order[f] for f in d.frame_id]].astype(np.float64)
+	edges = z["edges"]
+	centres = np.r_[0.0, np.sqrt(edges[:-1] * edges[1:]), edges[-1]]
+	H = H[:, :len(centres)]
+	# the energy is -sum sigma(.): above the turnover it FALLS with the deviation
+	def U_of(x0, a):
+		return -_sigmoid_from_hist(H, centres, x0, a)
+
+	col = {"sampled": "#1f4e79", "natural": "#c2622d", "random": "#8a8a8a"}
+	fig, ax = plt.subplots(1, 4, figsize=(17.5, 4.0))
+
+	# 1. where the threshold sits
+	iref = int(np.argmax(d.frame_id == "reference")) if (d.frame_id == "reference").any() else 0
+	h = H[iref]
+	m = centres > 0
+	ax[0].step(centres[m], h[m] / h[m].sum(), where="mid", color="#333333", lw=1.0,
+		label="entries of $A$ (reference)")
+	ax[0].set_xscale("log"); ax[0].set_yscale("log")
+	ax[0].set_xlabel("$A_{ij}$", fontsize=9)
+	ax[0].set_ylabel("fraction of pairs", fontsize=9)
+	tw = ax[0].twinx()
+	xs = np.geomspace(1e-5, 1.0, 400)
+	for x0, a, c in ((args.x0, args.a, "#c2622d"), (0.005, 0.0025, "#7a9cc6")):
+		tw.plot(xs, 1 / (1 + np.exp(-(xs - x0) / a)), color=c, lw=1.6,
+			label=f"$x_0$={x0:g}, $a$={a:g}")
+	tw.set_ylabel("$\\sigma((A-x_0)/a)$", fontsize=9)
+	tw.legend(fontsize=7, loc="upper left")
+	ax[0].set_title("the threshold against the map's own histogram", fontsize=9)
+
+	# 2. the energy against the deviation
+	d["U"] = U_of(args.x0, args.a)
+	d["U"] = d.U - d.U.min() + 1.0
+	for g, sub in d.groupby("group"):
+		ok = sub.dropna(subset=["rmsd_ref"])
+		ax[1].scatter(ok.rmsd_ref, ok.U, s=7, alpha=0.6, linewidths=0,
+			color=col.get(g, "#555555"), label=g)
+	sm = d[(d.group == "sampled")].dropna(subset=["rmsd_ref"])
+	ax[1].set_xscale("log"); ax[1].set_yscale("log")
+	ax[1].set_xlabel("RMSD of the decode to the reference's (A)", fontsize=9)
+	ax[1].set_ylabel("$-U_\\sigma$, shifted", fontsize=9)
+	ax[1].set_title(f"$x_0$={args.x0:g}, $a$={args.a:g}: $\\rho$ = "
+		f"{spearmanr(sm.rmsd_ref, sm.U).statistic:+.3f} on sampled frames", fontsize=9)
+	ax[1].legend(fontsize=7, markerscale=2)
+
+	# 3 and 4. how the criteria move with the threshold
+	x0s = np.geomspace(5e-4, 0.1, 22)
+	for a_frac, c in ((0.1, "#1f4e79"), (0.5, "#c2622d"), (1.0, "#8a8a8a")):
+		par, typ, auc = [], [], []
+		for x0 in x0s:
+			d["U"] = U_of(x0, x0 * a_frac)
+			sm = d[(d.group == "sampled")].dropna(subset=["rmsd_ref"])
+			par.append(_partial_spearman(sm.U.to_numpy(), sm.rmsd_ref.to_numpy(),
+				sm.Hd.to_numpy()))
+			typ.append(_typicality(d, "U"))
+			auc.append(_auc_matched(d, "U"))
+		ax[2].plot(x0s, par, color=c, lw=1.4, label=f"$a = {a_frac:g}\\,x_0$")
+		ax[3].plot(x0s, typ, color=c, lw=1.4, label=f"typicality, $a={a_frac:g}x_0$")
+		ax[3].plot(x0s, 100 * np.array(auc), color=c, lw=1.0, ls="--")
+	for k, lab in ((2, "partial $\\rho$ with RMSD given $H_d$"), (3, "percentile / AUC x 100")):
+		ax[k].set_xscale("log"); ax[k].set_xlabel("$x_0$", fontsize=9)
+		ax[k].set_ylabel(lab, fontsize=9)
+		ax[k].legend(fontsize=7)
+	ax[2].axhline(args.uam_partial, color="#000000", lw=0.9, ls=":")
+	ax[2].text(5.5e-4, args.uam_partial + 0.02, f"$U_{{am}}$ = {args.uam_partial:.2f}",
+		fontsize=7)
+	ax[2].set_title("the structural signal", fontsize=9)
+	ax[3].axhline(50, color="#000000", lw=0.9, ls=":")
+	ax[3].set_title("solid: homologues' percentile (50 = typical)\ndashed: AUC against random "
+		"mutants, x100", fontsize=9)
+	for a in ax:
+		a.tick_params(labelsize=8)
+	fig.suptitle("The reference-free sigmoid energy $U_\\sigma = \\sum_{ij} "
+		"\\sigma((A_{ij}-x_0)/a)$, read with the sign that makes it rise with the deviation",
+		fontsize=11, y=1.03)
+	fig.tight_layout()
+	out = os.path.join(HERE, args.out)
+	os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+	fig.savefig(out, dpi=170, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", out)
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__,
 		formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -388,6 +493,16 @@ def main():
 	q.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
 	q.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
 	q.set_defaults(fn=cmd_fit)
+
+	g = sub.add_parser("plot", help="CPU: the sigmoid energy, four panels")
+	g.add_argument("--scores", default="energy_rmsd/forms_scores.csv")
+	g.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
+	g.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
+	g.add_argument("--x0", type=float, default=0.0414)
+	g.add_argument("--a", type=float, default=0.0041)
+	g.add_argument("--uam-partial", type=float, default=0.580)
+	g.add_argument("--out", default="../docs/figures/sigmoid_energy.png")
+	g.set_defaults(fn=cmd_plot)
 
 	e = sub.add_parser("evaluate", help="CPU: every energy against every criterion")
 	e.add_argument("--scores", default="energy_rmsd/forms_scores.csv")
