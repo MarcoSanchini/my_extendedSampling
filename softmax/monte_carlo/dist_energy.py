@@ -245,6 +245,8 @@ def cmd_plot(args):
 
 
 def cmd_grid(args):
+	if getattr(args, "linear", False):
+		args.logx = args.logy = False
 	"""One panel per energy, all against the same measurement of the deviation."""
 	import matplotlib
 	matplotlib.use("Agg")
@@ -271,7 +273,8 @@ def cmd_grid(args):
 				color=col.get(g, "#555555"), label=g if k == 0 else None)
 		sm = d[d.group == "sampled"].dropna(subset=[args.x, y])
 		al = d.dropna(subset=[args.x, y])
-		ax[k].set_xscale("log")
+		if args.logx:
+			ax[k].set_xscale("log")
 		if args.logy:
 			ax[k].set_yscale("log")
 		ax[k].set_xlabel(f"{args.x} (A)", fontsize=9)
@@ -322,6 +325,10 @@ def main():
 		help="rmsd_ref (the independent generate() decode), rmsd_xtal, or rmsd_argmax_ref")
 	g.add_argument("--logy", action="store_true", default=True)
 	g.add_argument("--no-logy", dest="logy", action="store_false")
+	g.add_argument("--logx", action="store_true", default=True)
+	g.add_argument("--no-logx", dest="logx", action="store_false")
+	g.add_argument("--linear", action="store_true",
+		help="natural scale on both axes (shorthand for --no-logx --no-logy)")
 	g.add_argument("--title", default="")
 	g.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
 	g.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
