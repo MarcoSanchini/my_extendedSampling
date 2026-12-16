@@ -320,3 +320,33 @@ def compute_U_dist(D, ref_D, weight=None):
 	if weight is not None:
 		d = d * weight
 	return torch.triu(d, 1).sum()
+
+
+def compute_U_slogit(logits, ref_logits, mode="centred"):
+	"""U = sum_{i,k} (Z_ik - Z_ik^ref)^2 on the STRUCTURE LOGITS, element by element.
+
+	The same object U_structure_ce consumes, read as U_am reads the attention map: a squared
+	distance from the reference, now over the [L, 4096] matrix of per-position scores over the
+	VQ structure vocabulary. It needs no decoder, no threshold and no generate(), one forward
+	pass, and it is differentiable.
+
+	GAUGE. A softmax is invariant under adding a constant to a whole row of logits, so two
+	logit matrices that predict identical structure distributions can differ by any
+	per-position offset, and the raw form charges for that difference. Three readings:
+	  raw       sum (Z - Z_ref)^2, as written. Keep it to see how much the gauge carries.
+	  centred   each row's mean removed first. The default: it is the raw form with the one
+	            direction that means nothing projected out.
+	  logprob   sum (log p - log p_ref)^2 with p = softmax(Z), which is gauge-fixed by
+	            construction and is exactly U_am's functional form on another object.
+	float32 throughout: predict_structure_logits runs under bfloat16 autocast.
+	"""
+	a, b = logits.float(), ref_logits.float()
+	if mode == "centred":
+		a = a - a.mean(dim=-1, keepdim=True)
+		b = b - b.mean(dim=-1, keepdim=True)
+	elif mode == "logprob":
+		a = torch.log_softmax(a, dim=-1)
+		b = torch.log_softmax(b, dim=-1)
+	elif mode != "raw":
+		raise ValueError(f"compute_U_slogit: unknown mode {mode!r}")
+	return ((a - b) ** 2.).sum()

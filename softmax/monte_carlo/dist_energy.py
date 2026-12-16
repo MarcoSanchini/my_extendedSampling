@@ -1,46 +1,50 @@
 """
-U_D = sum_{i<j} (D_ij - D_ij^ref)^2, the structure logits read as a geometry rather than a
-classification.
+A quadratic form on the STRUCTURE LOGITS, and a quadratic form on the distance map they decode
+to.
 
-WHY (Marco, 2026-12-16). U_structure_ce takes the same logits and reads them as a
-cross-entropy over VQ structure tokens. Measured on the 324x19 scan it beats U_am per site
-and on all three variant AUCs, and loses per substitution --- a token cross-entropy asks how
-disturbed the local geometry is, so two substitutions that disturb it similarly earn a
-similar penalty whatever the residues are. A quadratic form on the predicted DISTANCE MAP
-asks a different question, one with a metric in it: not "is this the same token" but "is this
-pair the same distance apart".
+WHY (Marco, 2026-12-16). U_structure_ce takes ESM3's structure logits and reads them as a
+cross-entropy over VQ structure tokens. Measured on the 324x19 scan it beats U_am per site and
+on all three variant AUCs and loses per substitution --- a token cross-entropy asks how
+disturbed the local geometry is, so two substitutions that disturb it similarly earn a similar
+penalty whatever the residues are. The proposal here is to keep the same object and change the
+functional form to the one U_am uses, a squared difference from the reference, element by
+element over the [L, 4096] logit matrix:
 
-Three properties it has that the November contact-map energy did not:
-  - no threshold, so no soft/hard contact question;
-  - no generate(), so no sampling schedule and no stochasticity -- the structure tokens are
-    the ARGMAX of one forward pass, exactly as the sampler already takes the reference's;
-  - differentiable IN PRINCIPLE but not yet here. The argmax is the only non-differentiable
-    step, and removing it is one line inside the decoder: `x = self.embed(structure_tokens)`
-    becomes `x = p @ self.embed.weight` with p the token probabilities. That is the version
-    that could enter the sampler, and it is the next step if these numbers are worth it.
-    This script scores with the argmax, which is what the sampler already uses to define the
-    reference's structure tokens.
+    U_slogit = sum_{i,k} (Z_ik - Z_ik^ref)^2 .
 
-THE ONE TRAP, stated before any plot. If D and the RMSD come from the same decode, then
-U_D and the RMSD are two norms of the same displacement and their correlation is close to a
-tautology: sum (D - D_ref)^2 IS the squared dRMSD, which bounds and is bounded by the
-coordinate RMSD. That plot measures how tight that algebraic relation is, nothing more. The
-informative plot is U_D against an INDEPENDENT measurement of the deviation, and we have one:
-the two-step generate() decode already scored in energy_rmsd/*_scores.csv. `plot` draws both,
-side by side, and labels which is which.
+It needs one forward pass, no decoder, no threshold, no generate(), and it is DIFFERENTIABLE,
+which the decoded coordinates are not.
+
+THE GAUGE, which has to be settled before any number means anything. A softmax is invariant
+under adding a constant to a whole row of logits, so two matrices predicting identical
+structure distributions can differ by an arbitrary per-position offset and the raw form
+charges for it. Three readings are computed side by side (utils.energies.compute_U_slogit):
+`raw` as written, `centred` with each row's mean removed, and `logprob`, the squared
+difference of log-probabilities, which is gauge-fixed by construction and is exactly U_am's
+form on another object. If raw and centred differ much, the gauge was carrying the signal.
+
+Alongside, for the price of one decoder pass, the geometric version U_D = sum_{i<j}
+(D_ij - D_ij^ref)^2 on the CA distance map of the argmax decode. It is not differentiable and
+is not a candidate energy; it is here because it is the structure the logits actually mean,
+and because it gives an RMSD for every frame. `--no-decode` skips it.
+
+THE TRAP IN THE PLOT. If a distance map and an RMSD come from the same decode they are two
+norms of one displacement and their correlation is near-algebraic. `plot` therefore draws
+three panels -- the same decode, labelled as the tautology check; the independent two-step
+generate() decode already in energy_rmsd/*_scores.csv; and the crystal -- and only the last
+two are evidence. The logit energies are measured against the same three.
 
 Subcommands
-  score  GPU, astaroth. For each frame: one structure-logits forward, argmax (or soft)
-         tokens, the structure decoder, then the CA distance map, U_D in three weightings,
-         the dRMSD, and the RMSD of this decode to the reference's own and to the crystal.
-  plot   CPU. U_D against the same-decode RMSD and against the independent generate() RMSD,
-         coloured by temperature, with the naturals and the random mutants marked.
+  score  GPU, astaroth. Per frame: the three logit energies, and unless --no-decode the three
+         distance energies, the dRMSD and two RMSDs.
+  plot   CPU. Any of them against the three deviations, with the naturals and random mutants
+         marked, and a table of every energy against every deviation.
 
 Usage
   nohup python -u dist_energy.py score --ref pten_1d5r \\
       --frames energy_rmsd/forms_frames.tsv --out energy_rmsd/dist_scores.csv \\
       > dist_energy.log 2>&1 &
-  python -u dist_energy.py plot --scores energy_rmsd/dist_scores.csv
+  python -u dist_energy.py plot --scores energy_rmsd/dist_scores.csv --y U_slogit_centred
 """
 import argparse
 import os
@@ -80,7 +84,7 @@ def cmd_score(args):
 	from energy_vs_rmsd import read_crystal_backbone, rmsd_tm
 	from classes.rate_sampler import ExtendedProteinRateSampler
 	from classes.ExtendedProtein import ExtendedProtein
-	from utils.energies import compute_U_dist
+	from utils.energies import compute_U_dist, compute_U_slogit
 
 	_, ref = get_reference(args.ref)
 	L = len(ref)
@@ -105,53 +109,66 @@ def cmd_score(args):
 		os.path.join(HERE, args.pair_csv), L)
 	paired = np.isfinite(bb_x).all((1, 2))
 
-	def coords(seq):
-		"""One forward for the structure logits, then the decoder: deterministic, no
+	def one_pass(seq):
+		"""One forward for the structure logits -- which is the whole of the logit energy --
+		and, unless --no-decode, the decoder on their argmax, which is deterministic: no
 		generate(), no schedule."""
 		ep = ExtendedProtein(sequence=seq, requires_grad=False, device=device)
 		ep.expand()
 		with torch.no_grad():
-			lg = model.predict_structure_logits(sequence_probs=ep.get_probs())
-			tok = lg[1:-1].argmax(-1)
+			lg = model.predict_structure_logits(sequence_probs=ep.get_probs())[1:-1].float()
+			if args.no_decode:
+				return lg, None, None
+			tok = lg.argmax(-1)
 			toks = torch.cat([torch.tensor([bos], device=device), tok,
 				torch.tensor([eos], device=device)]).unsqueeze(0)
 			dec = decoder.decode(toks)
 		bb = dec["bb_pred"][0, 1:-1, :3].float().cpu().numpy()
 		pl = dec["plddt"][0, 1:-1].float().cpu().numpy() if "plddt" in dec else np.full(L, np.nan)
 		pl = pl * 100 if np.nanmax(pl) <= 1 else pl
-		return bb, pl
+		return lg, bb, pl
 
-	ref_bb, ref_pl = coords(ref)
-	ca_ref = ref_bb[:, 1]
-	D_ref = torch.cdist(torch.tensor(ca_ref)[None], torch.tensor(ca_ref)[None])[0]
-	print(f"# {args.ref}, L={L}; reference decode mean pLDDT {np.nanmean(ref_pl):.1f}, "
-		f"RMSD to crystal {rmsd_tm(ca_ref[paired], bb_x[paired, 1])[0]:.2f} A", flush=True)
-	# the two weightings, fixed by the reference's own geometry
-	w_inv = 1.0 / (1.0 + D_ref)
-	w_cont = (D_ref < args.ca_cutoff).float()
+	lg_ref, ref_bb, ref_pl = one_pass(ref)
+	print(f"# {args.ref}, L={L}; structure logits {tuple(lg_ref.shape)}", flush=True)
+	if ref_bb is not None:
+		ca_ref = ref_bb[:, 1]
+		D_ref = torch.cdist(torch.tensor(ca_ref)[None], torch.tensor(ca_ref)[None])[0]
+		# the two weightings, fixed by the reference's own geometry
+		w_inv = 1.0 / (1.0 + D_ref)
+		w_cont = (D_ref < args.ca_cutoff).float()
+		print(f"#   argmax decode: mean pLDDT {np.nanmean(ref_pl):.1f}, RMSD to crystal "
+			f"{rmsd_tm(ca_ref[paired], bb_x[paired, 1])[0]:.2f} A", flush=True)
 
 	rows = []
 	for n, fr in enumerate(frames.itertuples(index=False)):
-		bb, pl = coords(fr.seq)
-		ca = bb[:, 1]
-		D = torch.cdist(torch.tensor(ca)[None], torch.tensor(ca)[None])[0]
-		npair = L * (L - 1) / 2
-		rows.append(dict(frame_id=fr.frame_id, label=fr.label, T=fr.T, group=fr.spacing,
-			Hd=int(fr.Hd), U_am_logged=float(fr.U),
-			U_D=float(compute_U_dist(D, D_ref)),
-			U_D_inv=float(compute_U_dist(D, D_ref, w_inv)),
-			U_D_contacts=float(compute_U_dist(D, D_ref, w_cont)),
-			dRMSD=float(np.sqrt(float(compute_U_dist(D, D_ref)) / npair)),
-			rmsd_argmax_ref=float(rmsd_tm(ca, ca_ref)[0]),
-			rmsd_argmax_xtal=float(rmsd_tm(ca[paired], bb_x[paired, 1])[0]),
-			plddt=float(np.nanmean(pl))))
+		lg, bb, pl = one_pass(fr.seq)
+		rec = dict(frame_id=fr.frame_id, label=fr.label, T=fr.T, group=fr.spacing,
+			Hd=int(fr.Hd), U_am_logged=float(fr.U))
+		# the energy itself: the squared difference of the structure logits, element by
+		# element, in its three gauges
+		for mode in ("raw", "centred", "logprob"):
+			rec[f"U_slogit_{mode}"] = float(compute_U_slogit(lg, lg_ref, mode))
+		if bb is not None:
+			ca = bb[:, 1]
+			D = torch.cdist(torch.tensor(ca)[None], torch.tensor(ca)[None])[0]
+			npair = L * (L - 1) / 2
+			rec.update(U_D=float(compute_U_dist(D, D_ref)),
+				U_D_inv=float(compute_U_dist(D, D_ref, w_inv)),
+				U_D_contacts=float(compute_U_dist(D, D_ref, w_cont)),
+				dRMSD=float(np.sqrt(float(compute_U_dist(D, D_ref)) / npair)),
+				rmsd_argmax_ref=float(rmsd_tm(ca, ca_ref)[0]),
+				rmsd_argmax_xtal=float(rmsd_tm(ca[paired], bb_x[paired, 1])[0]),
+				plddt=float(np.nanmean(pl)))
+		rows.append(rec)
 		if (n + 1) % 25 == 0:
 			print(f"  {n + 1}/{len(frames)}", flush=True)
 	out = pd.DataFrame(rows)
 	out.to_csv(os.path.join(HERE, args.out), index=False)
 	print(f"wrote {args.out} ({len(out)} rows)")
-	print(out[["U_D", "U_D_inv", "U_D_contacts", "dRMSD", "rmsd_argmax_ref",
-		"rmsd_argmax_xtal", "plddt"]].describe().T.to_string())
+	cols = [c for c in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_D",
+		"U_D_inv", "U_D_contacts", "dRMSD", "rmsd_argmax_ref", "rmsd_argmax_xtal", "plddt")
+		if c in out.columns]
+	print(out[cols].describe().T.to_string())
 
 
 def cmd_plot(args):
@@ -187,15 +204,16 @@ def cmd_plot(args):
 		ax[k].tick_params(labelsize=8)
 	ax[0].set_ylabel(f"${args.y}$", fontsize=10)
 	ax[0].legend(fontsize=8, markerscale=2)
-	fig.suptitle("The distance-matrix energy against three measurements of the deviation",
-		fontsize=11, y=1.02)
+	fig.suptitle(f"${args.y}$ against three measurements of the deviation", fontsize=11,
+		y=1.02)
 	fig.tight_layout()
 	out = os.path.join(HERE, args.out)
 	os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 	fig.savefig(out, dpi=175, bbox_inches="tight")
 	plt.close(fig)
 	print("wrote", out)
-	for y in ("U_D", "U_D_inv", "U_D_contacts", "U_am"):
+	for y in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_D", "U_D_inv",
+			"U_D_contacts", "U_am"):
 		if y not in d.columns:
 			continue
 		sm = d[d.group == "sampled"]
@@ -220,6 +238,8 @@ def main():
 	m.add_argument("--n", type=int, default=600, help="subsample size; 0 for all")
 	m.add_argument("--seed", type=int, default=0)
 	m.add_argument("--ca-cutoff", type=float, default=8.0)
+	m.add_argument("--no-decode", action="store_true",
+		help="the logit energy only: skip the decoder, and with it every RMSD measured here")
 	m.add_argument("--exp", default="structure_compare/1D5R.pdb")
 	m.add_argument("--pair-csv", default="structure_compare/pten_1d5r_vs_1D5R_per_residue.csv")
 	m.add_argument("--out", default="energy_rmsd/dist_scores.csv")
@@ -227,7 +247,7 @@ def main():
 
 	q = sub.add_parser("plot", help="CPU: U_D against the deviation, three ways")
 	q.add_argument("--scores", default="energy_rmsd/dist_scores.csv")
-	q.add_argument("--y", default="U_D")
+	q.add_argument("--y", default="U_slogit_centred")
 	q.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
 	q.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
 	q.add_argument("--out", default="../docs/figures/dist_energy.png")
