@@ -408,6 +408,48 @@ def cmd_plot(args):
 	print("wrote", out)
 
 
+# The functional form of every energy, for the caption block under the scatter. A is the
+# symmetrised attention map, Z the structure logits, p = softmax(Z), C the contact map of the
+# argmax decode, D its CA distance map; "ref" is always the reference sequence's own value.
+FORMULAS = {
+	"FoC": r"$\sum_{|i-j|>2}|C_{ij}-C^{r}_{ij}| \,/\, \sum (C+C^{r})$  (Zambon)",
+	"U_cm": r"$\sum_{i\leq j}(C_{ij}-C^{r}_{ij})^2$",
+	"U_D": r"$\sum_{i<j}(D_{ij}-D^{r}_{ij})^2$",
+	"U_D_inv": r"$\sum_{i<j}(D_{ij}-D^{r}_{ij})^2/(1+D^{r}_{ij})$",
+	"U_D_contacts": r"$\sum_{i<j}(D_{ij}-D^{r}_{ij})^2\,[D^{r}_{ij}<8\,$A$]$",
+	"U_am": r"$\sum_{i\leq j}(\log A_{ij}-\log A^{r}_{ij})^2$",
+	"U_sqdiff": r"$\sum_{i\leq j}(A_{ij}-A^{r}_{ij})^2$",
+	"U_rowkl": r"$\sum_i \mathrm{KL}(A_i \,\|\, A^{r}_i)$",
+	"U_contacts": r"$\sum_{i\leq j}(\log A_{ij}-\log A^{r}_{ij})^2\,[\,ij$ in contact$\,]$",
+	"U_slogit_raw": r"$\sum_{ik}(Z_{ik}-Z^{r}_{ik})^2$",
+	"U_slogit_centred": r"$\sum_{ik}(\tilde Z_{ik}-\tilde Z^{r}_{ik})^2$, row mean removed",
+	"U_slogit_logprob": r"$\sum_{ik}(\log p_{ik}-\log p^{r}_{ik})^2$",
+	"U_pll": r"$-\sum_i \log p(a_i \,|\, s)$  (pseudo-likelihood)",
+	"U_potts": r"$-\sum_i h_i(a_i) - \frac{1}{2}\sum_{ij} J_{ij}(a_i,a_j)$  (DCA)",
+	"row_entropy": r"$-\frac{1}{L}\sum_i \sum_j \bar A_{ij}\log \bar A_{ij}$",
+	"sum_sq": r"$\sum_{i\leq j} A_{ij}^2$",
+	"mass": r"$\sum_{ij} A_{ij}$",
+	"g_logrev": r"$g(U_{am})=\exp(0.1216-0.4698\ln U_{am}+0.0660\ln^2 U_{am})$, in A",
+}
+
+
+def formula_for(col):
+	if col in FORMULAS:
+		return FORMULAS[col]
+	if col.startswith("sigref_"):
+		return r"$\sum_{i\leq j}|\sigma(\frac{A-x_0}{a})-\sigma(\frac{A^{r}-x_0}{a})|^{2}$"
+	if col.startswith("sclogit_"):
+		pw = col.rsplit("_p", 1)[-1]
+		return (r"$\sum_{ik}|\sigma(\frac{\tilde Z-x_0}{a})-"
+			r"\sigma(\frac{\tilde Z^{r}-x_0}{a})|^{" + pw + r"}$")
+	if col.startswith("sig_"):
+		return r"$\sum_{i\leq j}\sigma(\frac{A_{ij}-x_0}{a})$  (no reference)"
+	if col.split("_")[0] in DSPACES:
+		return (r"$\sum [\frac{1}{k}\log(1+e^{k(\sqrt{\delta+\eta^2}-\eta-\tau)})]^2$"
+			"  (deadband)")
+	return ""
+
+
 def cmd_scatter(args):
 	"""The energy against the decode RMSD, by group: the plot that says whether an energy is
 	usable, because the typicality numbers are a summary of exactly this picture."""
@@ -451,7 +493,12 @@ def cmd_scatter(args):
 		ax[k].tick_params(labelsize=8)
 	ax[0].legend(fontsize=8, markerscale=2)
 	fig.suptitle(args.title or "energy against the decode deviation, by group", fontsize=11)
-	fig.tight_layout()
+	fig.tight_layout(h_pad=2.2)
+	if args.formulas:
+		lines = [f"{y.replace('_', ' ')}:  {formula_for(y)}" for y in cols if formula_for(y)]
+		fig.subplots_adjust(bottom=0.06 + 0.016 * len(lines))
+		fig.text(0.02, 0.012 + 0.016 * (len(lines) - 1), "\n".join(lines), fontsize=8,
+			va="top", ha="left", linespacing=1.9)
 	out = os.path.join(HERE, args.out)
 	fig.savefig(out, dpi=170, bbox_inches="tight")
 	plt.close(fig)
@@ -503,6 +550,8 @@ def main():
 	c.add_argument("--extra-scores", default="",
 		help="comma-separated score csvs to merge in by frame_id, e.g. "
 			"energy_rmsd/dist_scores.csv for Zambon's U_cm and FoC")
+	c.add_argument("--formulas", action="store_true",
+		help="print each energy's functional form in a block under the panels")
 	c.add_argument("--ncols", type=int, default=0, help="wrap the panels after this many")
 	c.add_argument("--only-common", action="store_true",
 		help="keep only the frames present in every energy plotted")
