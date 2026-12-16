@@ -1,0 +1,3 @@
+nohup: ignoring input
+usage: sigmoid_ref.py [-h] {score,fit,plot} ...
+sigmoid_ref.py: error: unrecognized arguments: --q-grid 0.998,0.9995,0.9999,0.99995,0.99999,0.999999 --a-frac 0.03,0.06,0.1,0.2,0.3,0.6
