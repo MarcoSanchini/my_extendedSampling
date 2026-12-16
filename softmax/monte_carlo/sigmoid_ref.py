@@ -427,8 +427,12 @@ def cmd_scatter(args):
 	if args.only_common:
 		d = d.dropna(subset=cols + [args.x])
 		print(f"{len(d)} frames carry every energy plotted")
-	fig, ax = plt.subplots(1, len(cols), figsize=(4.0 * len(cols), 3.8), squeeze=False)
-	ax = ax[0]
+	nc = args.ncols if args.ncols > 0 else len(cols)
+	nr = -(-len(cols) // nc)
+	fig, axg = plt.subplots(nr, nc, figsize=(4.0 * nc, 3.8 * nr), squeeze=False)
+	ax = [a for row in axg for a in row]
+	for a in ax[len(cols):]:
+		a.axis("off")
 	for k, y in enumerate(cols):
 		for g, sub in d.groupby("group"):
 			ok = sub.dropna(subset=[args.x, y])
@@ -437,7 +441,8 @@ def cmd_scatter(args):
 		s_ = d[d.group == "sampled"].dropna(subset=[args.x, y])
 		n_ = d[d.group == "natural"].dropna(subset=[args.x, y])
 		if args.logy:
-			ax[k].set_yscale("log")
+			# symlog where an energy goes negative (the Potts terms do)
+			ax[k].set_yscale("log" if (d[y].dropna() > 0).all() else "symlog")
 		ax[k].set_xscale("log")
 		ax[k].set_xlabel(f"{args.x} (A)", fontsize=9)
 		ax[k].set_ylabel(y.replace("_", " "), fontsize=9)
@@ -498,6 +503,7 @@ def main():
 	c.add_argument("--extra-scores", default="",
 		help="comma-separated score csvs to merge in by frame_id, e.g. "
 			"energy_rmsd/dist_scores.csv for Zambon's U_cm and FoC")
+	c.add_argument("--ncols", type=int, default=0, help="wrap the panels after this many")
 	c.add_argument("--only-common", action="store_true",
 		help="keep only the frames present in every energy plotted")
 	c.add_argument("--title", default="")
