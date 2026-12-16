@@ -416,10 +416,18 @@ def cmd_scatter(args):
 	import matplotlib.pyplot as plt
 	from scipy.stats import spearmanr
 	d, _ = _load(args)
+	for extra in [x for x in args.extra_scores.split(",") if x]:
+		import pandas as pd
+		e = pd.read_csv(os.path.join(HERE, extra), low_memory=False)
+		new = [c for c in e.columns if c not in d.columns or c == "frame_id"]
+		d = d.merge(e[new], on="frame_id", how="left")
 	cols = args.y.split(",")
 	col = {"natural": "#d97757", "random": "#b0a9a0", "sampled": "#2d6a8e",
 		"reference": "#000000"}
-	fig, ax = plt.subplots(1, len(cols), figsize=(4.3 * len(cols), 3.9), squeeze=False)
+	if args.only_common:
+		d = d.dropna(subset=cols + [args.x])
+		print(f"{len(d)} frames carry every energy plotted")
+	fig, ax = plt.subplots(1, len(cols), figsize=(4.0 * len(cols), 3.8), squeeze=False)
 	ax = ax[0]
 	for k, y in enumerate(cols):
 		for g, sub in d.groupby("group"):
@@ -487,6 +495,11 @@ def main():
 	c.add_argument("--no-logy", dest="logy", action="store_false")
 	c.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
 	c.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
+	c.add_argument("--extra-scores", default="",
+		help="comma-separated score csvs to merge in by frame_id, e.g. "
+			"energy_rmsd/dist_scores.csv for Zambon's U_cm and FoC")
+	c.add_argument("--only-common", action="store_true",
+		help="keep only the frames present in every energy plotted")
 	c.add_argument("--title", default="")
 	c.add_argument("--out", default="../docs/figures/sigref_scatter.png")
 	c.set_defaults(fn=cmd_scatter)
