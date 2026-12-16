@@ -84,7 +84,7 @@ def cmd_score(args):
 	from energy_vs_rmsd import read_crystal_backbone, rmsd_tm
 	from classes.rate_sampler import ExtendedProteinRateSampler
 	from classes.ExtendedProtein import ExtendedProtein
-	from utils.energies import compute_U_dist, compute_U_slogit
+	from utils.energies import compute_U_cm, compute_U_dist, compute_U_slogit, compute_FoC
 
 	_, ref = get_reference(args.ref)
 	L = len(ref)
@@ -136,6 +136,7 @@ def cmd_score(args):
 		# the two weightings, fixed by the reference's own geometry
 		w_inv = 1.0 / (1.0 + D_ref)
 		w_cont = (D_ref < args.ca_cutoff).float()
+		cm_ref = w_cont
 		print(f"#   argmax decode: mean pLDDT {np.nanmean(ref_pl):.1f}, RMSD to crystal "
 			f"{rmsd_tm(ca_ref[paired], bb_x[paired, 1])[0]:.2f} A", flush=True)
 
@@ -151,6 +152,12 @@ def cmd_score(args):
 		if bb is not None:
 			ca = bb[:, 1]
 			D = torch.cdist(torch.tensor(ca)[None], torch.tensor(ca)[None])[0]
+			# Zambon 2024's own energy, the squared difference of CONTACT MAPS, on the same
+			# argmax decode. It is what the differentiable candidates are standing in for, so
+			# how well each tracks it is the thesis's own question.
+			cm = (D < args.ca_cutoff).float()
+			rec.update(U_cm=float(compute_U_cm(cm, cm_ref)),
+				FoC=float(compute_FoC(cm, cm_ref)))
 			npair = L * (L - 1) / 2
 			rec.update(U_D=float(compute_U_dist(D, D_ref)),
 				U_D_inv=float(compute_U_dist(D, D_ref, w_inv)),
@@ -165,7 +172,8 @@ def cmd_score(args):
 	out = pd.DataFrame(rows)
 	out.to_csv(os.path.join(HERE, args.out), index=False)
 	print(f"wrote {args.out} ({len(out)} rows)")
-	cols = [c for c in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_D",
+	cols = [c for c in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_cm", "FoC",
+		"U_D",
 		"U_D_inv", "U_D_contacts", "dRMSD", "rmsd_argmax_ref", "rmsd_argmax_xtal", "plddt")
 		if c in out.columns]
 	print(out[cols].describe().T.to_string())
@@ -212,7 +220,7 @@ def cmd_plot(args):
 	fig.savefig(out, dpi=175, bbox_inches="tight")
 	plt.close(fig)
 	print("wrote", out)
-	for y in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_D", "U_D_inv",
+	for y in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_cm", "U_D", "U_D_inv",
 			"U_D_contacts", "U_am"):
 		if y not in d.columns:
 			continue
@@ -225,6 +233,15 @@ def cmd_plot(args):
 					else "      -")
 		print(" ".join(line))
 	print(f"{'':>14s} " + " ".join(f"{t.split(' ')[0]:>7s}" for _, t in pairs))
+	if "U_cm" in d.columns:
+		sm = d[d.group == "sampled"]
+		print("\nAgainst Zambon's own energy (the squared difference of contact maps on the "
+			"same decode),\nwhich is what a differentiable energy is standing in for:")
+		for y in ("U_slogit_raw", "U_slogit_centred", "U_slogit_logprob", "U_D", "U_am"):
+			if y in sm.columns:
+				ok = sm[["U_cm", y]].dropna()
+				if len(ok) > 5:
+					print(f"  {y:>18s}  rho = {spearmanr(ok.U_cm, ok[y]).statistic:+.3f}")
 
 
 def main():
