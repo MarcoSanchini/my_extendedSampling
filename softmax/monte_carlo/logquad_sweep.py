@@ -292,6 +292,80 @@ def cmd_verdict(a):
 	print("AND R-hat < 1.05. Below N_eff ~ 50 R-hat's third digit is noise; z is the sharper test.")
 
 
+def cmd_figures(a):
+	"""The usual metric suite for a sweep directory: both starts of every T_f on one page.
+
+	Four rows -- the energy in angstroms with the free-energy prediction, the Hamming
+	distance to the reference with the natural band, the running acceptance, and the
+	equilibrium histogram of U -- and one column per temperature. Everything is read from
+	the pushed data_acc.dat.gz, so this is CPU work in a clone.
+	"""
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	from hot_sweep import plateau
+
+	rs = runs(a.root)
+	temps = sorted({T for T, _, _ in rs})
+	colour = {"ref": "#1f4e79", "hom": "#c2622d"}
+	fig, ax = plt.subplots(4, len(temps), figsize=(3.4 * len(temps), 10.5), squeeze=False)
+	for c, T in enumerate(temps):
+		for _, kind, r in [x for x in rs if x[0] == T]:
+			d = read(r)
+			if d is None or not len(d):
+				continue
+			k = kind.split("/")[-1]
+			col = colour.get(k, "#555555")
+			st = plateau(r, min_eq=a.min_eq, k_tau=a.k_tau) or {}
+			eq = int(st.get("plateau", 0) or 0)
+			ax[0][c].plot(d.move, d.U, lw=0.7, color=col, label=k)
+			ax[0][c].axvline(eq, color=col, lw=0.6, ls=":")
+			ax[1][c].plot(d.move, d.Hd_to_ref, lw=0.7, color=col)
+			acc = d.acc_rate if "acc_rate" in d.columns else d.accepted.cumsum() / np.maximum(d.move, 1)
+			ax[2][c].plot(d.move, acc, lw=0.8, color=col)
+			tail = d.U[d.move >= eq]
+			ax[3][c].hist(tail, bins=40, histtype="step", color=col, density=True)
+		pred = _predicted_U(T)
+		if pred is not None:
+			ax[0][c].axhline(pred, color="#999999", lw=1.0, ls="--")
+			ax[3][c].axvline(pred, color="#999999", lw=1.0, ls="--")
+		ax[1][c].axhspan(154, 175, color="#c2622d", alpha=0.12)
+		ax[0][c].set_title(f"$T_f$ = {T:g} A  ($T_{{am}}$ ~ {t_equiv(T):.3g})", fontsize=9)
+		for row, lab in enumerate(("$U$ = predicted deviation (A)", "$H_d$ to the reference",
+				"acceptance (running)", "")):
+			ax[row][c].tick_params(labelsize=7)
+			if c == 0:
+				ax[row][c].set_ylabel(lab, fontsize=8)
+		ax[3][c].set_xlabel("$U$ at equilibrium (A)", fontsize=8)
+		for row in range(3):
+			ax[row][c].set_xlabel("move", fontsize=8)
+	ax[0][0].legend(fontsize=7)
+	ax[3][0].set_ylabel("density", fontsize=8)
+	fig.suptitle(f"{os.path.basename(a.root)}: both starts at every $T_f$. Dotted = each "
+		f"chain's plateau, dashed grey = the free-energy prediction, shaded = the naturals' "
+		f"$H_d$ band", fontsize=10, y=1.0)
+	fig.tight_layout()
+	out = os.path.join(HERE, a.out) if not os.path.isabs(a.out) else a.out
+	os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+	fig.savefig(out, dpi=170, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", out)
+
+
+def _predicted_U(Tf):
+	"""<U> at the minimum of F(U) = g(U)/T_f - S(U), the same prediction the sweep was
+	designed around; None if the entropy table is not available."""
+	try:
+		return PREDICTED[min(PREDICTED, key=lambda t: abs(t - Tf))] if abs(
+			min(PREDICTED, key=lambda t: abs(t - Tf)) - Tf) / Tf < 0.05 else None
+	except Exception:  # noqa: BLE001
+		return None
+
+
+# The free-energy minima the production grid was chosen from (docs/energy_in_angstroms.tex).
+PREDICTED = {0.0018: 0.99, 0.0057: 1.79, 0.146: 8.10, 0.206: 10.10}
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--map", choices=["logquad", "logrev"], default="logquad",
@@ -301,6 +375,11 @@ def main():
 	s = sub.add_parser("tequiv"); s.add_argument("T", type=float, nargs="+"); s.set_defaults(fn=cmd_tequiv)
 	s = sub.add_parser("smoke"); s.add_argument("dir"); s.set_defaults(fn=cmd_smoke)
 	s = sub.add_parser("pilot"); s.add_argument("root"); s.set_defaults(fn=cmd_pilot)
+	s = sub.add_parser("figures"); s.add_argument("root")
+	s.add_argument("--out", default="../docs/figures/logrev_chains.png")
+	s.add_argument("--min-eq", type=int, default=1000)
+	s.add_argument("--k-tau", type=float, default=20.0)
+	s.set_defaults(fn=cmd_figures)
 	s = sub.add_parser("verdict"); s.add_argument("root")
 	s.add_argument("--min-eq", type=int, default=1000); s.add_argument("--k-tau", type=float, default=20.0)
 	s.set_defaults(fn=cmd_verdict)

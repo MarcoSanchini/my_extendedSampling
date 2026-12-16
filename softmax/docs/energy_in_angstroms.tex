@@ -659,12 +659,67 @@ $z = -4.7$, $\hat{R} = 1.90$, and the reference chain's own Geweke statistic is 
 still drifting upward at 69\,000 moves of 150\,000. $\tau_U$ is 2900--5200, so the chains have
 seen 7--10 autocorrelation times; the inverted sweep's cold pair needed 469\,000 moves to close.
 
-\pending{the four production pairs}{\texttt{logquad\_sweep.py --map logrev verdict
-pten1d5r\_study/logrev}: per temperature the plateau of each chain, $\tau_U$,
-$N_{\text{eff}}$, Geweke, $\langle U\rangle$ with its $\tau$-corrected standard error, then
-$z$, $\hat{R}$ and the verdict. Then the comparison that matters: does each pair land on the
-$\langle\Uam\rangle$ predicted in section~\ref{sec:response}, and do both starts now meet at
-the cold point, where under the inverted fit they could not?}
+\subsection{The four production pairs, complete}
+\label{sec:prodresult}
+
+All eight chains reached 150\,000 moves between 14 and 16 December (8.5, 10.2, 6.4 and
+6.5 hours a pair). Figure~\ref{fig:chains} shows them; Table~\ref{tab:prod} is the verdict,
+by the project's rule: $|z| < 2$ on $\langle U\rangle_{\mathrm{ref}} -
+\langle U\rangle_{\mathrm{hom}}$ with each standard error inflated by $\sqrt{\tau_U/n}$,
+\emph{and} $\hat{R} < 1.05$.
+
+\begin{table}[htbp]
+\centering
+\caption{The logrev production sweep, 150\,000 moves per chain, two starts, no tolerance
+floor. The prediction is the minimum of $F(U) = g(U)/\Tf - S(U)$ from
+section~\ref{sec:response}, fixed before the runs.}
+\label{tab:prod}
+\begin{tabular}{rrrrrrrrl}
+\toprule
+$\Tf$ & $T_{am}$ & acc. & $\langle U\rangle$ pred. & $\langle U\rangle$ ref / hom &
+$\langle\Uam\rangle$ & $\langle Hd\rangle$ & $z$ / $\hat{R}$ & verdict\\
+\midrule
+$0.0018$ & $3.5$ & $0.13$ & $0.99$ & $1.070$ / $1.052$ & $1099$ / $1058$ & $175$ / $169$ & $+1.3$ / $1.225$ & not yet\\
+$0.0057$ & $16$ & $0.30$ & $1.79$ & $1.798$ / $1.798$ & $2979$ / $2980$ & $250$ / $250$ & $-0.0$ / $1.000$ & \textbf{PASS}\\
+$0.146$ & $500$ & $0.58$ & $8.10$ & $8.399$ / $8.141$ & $24\,874$ / $23\,995$ & $296$ / $297$ & $+1.1$ / $1.017$ & \textbf{PASS}\\
+$0.206$ & $700$ & $0.56$ & $10.10$ & $10.650$ / $9.819$ & $32\,524$ / $29\,713$ & $300$ / $297$ & $+2.7$ / $1.101$ & not yet\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logrev_chains.png}
+\caption{Both starts at every $\Tf$: the energy in \aa ngstr\"oms against the free-energy
+prediction (dashed), the Hamming distance with the natural homologues' band shaded, the
+running acceptance, and the equilibrium histogram of $U$. Written by
+\texttt{logquad\_sweep.py --map logrev figures}.}
+\label{fig:chains}
+\end{figure}
+
+\paragraph{The prediction holds.} $\Tf = 0.0057$ lands on $1.798$\,\aa\ against a predicted
+$1.79$, with $\langle\Uam\rangle$ $2980$ against $2961$: a tenth of a percent, from both
+starts independently, with the grid fixed before the runs. The two hot points are within
+$3$--$5\%$. The cold point reads $1.05$--$1.07$ against $0.99$, which is the largest error of
+the four and is also the one chain still moving.
+
+\paragraph{Two points are not finished, for opposite reasons.} At $\Tf = 0.0018$ the two
+means now agree ($z = +1.3$, against $-4.7$ at the first reading), but the
+reference-started chain has no plateau --- its Geweke statistic is $-6.0$ and $\hat{R}$ is
+$1.225$. It is the slow-mixing pattern of $T = 2$ on the $\Uam$ ladder, which closed only
+after 469\,000 moves, and the fix is length, not a change of energy. At $\Tf = 0.206$ the
+chains mix freely (acceptance $0.56$, $\tau_U \approx 3000$) but the means differ by
+$0.83$\,\aa, $z = +2.7$: there the ensemble is broad, $U$ ranges over $5$ to $17$\,\aa, and
+$150\,000$ moves buy only $N_{\mathrm{eff}} \approx 36$.
+
+\paragraph{The cold point is the one worth looking at.} Its chains settle at $Hd$ $169$ and
+$175$, which is \emph{inside} the natural homologues' band of $154$--$175$, at
+$\langle U\rangle \approx 1.06$\,\aa. That is the first ensemble in this project that is at
+once folded to a \aa ngstr\"om and at the sequence distance the family actually occupies ---
+and it is the opposite end from the $2$\,\aa\ tolerance pair of section~\ref{sec:typicality},
+which reached $Hd$ $258$. Whether the homologues are \emph{typical} there, rather than merely
+at the same distance, is the test of section~\ref{sec:typicality} and still has to be run on
+these frames.
 
 \pending{the fold}{A GPU \texttt{score} pass over frames from each passing temperature:
 decoded RMSD, TM score and pLDDT, to check that $\langle U\rangle$ --- a \emph{predicted}
