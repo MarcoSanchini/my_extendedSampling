@@ -301,3 +301,22 @@ class PottsTerm:
 			p = p @ self.projection(vocab, p.device, p.dtype)
 		v = p.reshape(-1)
 		return -(p * self.h).sum() - 0.5 * (v @ (self.J @ v))
+
+
+def compute_U_dist(D, ref_D, weight=None):
+	"""U_D = sum_{i<j} (D_ij - D_ij^ref)^2, the quadratic form on the PREDICTED DISTANCE MAP.
+
+	The structure logits already carry the geometry; the cross-entropy reads them as a
+	classification over VQ tokens, which is why it knows how disturbed a site is but not
+	which substitution did it. This reads them as a structure: decode the logits and compare
+	distance matrices. Unlike the contact-map energy of November it needs no threshold, and
+	unlike generate() it can be taken from the ARGMAX of a single forward pass, so it is
+	deterministic and has no sampling schedule.
+
+	In angstroms squared, and dominated by the long-range pairs, which are the many and the
+	loosest; pass `weight` (an LxL tensor, e.g. 1/(1+D_ref) or a contact mask) to change that.
+	"""
+	d = (D - ref_D) ** 2.
+	if weight is not None:
+		d = d * weight
+	return torch.triu(d, 1).sum()
