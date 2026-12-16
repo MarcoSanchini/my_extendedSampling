@@ -244,6 +244,51 @@ def cmd_plot(args):
 					print(f"  {y:>18s}  rho = {spearmanr(ok.U_cm, ok[y]).statistic:+.3f}")
 
 
+def cmd_grid(args):
+	"""One panel per energy, all against the same measurement of the deviation."""
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	import pandas as pd
+	from scipy.stats import spearmanr
+	import energy_forms as ef
+
+	d = pd.read_csv(os.path.join(HERE, args.scores))
+	s = ef.load_joined(args.frames_glob, args.scores_glob)[
+		["frame_id", "rmsd_ref", "rmsd_xtal", "U_am"]]
+	d = d.merge(s, on="frame_id", how="left", suffixes=("", "_gen"))
+	cols = [c for c in args.y.split(",") if c in d.columns]
+	if not cols:
+		raise SystemExit(f"none of {args.y} is a column of {args.scores}")
+	col = {"sampled": "#1f4e79", "natural": "#c2622d", "random": "#8a8a8a"}
+	fig, ax = plt.subplots(1, len(cols), figsize=(4.2 * len(cols), 4.2), squeeze=False)
+	ax = ax[0]
+	for k, y in enumerate(cols):
+		for g, sub in d.groupby("group"):
+			ok = sub.dropna(subset=[args.x, y])
+			ok = ok[ok[y] > 0] if args.logy else ok
+			ax[k].scatter(ok[args.x], ok[y], s=8, alpha=0.65, linewidths=0,
+				color=col.get(g, "#555555"), label=g if k == 0 else None)
+		sm = d[d.group == "sampled"].dropna(subset=[args.x, y])
+		al = d.dropna(subset=[args.x, y])
+		ax[k].set_xscale("log")
+		if args.logy:
+			ax[k].set_yscale("log")
+		ax[k].set_xlabel(f"{args.x} (A)", fontsize=9)
+		ax[k].set_ylabel(y.replace("_", " "), fontsize=10)
+		ax[k].set_title(f"$\\rho$ = {spearmanr(sm[args.x], sm[y]).statistic:+.3f} sampled, "
+			f"{spearmanr(al[args.x], al[y]).statistic:+.3f} all", fontsize=9)
+		ax[k].tick_params(labelsize=8)
+	ax[0].legend(fontsize=8, markerscale=2)
+	fig.suptitle(args.title or f"against {args.x}", fontsize=11, y=1.02)
+	fig.tight_layout()
+	out = os.path.join(HERE, args.out)
+	os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+	fig.savefig(out, dpi=170, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", out)
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__,
 		formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -269,6 +314,19 @@ def main():
 	q.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
 	q.add_argument("--out", default="../docs/figures/dist_energy.png")
 	q.set_defaults(fn=cmd_plot)
+
+	g = sub.add_parser("grid", help="CPU: one panel per energy, against one deviation")
+	g.add_argument("--scores", default="energy_rmsd/dist_scores.csv")
+	g.add_argument("--y", default="U_slogit_raw,U_slogit_centred,U_slogit_logprob,U_am")
+	g.add_argument("--x", default="rmsd_ref",
+		help="rmsd_ref (the independent generate() decode), rmsd_xtal, or rmsd_argmax_ref")
+	g.add_argument("--logy", action="store_true", default=True)
+	g.add_argument("--no-logy", dest="logy", action="store_false")
+	g.add_argument("--title", default="")
+	g.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
+	g.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
+	g.add_argument("--out", default="../docs/figures/slogit_vs_rmsd.png")
+	g.set_defaults(fn=cmd_grid)
 
 	args = ap.parse_args()
 	args.fn(args)
