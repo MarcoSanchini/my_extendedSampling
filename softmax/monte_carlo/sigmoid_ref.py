@@ -165,8 +165,10 @@ def cmd_score(args):
 	# per cent between frames while tau moves by decades across the grid.
 	dgrids, dnames = {}, {"dam": "dam", "dsclogit": "sclogit", "dslogprob": "dslogprob"}
 	if dspaces:
-		pick = frames.iloc[np.linspace(0, len(frames) - 1, min(args.calib, len(frames)),
-			dtype=int)]
+		# the reference itself must not calibrate anything: its deviations are all zero and
+		# it would drag every quantile down by its share of the calibration set
+		cal = frames[frames.spacing != "reference"].reset_index(drop=True)
+		pick = cal.iloc[np.linspace(0, len(cal) - 1, min(args.calib, len(cal)), dtype=int)]
 		qs = {sp: [] for sp in dspaces}
 		for fr in pick.itertuples(index=False):
 			v, _, _ = values(fr.seq)
@@ -193,7 +195,7 @@ def cmd_score(args):
 		s_ref = {sp: [torch.sigmoid((v_ref[sp] - x0) / a) for x0, a, _, _ in grids[sp]]
 			for sp in spaces}
 
-	rows = []
+	rows, checked = [], False
 	for n, fr in enumerate(frames.itertuples(index=False)):
 		v, am, lg = values(fr.seq)
 		rec = dict(frame_id=fr.frame_id, label=fr.label, T=fr.T, group=fr.spacing,
@@ -212,11 +214,12 @@ def cmd_score(args):
 				for tau, kk, ee, tq, ks, ef in dgrids[sp]:
 					rec[dcolname(sp, tq, ks, ef)] = float(
 						compute_U_softthresh(dev, tau=tau, k=kk, eta=ee, power=2.0))
-		if n == 0 and "dam" in dspaces:
+		if not checked and "dam" in dspaces and rec["U_am"] > 0:
 			# the deadband's own limit check: tau = 0 with the sharpest k is U_am itself
 			c = dcolname("dam", 0.0, max(K_SCALED), min(ETA_FRAC))
 			print(f"# limit check, tau=0 sharpest k: {c} = {rec[c]:.6g} vs U_am "
 				f"{rec['U_am']:.6g}, ratio {rec[c] / rec['U_am']:.4f}", flush=True)
+			checked = True
 		rows.append(rec)
 		if (n + 1) % 25 == 0:
 			print(f"  {n + 1}/{len(frames)}", flush=True)
