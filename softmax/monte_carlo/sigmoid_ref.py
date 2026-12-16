@@ -57,8 +57,9 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-for _p in (os.path.join(HERE, "..", "code"), os.path.join(HERE, "..", ".."), HERE):
-	_p = os.path.abspath(_p)
+CODE_DIR = os.path.abspath(os.path.join(HERE, "..", "code"))
+CUSTOMS_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "customs"))
+for _p in (HERE, CODE_DIR, CUSTOMS_DIR, os.path.join(CODE_DIR, "tests")):
 	if _p not in sys.path:
 		sys.path.insert(0, _p)
 
@@ -68,6 +69,15 @@ Q_GRID = (0.50, 0.80, 0.90, 0.95, 0.98, 0.99, 0.995, 0.999, 0.9995, 0.9999)
 A_FRAC = (0.003, 0.01, 0.03, 0.1, 0.3, 1.0)
 POWERS = (1, 2)
 SPACES = ("am", "sprob", "sclogit")
+
+# The DEADBAND family (Marco, 2026-12-16): the same three objects read as DEVIATIONS from the
+# reference, with everything below tau costing nothing. tau at quantiles of the deviation's own
+# distribution, measured on a calibration subset; k (the softplus sharpness) and eta (the width
+# of the parabola that replaces the kink at zero) in units of that distribution's q(0.9).
+DSPACES = ("dam", "dsclogit", "dslogprob")
+TAU_Q = (0.0, 0.5, 0.8, 0.9, 0.95, 0.99, 0.999)
+K_SCALED = (3.0, 30.0, 300.0)
+ETA_FRAC = (0.01, 0.1)
 
 
 def grid_for(v_ref, q_grid=Q_GRID, a_frac=A_FRAC):
@@ -84,6 +94,10 @@ def colname(space, q_lab, frac, power):
 	return f"{space}_q{q_lab:g}_f{frac:g}_p{power}"
 
 
+def dcolname(space, tau_q, k_s, eta_f):
+	return f"{space}_t{tau_q:g}_k{k_s:g}_e{eta_f:g}"
+
+
 # --------------------------------------------------------------------------------- score
 def cmd_score(args):
 	import pandas as pd
@@ -91,7 +105,7 @@ def cmd_score(args):
 	from references import get_reference
 	from classes.rate_sampler import ExtendedProteinRateSampler
 	from classes.ExtendedProtein import ExtendedProtein
-	from utils.energies import compute_U_am, compute_U_slogit
+	from utils.energies import compute_U_am, compute_U_slogit, compute_U_softthresh
 
 	_, ref = get_reference(args.ref)
 	L = len(ref)
@@ -110,7 +124,9 @@ def cmd_score(args):
 	sampler.model.to(device)
 	model = sampler.model
 	iu = torch.triu_indices(L, L, offset=0, device=device)
-	spaces = [s for s in SPACES if s in args.spaces.split(",")]
+	wanted = args.spaces.split(",")
+	spaces = [s for s in SPACES if s in wanted]
+	dspaces = [s for s in DSPACES if s in wanted]
 
 	def values(seq):
 		"""One attention forward and one structure-logit forward; the three spaces come out
@@ -124,8 +140,12 @@ def cmd_score(args):
 		out = {"am": am[iu[0], iu[1]]}
 		if "sprob" in spaces:
 			out["sprob"] = torch.softmax(lg, dim=-1).reshape(-1)
-		if "sclogit" in spaces:
+		if "sclogit" in spaces or "dsclogit" in dspaces:  # dsclogit reuses this vector
 			out["sclogit"] = (lg - lg.mean(-1, keepdim=True)).reshape(-1)
+		if "dam" in dspaces:
+			out["dam"] = torch.log(am[iu[0], iu[1]].clamp_min(1e-12))
+		if "dslogprob" in dspaces:
+			out["dslogprob"] = torch.log_softmax(lg, dim=-1).reshape(-1)
 		return out, am, lg
 
 	v_ref, am_ref, lg_ref = values(ref)
@@ -140,7 +160,32 @@ def cmd_score(args):
 			f"{grids[sp][0][0]:.4g} to {grids[sp][-1][0]:.4g}, "
 			f"a {min(g[1] for g in grids[sp]):.4g} to {max(g[1] for g in grids[sp]):.4g}",
 			flush=True)
-	ncol = sum(len(grids[sp]) for sp in spaces) * len(POWERS)
+	# --- the deadband family: tau has to be calibrated on the DEVIATIONS, which need frames.
+	# A handful spread evenly through the file is plenty: the quantiles of |d| move by a few
+	# per cent between frames while tau moves by decades across the grid.
+	dgrids, dnames = {}, {"dam": "dam", "dsclogit": "sclogit", "dslogprob": "dslogprob"}
+	if dspaces:
+		pick = frames.iloc[np.linspace(0, len(frames) - 1, min(args.calib, len(frames)),
+			dtype=int)]
+		qs = {sp: [] for sp in dspaces}
+		for fr in pick.itertuples(index=False):
+			v, _, _ = values(fr.seq)
+			for sp in dspaces:
+				key = dnames[sp]
+				d = (v[key] - v_ref[key]).abs()
+				qs[sp].append(torch.quantile(
+					d[torch.randperm(d.numel(), device=device)[:1_000_000]],
+					torch.tensor(TAU_Q + (0.9,), device=device, dtype=d.dtype)).cpu().numpy())
+		for sp in dspaces:
+			m = np.mean(np.stack(qs[sp]), axis=0)
+			scale = float(m[-1]) or 1.0
+			dgrids[sp] = [(float(m[i]), kk / scale, ee * scale, TAU_Q[i], kk, ee)
+				for i in range(len(TAU_Q)) for kk in K_SCALED for ee in ETA_FRAC]
+			print(f"# {sp}: |d| q(0.9) = {scale:.4g}, tau {m[0]:.4g} to {m[-2]:.4g} "
+				f"over {len(pick)} calibration frames", flush=True)
+
+	ncol = sum(len(grids[sp]) for sp in spaces) * len(POWERS) + sum(
+		len(dgrids[sp]) for sp in dspaces)
 	print(f"# {args.ref}, L={L}, {len(frames)} frames, {ncol} grid columns", flush=True)
 	# the reference's own sigmoids, once: they do not depend on the frame, and recomputing
 	# them 1801 times is the only part of this that would cost real GPU time
@@ -162,6 +207,16 @@ def cmd_score(args):
 					for p in POWERS:
 						rec[colname(sp, q_lab, frac, p)] = float(
 							d.sum() if p == 1 else (d ** p).sum())
+			for sp in dspaces:
+				dev = v[dnames[sp]] - v_ref[dnames[sp]]
+				for tau, kk, ee, tq, ks, ef in dgrids[sp]:
+					rec[dcolname(sp, tq, ks, ef)] = float(
+						compute_U_softthresh(dev, tau=tau, k=kk, eta=ee, power=2.0))
+		if n == 0 and "dam" in dspaces:
+			# the deadband's own limit check: tau = 0 with the sharpest k is U_am itself
+			c = dcolname("dam", 0.0, max(K_SCALED), min(ETA_FRAC))
+			print(f"# limit check, tau=0 sharpest k: {c} = {rec[c]:.6g} vs U_am "
+				f"{rec['U_am']:.6g}, ratio {rec[c] / rec['U_am']:.4f}", flush=True)
 		rows.append(rec)
 		if (n + 1) % 25 == 0:
 			print(f"  {n + 1}/{len(frames)}", flush=True)
@@ -170,8 +225,10 @@ def cmd_score(args):
 	path = os.path.join(HERE, args.out)
 	out.to_csv(path, index=False)
 	# the grid itself, so `fit` can print absolute x0 and a without a GPU
-	np.savez(path.replace(".csv", "_grid.npz"), **{
-		sp: np.array([(x0, a, q, f) for x0, a, q, f in grids[sp]]) for sp in spaces})
+	np.savez(path.replace(".csv", "_grid.npz"),
+		**{sp: np.array([(x0, a, q, f) for x0, a, q, f in grids[sp]]) for sp in spaces},
+		**{sp: np.array([(t, k, e, tq, ks, ef) for t, k, e, tq, ks, ef in dgrids[sp]])
+			for sp in dspaces})
 	print(f"wrote {args.out} ({len(out)} rows, {len(out.columns)} columns) and its _grid.npz")
 
 
@@ -188,9 +245,14 @@ def _load(args):
 	if os.path.exists(gp):
 		z = np.load(gp)
 		for sp in z.files:
-			for x0, a, q, f in z[sp]:
-				grids[colname(sp, q, f, 1)] = (x0, a)
-				grids[colname(sp, q, f, 2)] = (x0, a)
+			for row in z[sp]:
+				if len(row) == 4:				# sigmoid: x0, a, quantile, fraction
+					x0, a, q, f = row
+					grids[colname(sp, q, f, 1)] = (x0, a)
+					grids[colname(sp, q, f, 2)] = (x0, a)
+				else:					# deadband: tau, k, eta, and their labels
+					tau, kk, _ee, tq, ks, ef = row
+					grids[dcolname(sp, tq, ks, ef)] = (tau, kk)
 	return d, grids
 
 
@@ -254,7 +316,7 @@ def cmd_fit(args):
 	import pandas as pd
 	d, grids = _load(args)
 	cols = [c for c in d.columns
-		if (c.split("_")[0] in SPACES or c.startswith("U_")) and c != "U_logged"]
+		if (c.split("_")[0] in SPACES + DSPACES or c.startswith("U_")) and c != "U_logged"]
 	print(f"{len(d)} frames: " + ", ".join(f"{g} {int((d.group == g).sum())}"
 		for g in d.group.unique()) + f"; {len(cols)} energies\n")
 	crit = Criteria(d)
@@ -265,10 +327,10 @@ def cmd_fit(args):
 			r["x0"], r["a"] = grids.get(c, (np.nan, np.nan))
 			out.append(r)
 	t = pd.DataFrame(out)
-	t["space"] = [c.split("_")[0] if c.split("_")[0] in SPACES else "baseline"
+	t["space"] = [c.split("_")[0] if c.split("_")[0] in SPACES + DSPACES else "baseline"
 		for c in t.energy]
 	t["abs_partial"] = t.partial_Hd.abs()
-	for sp in list(SPACES) + ["baseline"]:
+	for sp in list(SPACES) + list(DSPACES) + ["baseline"]:
 		g = t[t.space == sp]
 		if not len(g):
 			continue
@@ -299,19 +361,24 @@ def cmd_plot(args):
 	import pandas as pd
 	t_all = pd.read_csv(os.path.join(HERE, args.out_table))
 	base = {r.energy: r for _, r in t_all[t_all.space == "baseline"].iterrows()}
-	t = t_all[t_all.space.isin(SPACES)]
-	spaces = [sp for sp in SPACES if (t.space == sp).any()]
+	t = t_all[t_all.space.isin(SPACES + DSPACES)]
+	spaces = [sp for sp in SPACES + DSPACES if (t.space == sp).any()]
 	fig, ax = plt.subplots(len(spaces), 3, figsize=(13, 3.6 * len(spaces)), squeeze=False)
 	for i, sp in enumerate(spaces):
 		g = t[t.space == sp]
 		for j, (col, lab) in enumerate((("partial_Hd", "partial $\\rho$(r) given Hd"),
 				("auc", "AUC naturals vs random"), ("nat_pct", "naturals' percentile"))):
-			for p, mk in ((1, "o"), (2, "^")):
-				h = g[g.energy.str.endswith(f"_p{p}")]
-				sc = ax[i][j].scatter(h.x0, h[col], c=np.log10(h.a), marker=mk, s=26,
-					cmap="viridis", label=f"power {p}")
-			ax[i][j].set_xscale("log" if (g.x0 > 0).all() else "linear")
-			ax[i][j].set_xlabel("$x_0$", fontsize=9)
+			if sp in DSPACES:
+				# one family only: x is tau, the colour is the softplus sharpness k
+				sc = ax[i][j].scatter(g.x0, g[col], c=np.log10(g.a), marker="s", s=26,
+					cmap="viridis", label="deadband")
+			else:
+				for p, mk in ((1, "o"), (2, "^")):
+					h = g[g.energy.str.endswith(f"_p{p}")]
+					sc = ax[i][j].scatter(h.x0, h[col], c=np.log10(h.a), marker=mk, s=26,
+						cmap="viridis", label=f"power {p}")
+			ax[i][j].set_xscale("log" if (g.x0 > 0).all() else "symlog")
+			ax[i][j].set_xlabel(r"$\tau$" if sp in DSPACES else "$x_0$", fontsize=9)
 			ax[i][j].set_ylabel(lab, fontsize=9)
 			ax[i][j].tick_params(labelsize=8)
 			if j == 0:
@@ -324,7 +391,8 @@ def cmd_plot(args):
 					ax[i][j].axhline(base[nm][col], color="#b4654a", ls=st, lw=1.0,
 						label=nm if (i == 0 and j == 0) else None)
 		ax[i][0].legend(fontsize=8)
-		fig.colorbar(sc, ax=ax[i][2], label="$\\log_{10} a$")
+		fig.colorbar(sc, ax=ax[i][2],
+			label="$\\log_{10} k$" if sp in DSPACES else "$\\log_{10} a$")
 	fig.suptitle(args.title or "the reference-anchored sigmoid, over its (x0, a) grid",
 		fontsize=11)
 	fig.tight_layout()
@@ -343,7 +411,9 @@ def main():
 	m = sub.add_parser("score", help="GPU: the (x0, a) grid on both objects")
 	m.add_argument("--ref", default="pten_1d5r")
 	m.add_argument("--frames", default="energy_rmsd/forms_frames.tsv")
-	m.add_argument("--spaces", default=",".join(SPACES))
+	m.add_argument("--spaces", default=",".join(SPACES + DSPACES))
+	m.add_argument("--calib", type=int, default=12,
+		help="frames used to calibrate the deadband's tau on the deviations")
 	m.add_argument("--n", type=int, default=0, help="subsample; 0 for all")
 	m.add_argument("--seed", type=int, default=0)
 	m.add_argument("--out", default="energy_rmsd/sigref_scores.csv")

@@ -350,3 +350,36 @@ def compute_U_slogit(logits, ref_logits, mode="centred"):
 	elif mode != "raw":
 		raise ValueError(f"compute_U_slogit: unknown mode {mode!r}")
 	return ((a - b) ** 2.).sum()
+
+
+def soft_abs(d, eta=1e-3):
+	"""sqrt(d^2 + eta^2) - eta: |d| everywhere except within eta of zero, where it is the
+	parabola d^2/(2 eta). A differentiable absolute value with no kink at the origin."""
+	return torch.sqrt(d * d + eta * eta) - eta
+
+
+def compute_U_softthresh(d, tau=0.0, k=100.0, eta=1e-3, power=2.0):
+	"""Marco's DEADBAND energy, 2026-12-16:
+
+	    E = sum_ij [ (1/k) log(1 + exp(k (sqrt(delta_ij + eta^2) - eta - tau))) ]^power
+
+	with delta_ij = d_ij^2, i.e. a soft absolute value of the per-element deviation, a
+	threshold tau subtracted, and the result passed through a softplus so that everything
+	below tau costs (almost) nothing before it is squared.
+
+	WHAT IT TESTS. The supervisor's objection to U_am is that its growth is noise summed over
+	~1e6 entries. This is that objection written as an energy: raise tau and the many tiny
+	deviations stop being charged, so if the structural signal survives while the energy's
+	magnitude collapses, the objection was right; if the signal goes with the magnitude, it
+	was not. Unlike a split-half test it cannot be fooled by the sum of non-negative terms.
+
+	LIMITS, both exact and worth checking in any caller:
+	  tau = 0, eta -> 0, k -> inf   gives sum |d|^power, i.e. U_am itself at power 2;
+	  k -> 0                        flattens towards a constant (softplus -> log 2 / k).
+	`d` is the deviation already taken: log A - log A_ref for the attention map, Z - Z_ref
+	for the structure logits. torch.nn.functional.softplus(x, beta=k) is exactly
+	(1/k) log(1 + exp(k x)) and does not overflow, which the literal expression does for
+	k * x above ~90 in float32.
+	"""
+	import torch.nn.functional as F
+	return (F.softplus(soft_abs(d, eta) - tau, beta=k) ** power).sum()
