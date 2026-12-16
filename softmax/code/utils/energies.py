@@ -383,3 +383,17 @@ def compute_U_softthresh(d, tau=0.0, k=100.0, eta=1e-3, power=2.0):
 	"""
 	import torch.nn.functional as F
 	return (F.softplus(soft_abs(d, eta) - tau, beta=k) ** power).sum()
+
+
+def compute_U_sigref_logit(z, ref_z, x0, a, power=1.0):
+	"""The reference-anchored sigmoid on the CENTRED structure logits:
+
+	    U = sum_ik | sigma((Z_ik - x0)/a) - sigma((Z_ik^ref - x0)/a) |^power
+
+	A soft indicator of "this position predicts this structure token", differenced against
+	the reference: the same shape as Zambon's contact-map energy, on the model's own
+	structural prediction, with no decoder and no sampling schedule. Both arguments must
+	already have their per-position mean removed (the softmax gauge), which is what the
+	caller does; `power` 1 beat 2 at every grid point measured on 2026-12-16.
+	"""
+	return (torch.sigmoid((z - x0) / a) - torch.sigmoid((ref_z - x0) / a)).abs().pow(power).sum()

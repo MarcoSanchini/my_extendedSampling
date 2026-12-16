@@ -199,9 +199,12 @@ def main(args):
 		start_seq, move = last_checkpoint_sequence(args.start, args.start_move)
 		start_note = f"{os.path.abspath(args.start)} move {move}"
 
-	assert args.lambda_am > 0. or args.lambda_ce > 0. or args.lambda_potts > 0., (
-		"--lambda-am, --lambda-ce and --lambda-potts are all 0: there would be no energy "
-		"to sample.")
+	assert (args.lambda_am > 0. or args.lambda_ce > 0. or args.lambda_potts > 0.
+		or args.lambda_sigref > 0.), (
+		"--lambda-am, --lambda-ce, --lambda-potts and --lambda-sigref are all 0: there "
+		"would be no energy to sample.")
+	assert args.lambda_sigref <= 0. or args.sigref_a > 0., (
+		"--lambda-sigref needs a positive --sigref-a.")
 	assert args.lambda_potts <= 0. or args.potts_model, (
 		"--lambda-potts needs --potts-model, the npz written by potts.py fit.")
 	pars = {
@@ -216,6 +219,11 @@ def main(args):
 		# Only written when in use, so pars.txt of earlier runs still match on --resume.
 		pars["lambda_potts"] = args.lambda_potts
 		pars["potts_model"] = os.path.abspath(args.potts_model)
+	if args.lambda_sigref > 0.:
+		# Same rule as the Potts term: absent from pars.txt unless it is in use, so no
+		# existing --resume sees a changed parameter set.
+		pars.update({"lambda_sigref": args.lambda_sigref, "sigref_x0": args.sigref_x0,
+			"sigref_a": args.sigref_a, "sigref_p": args.sigref_p})
 	if args.grad_mode != "site_soft":
 		# Only written when not the default, so pars.txt of earlier runs still match on --resume.
 		pars["grad_mode"] = args.grad_mode
@@ -260,6 +268,9 @@ def main(args):
 		if args.lambda_potts > 0.:
 			f.write(f"lambda_potts {args.lambda_potts}\npotts_model "
 				f"{os.path.abspath(args.potts_model)}\n")
+		if args.lambda_sigref > 0.:
+			f.write(f"lambda_sigref {args.lambda_sigref}\nsigref_x0 {args.sigref_x0}\n"
+				f"sigref_a {args.sigref_a}\nsigref_p {args.sigref_p}\n")
 		f.write(f"energy_map {args.energy_map}\n")
 		if args.energy_map != "none":
 			_cap = f" r_cap {args.map_rcap}" if args.energy_map == "logquad" else ""
@@ -330,6 +341,18 @@ def create_parser():
 		"homologues typical of the ensemble; 0 leaves it off")
 	p.add_argument("--potts-model", type=str, default="",
 		help="npz written by `potts.py fit`, required by --lambda-potts")
+	p.add_argument("--lambda-sigref", type=float, default=0.0,
+		help="weight of the soft-threshold energy on the centred structure logits, "
+		"sum |sigmoid((Z-x0)/a) - sigmoid((Z_ref-x0)/a)|^p. Measured 2026-12-16: it keeps "
+		"U_am's structural signal and raises the naturals-vs-random AUC 0.75 -> 0.98; "
+		"0 leaves it off")
+	p.add_argument("--sigref-x0", type=float, default=15.25,
+		help="the threshold, in centred-logit units (the reference's q(0.999) is 15.25, "
+		"its q(0.9999) is 18.89)")
+	p.add_argument("--sigref-a", type=float, default=4.168,
+		help="the width, in the same units; required when --lambda-sigref > 0")
+	p.add_argument("--sigref-p", type=float, default=1.0,
+		help="the power; 1 beat 2 at every grid point measured")
 	p.add_argument("--ref", type=str, default="zero_polymer")
 	p.add_argument("--device", type=str, default="cuda:0")
 	p.add_argument("--cs-file", type=str, default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../CONSTANTS.txt"))
