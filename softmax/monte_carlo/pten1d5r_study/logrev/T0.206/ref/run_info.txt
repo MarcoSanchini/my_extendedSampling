@@ -1,0 +1,20 @@
+# 2026-12-15 21:45:13  moves=150000  resume=False
+T 0.206
+n_sites 1
+dt 31.1582
+grad_mode one_pass
+seed 100
+start reference
+ref pten_1d5r
+ref_len 324
+lambda_am 1.0
+lambda_structure_ce 0.0
+energy_map logrev
+map 0.1216 -0.4698 0.066 u_floor 35.131245128092075
+r_floor None
+dt_T_equiv 700.0
+wall_total_s 23371.2
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4313
+peak_reserved_MB 4340
+

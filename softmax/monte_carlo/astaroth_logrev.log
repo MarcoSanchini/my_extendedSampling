@@ -16,3 +16,62 @@ Mon 14 Dec 14:14:08 CET 2026
   launch T_f=0.0057 (T_equiv 16.09) start=start_homolog.txt -> pten1d5r_study/logrev/T0.0057/hom ( seed 300, at 0 of 150000) 22:43
   launch T_f=0.146 (T_equiv 499.6) start=reference -> pten1d5r_study/logrev/T0.146/ref ( seed 100, at 0 of 150000) 08:52
   launch T_f=0.146 (T_equiv 499.6) start=start_homolog.txt -> pten1d5r_study/logrev/T0.146/hom ( seed 300, at 0 of 150000) 08:54
+  launch T_f=0.206 (T_equiv 700) start=reference -> pten1d5r_study/logrev/T0.206/ref ( seed 100, at 0 of 150000) 15:15
+  launch T_f=0.206 (T_equiv 700) start=start_homolog.txt -> pten1d5r_study/logrev/T0.206/hom ( seed 300, at 0 of 150000) 15:17
+pten1d5r_study/logrev/T0.0018/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0018/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0057/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0057/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.146/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.146/ref: data_acc.dat.gz is up to date
+Traceback (most recent call last):
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/compact_data.py", line 170, in <module>
+    main()
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/compact_data.py", line 162, in main
+    kept, n = compact(src, dst)
+              ^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/compact_data.py", line 93, in compact
+    os.remove(dst + ".tmp")
+FileNotFoundError: [Errno 2] No such file or directory: 'pten1d5r_study/logrev/T0.206/hom/data_acc.dat.gz.tmp'
+
+===== verdict  21:50
+== pilot chains (U is the mapped energy, angstroms; 2nd = second half, last_q = last quarter)
+     T start  moves  T_equiv   acc  acc_2nd    U0  U_2nd  U_last_q  U_am_2nd  Hd0  Hd_2nd  Hd_last_q  s_move
+0.0018   hom 150000    3.455 0.127    0.129 2.716  1.038     1.038    1026.0  175   166.0      166.8   0.202
+0.0057   hom 150000   16.093 0.302    0.303 2.716  1.799     1.773    2983.0  175   250.9      246.4   0.244
+0.1460   hom 150000  499.553 0.583    0.583 2.716  8.121     7.777   23925.0  175   295.8      295.2   0.153
+0.2060   hom 150000  699.967 0.566    0.563 2.716  9.903    10.369   29998.0  175   298.0      298.9   0.157
+0.0018   ref 150000    3.455 0.121    0.129 0.489  1.070     1.089    1099.0    0   174.5      176.2   0.203
+0.0057   ref 150000   16.093 0.296    0.299 0.489  1.803     1.813    2994.0    0   251.6      252.2   0.245
+0.1460   ref 150000  499.553 0.574    0.567 0.489  8.294     9.006   24514.0    0   297.3      299.0   0.153
+0.2060   ref 150000  699.967 0.562    0.569 0.489 10.420    10.661   31746.0    0   300.0      299.9   0.156
+
+== the two starts at each T, last quarter: do they meet?
+pilot      T_f 0.0018   U hom   1.038 ref   1.089  |  Hd  166.8  176.2  |  U_am    1026    1099  |  acc 0.129 0.129
+pilot      T_f 0.0057   U hom   1.773 ref   1.813  |  Hd  246.4  252.2  |  U_am    2983    2994  |  acc 0.303 0.299
+pilot      T_f 0.146    U hom   7.777 ref   9.006  |  Hd  295.2  299.0  |  U_am   23925   24514  |  acc 0.583 0.567
+pilot      T_f 0.206    U hom  10.369 ref  10.661  |  Hd  298.9  299.9  |  U_am   29998   31746  |  acc 0.563 0.569
+
+Reading it: a hot point is 'where folding breaks' when <U> -- itself the predicted RMSD --
+passes ~8 A (the U_am ladder's T=500, TM 0.63) and heads for ~25 A (T=1000, TM 0.25).
+Inside the predicted bistable window (T_f 0.0017-0.0022) the two starts may stay apart.
+     T_f  T_am~ start   moves  plateau    past   tau_U  N_eff  Geweke    <U> A    s.e.  <U_am>   <Hd>    acc
+  0.0018   3.45   hom  150000    18500  131501    8604   15.3   +0.96    1.052   0.010    1058  168.7  0.127  131501 moves past the plateau, 172087 wanted
+  0.0057   16.1   hom  150000     3700  146301    2721   53.8   +2.65    1.798   0.009    2980  249.7  0.302  U still drifting (Geweke z +2.7)
+   0.146    500   hom  150000     1800  148201    3479   42.6   -0.58    8.141   0.131   23995  296.5  0.582  plateau ok
+   0.206    700   hom  150000     8100  141901    3094   45.9   -1.14    9.819   0.163   29713  298.2  0.564  plateau ok
+  0.0018   3.45   ref  150000    75000   75001    8801    8.5   -5.97    1.070   0.010    1099  174.5  0.129  plateau not found (cut pinned at half the chain); U still drifting (Geweke z -6.0); 75001 moves past the plateau, 176022 wanted
+  0.0057   16.1   ref  150000     4300  145701    2446   59.6   -0.36    1.798   0.008    2979  250.3  0.297  plateau ok
+   0.146    500   ref  150000     2000  148001    5254   28.2   +0.51    8.399   0.204   24874  296.4  0.573  plateau ok
+   0.206    700   ref  150000     2500  147501    3961   37.2   -0.12   10.650   0.255   32524  299.7  0.561  plateau ok
+
+     T_f   z<U>   R-hat       n  N_eff  verdict
+  0.0018   +1.3   1.225   75001    8.5  R-hat 1.225 >= 1.05
+  0.0057   -0.0   1.000  145701   53.5  PASS
+   0.146   +1.1   1.017  148001   28.2  PASS
+   0.206   +2.7   1.101  141901   35.8  <U> differs by 2.7 s.e.
+
+Same rule as the U_am ladder: PASS needs |z| < 2 on <U>_ref - <U>_hom (tau-corrected s.e.)
+AND R-hat < 1.05. Below N_eff ~ 50 R-hat's third digit is noise; z is the sharper test.
+
+== done 21:50; 1896 min total

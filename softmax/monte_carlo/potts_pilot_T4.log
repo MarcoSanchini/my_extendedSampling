@@ -1,0 +1,30 @@
+nohup: ignoring input
+PID: 901045
+
+# reference: pten_1d5r (L=324 residues)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 1019.63it/s]
+ExtendedProteinRateSampler: Potts term from /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/potts_heldout.npz ({'method': array('mf', dtype='<U2'), 'theta': array(0.8), 'pseudo': array(0.5), 'n_seq': array(1243), 'Meff': array(289.22236448)})
+Traceback (most recent call last):
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py", line 340, in <module>
+    main(create_parser().parse_args())
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py", line 250, in main
+    sampler.sample(ref_seq=ref_seq, pars=pars, settings=settings)
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/code/classes/rate_sampler.py", line 152, in sample
+    eprot, data, pars, settings = self._setup(ref_seq, pars, settings)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/run_nsites.py", line 85, in _setup
+    out = super()._setup(ref_seq, pars, settings)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/code/classes/rate_sampler.py", line 743, in _setup
+    U, U_am, eprot = self._exact_energy(eprot, pars)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/code/classes/rate_sampler.py", line 520, in _exact_energy
+    U = U + self._E_potts(eprot.get_probs(), pars)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/code/classes/rate_sampler.py", line 461, in _E_potts
+    return lam * self.potts(probs, C.SEQUENCE_VOCAB)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/code/utils/energies.py", line 301, in __call__
+    p = p @ self.projection(vocab, p.device, p.dtype)
+        ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: mat1 and mat2 shapes cannot be multiplied (324x25 and 33x21)
