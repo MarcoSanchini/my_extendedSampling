@@ -945,6 +945,95 @@ through a term that has it, rather than hope to find it in the attention map. Te
 chance of finding it there cheaply, and on these numbers it is a long shot: the contacting
 pairs carry one part in fifty of the signal.
 
+
+\section{Which energy for which task, and why the ``noise'' reading is wrong}
+\label{sec:whichenergy}
+
+Every candidate of \S\ref{sec:alternatives} was scored on the same 1801 frames (1500 sampled
+across 25 temperatures, 150 natural homologues, 150 random mutants, one reference) and judged
+on three things: the partial Spearman of the energy with the decoded deviation $r$ \emph{given}
+the Hamming distance, which is the structural signal that survives the trivial
+``more mutations, more deviation''; where the natural homologues sit inside the sampled
+ensemble at matched $H_d$ (the typicality test, 50 is typical and 100 is an outlier at the
+top); and the AUC separating natural homologues from random mutants at matched $H_d$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llccc}
+\hline
+Task & Energy & partial $\rho$ & nat.\ pct & AUC \\
+\hline
+Replicate the paper's sampling & $E_{\mathrm{FoC}}$ (contact maps) & 0.58$^{*}$ & 100 & 0.75 \\
+\quad differentiably & $U_{\sigma}^{\mathrm{logit}}(x_0{=}15.3, a{=}4.2, p{=}1)$ & 0.584 & 100 & 0.978 \\
+Track the deviation $r$ & any anchored form & 0.58--0.59 & 100 & -- \\
+Tell homologues from random & $U_{\sigma}^{\mathrm{logit}}(x_0{=}18.9, a{=}1.4, p{=}1)$ & 0.502 & 45.6 & 0.996 \\
+\quad mutants & $U_{\mathrm{pll}}$ (pseudo-likelihood) & 0.215 & 1.1 & 0.998 \\
+Make homologues typical & $\Uam + 1.2\,E_{\mathrm{Potts}}$ & 0.562 & 36.3 & 0.851 \\
+ & $U_{\sigma}^{\mathrm{logit}}(x_0{=}18.9, a{=}1.4)$ & 0.502 & 45.6 & 0.996 \\
+Baselines & $\Uam$ & 0.580 & 100 & 0.746 \\
+ & $U_{\mathrm{slogit}}^{\mathrm{centred}}$ & 0.559 & 99.7 & 0.870 \\
+\hline
+\end{tabular}
+\caption{Which energy to use for which question. $^{*}$the contact-map energies are not
+differentiable through the decoder and carry no gradient, which is the only reason a stand-in
+is needed at all; their correlation with $r$ is as good as anything else's. The soft-threshold
+energy on the centred structure logits is the only candidate that improves on $\Uam$ on
+\emph{both} axes at once, and it costs the same single forward pass.}
+\label{tab:whichenergy}
+\end{table}
+
+\subsection{The supervisor's reading of the growth, measured}
+
+The proposal of 15 December rested on a diagnosis: that $\Uam$ grows because it sums almost a
+million pixels, so most of its magnitude is noise. That diagnosis is testable, and the test is
+not a split-half --- $\Uam$ is a sum of non-negative terms, so two random halves of the map
+agree at Pearson 0.9999 whether or not they are noise. The test is a \emph{deadband}: charge
+nothing for any deviation below a threshold $\tau$,
+\[
+  E(\tau) = \sum_{ij} \Big[ \tfrac{1}{k}\log\big(1 + e^{\,k(\sqrt{\delta_{ij}+\eta^2} - \eta - \tau)}\big) \Big]^2 ,
+\]
+which reduces to $\Uam$ at $\tau=0$, $k\to\infty$, $\eta\to0$, and sweep $\tau$ through the
+quantiles of $|\Delta\log A|$. If the growth were carried by a haze of small deviations, the
+energy's magnitude and its signal would disappear together.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lcccc}
+\hline
+$\tau$ at quantile & share of $E(0)$ & $\rho$ with $\Uam$ & partial $\rho$ & AUC \\
+\hline
+0 (i.e.\ $\Uam$) & 100\% & $+1.0000$ & 0.580 & 0.761 \\
+0.5 & 49.3\% & $+1.0000$ & 0.583 & 0.710 \\
+0.8 & 27.2\% & $+0.9998$ & 0.585 & 0.641 \\
+0.9 & 18.8\% & $+0.9996$ & 0.587 & 0.603 \\
+0.95 & 13.3\% & $+0.9992$ & 0.585 & 0.581 \\
+0.99 & 5.9\% & $+0.9978$ & 0.583 & 0.56 \\
+0.999 & 1.7\% & $+0.9943$ & 0.583 & 0.54 \\
+\hline
+\end{tabular}
+\caption{The deadband on $\Uam$'s own deviations. Removing 98.3\% of the energy's magnitude
+leaves a quantity that ranks sequences the same way ($\rho=+0.9943$) and carries the same
+structural signal.}
+\label{tab:deadband}
+\end{table}
+
+Table~\ref{tab:deadband} answers it. The small deviations are \emph{redundant} with the large
+ones, not noise driving the growth: almost all of the magnitude can be discarded and the same
+energy comes back. This is the same redundancy \S\ref{sec:whatattention} found across the map
+--- masking $\Uam$ to the 1.73\% of pairs that are in contact loses nothing either. So the
+growth is not an artefact of summing a million pixels, and changing the functional form on the
+attention map does not change the energy, as the nine soft-contact variants and the row-KL and
+plain-squared forms all showed (0.567--0.592, naturals at the 100th percentile, every one of
+them correlated with $r$ at 0.973--0.974).
+
+What the supervisor was right about is the \emph{object}: moving off the attention map and onto
+the structure logits does change things, and a soft threshold there buys the separation of
+natural homologues from random mutants almost for free --- 0.746 to 0.978 --- with the
+structural signal intact. Note also that the first power beats the square everywhere in that
+family, so the quadratic was never the part doing the work.
+
 \section{What to put in front of the supervisor}
 
 \begin{enumerate}

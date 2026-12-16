@@ -18,7 +18,7 @@ from .ExtendedProtein import ExtendedProtein
 from generator.custom_generator import CustomGenerator
 from utils.general import create_path
 from utils.predictions import init_structure_config
-from utils.energies import compute_U_am, compute_U_structure_ce, compute_entropy, map_U_am_logquad, logquad_cap, map_U_am_logrev, logrev_turnover, PottsTerm
+from utils.energies import compute_U_am, compute_U_structure_ce, compute_U_sigref_logit, compute_entropy, map_U_am_logquad, logquad_cap, map_U_am_logrev, logrev_turnover, PottsTerm
 from utils.operations import compute_Hd, is_subset, merge_dict
 from utils.proposals import log_pointing_prob
 
@@ -132,6 +132,7 @@ class ExtendedProteinRateSampler():
 		self.config = init_structure_config(**self.config_settings)
 		self.name = name
 		self.potts = None   # lazily loaded by _E_potts when lambda_potts > 0
+		self.ref_slogit = None   # the reference's centred structure logits, for _E_sigref
 
 		# The next commented line is necessary only for the first login
 		#login()
@@ -374,7 +375,7 @@ class ExtendedProteinRateSampler():
 			)
 			U = U + lambda_structure_ce*U_structure_ce
 
-		U = U + self._E_potts(probs, pars)
+		U = U + self._E_potts(probs, pars) + self._E_sigref(probs, pars)
 
 		U.backward()
 		grad = site_logits.grad.detach().clone()
@@ -414,7 +415,7 @@ class ExtendedProteinRateSampler():
 			else:
 				eprot.U_structure_ce = torch.tensor(0.)
 
-			U = U + self._E_potts(probs, pars)
+			U = U + self._E_potts(probs, pars) + self._E_sigref(probs, pars)
 
 			U.backward()
 		eprot.am = am.detach().clone().to("cpu")
@@ -425,6 +426,8 @@ class ExtendedProteinRateSampler():
 	def _cache_key(self, sequence: str, pars: dict):
 		return (sequence, pars['lambda_am'], pars.get('lambda_structure_ce', 0.),
 			pars.get('lambda_potts', 0.), pars.get('potts_model', ''),
+			pars.get('lambda_sigref', 0.), pars.get('sigref_x0'), pars.get('sigref_a'),
+			pars.get('sigref_p'),
 			pars.get('energy_map', 'none'), pars.get('map_a'), pars.get('map_b'), pars.get('map_c'),
 			pars.get('map_rcap'), pars.get('map_ufloor'))
 
@@ -447,6 +450,23 @@ class ExtendedProteinRateSampler():
 	# of the ensemble, which no reparametrisation of U_am can. Quadratic  #
 	# in the sequence probabilities, so both gradient modes work on it.   #
 	# ------------------------------------------------------------------ #
+	def _E_sigref(self, probs, pars: dict):
+		"""lambda_sigref * U_sigma on the centred structure logits. OFF by default
+		(lambda_sigref = 0) and then free: the extra forward pass is taken only when the
+		term is on. The reference's own centred logits are computed once and kept."""
+		lam = pars.get('lambda_sigref', 0.)
+		if lam <= 0.:
+			return 0.
+		if self.ref_slogit is None:
+			with torch.no_grad():
+				lg = self.model.predict_structure_logits(
+					sequence_probs=self.ref_eprot.get_probs())[1:-1].float()
+				self.ref_slogit = (lg - lg.mean(-1, keepdim=True)).detach()
+		lg = self.model.predict_structure_logits(sequence_probs=probs)[1:-1].float()
+		z = lg - lg.mean(-1, keepdim=True)
+		return lam * compute_U_sigref_logit(z, self.ref_slogit, pars['sigref_x0'],
+			pars['sigref_a'], pars.get('sigref_p', 1.0))
+
 	def _E_potts(self, probs, pars: dict):
 		lam = pars.get('lambda_potts', 0.)
 		if lam <= 0.:
@@ -517,7 +537,7 @@ class ExtendedProteinRateSampler():
 			else:
 				eprot.U_structure_ce = torch.tensor(0.)
 
-			U = U + self._E_potts(eprot.get_probs(), pars)
+			U = U + self._E_potts(eprot.get_probs(), pars) + self._E_sigref(eprot.get_probs(), pars)
 		eprot.am = am.detach().clone().to("cpu")
 		return U.item(), U_am.item(), eprot
 
@@ -584,13 +604,15 @@ class ExtendedProteinRateSampler():
 					except ValueError:
 						raise ValueError(f"{self.name}.setup(): pars '{key}' type should be {typ}, but found {type(pars[key])}.")
 
-		assert all([v>=0. for k,v in pars.items() if k in ["lambda_am", "lambda_structure_ce", "lambda_potts", "lambda_S", "init_muts"]]), (
+		assert all([v>=0. for k,v in pars.items() if k in ["lambda_am", "lambda_structure_ce", "lambda_potts", "lambda_sigref", "lambda_S", "init_muts"]]), (
 			f'{self.name}._setup(): invalid value for one of the following keys ("lambda_am", "lambda_structure_ce", "lambda_S", "init_muts"). Allowed values: v>=0.'
 		)
 		assert not (pars.get("lambda_potts", 0.) > 0.) or pars.get("potts_model", ""), (
 			f'{self.name}._setup(): lambda_potts > 0 needs "potts_model", the path of a potts.py npz.'
 		)
-		assert (pars["lambda_am"]>0.) or (pars["lambda_structure_ce"]>0.) or (pars.get("lambda_potts", 0.)>0.) or (pars["lambda_S"]>0.), (
+		assert not (pars.get("lambda_sigref", 0.) > 0.) or pars.get("sigref_a", 0.) > 0., (
+			f'{self.name}._setup(): lambda_sigref > 0 needs a positive "sigref_a".')
+		assert (pars["lambda_am"]>0.) or (pars["lambda_structure_ce"]>0.) or (pars.get("lambda_potts", 0.)>0.) or (pars.get("lambda_sigref", 0.)>0.) or (pars["lambda_S"]>0.), (
 			f'{self.name}._setup(): invalid value for the keys "lambda_am" ({pars["lambda_am"]}), "lambda_structure_ce" ({pars["lambda_structure_ce"]}) '
 			f'and "lambda_S" ({pars["lambda_S"]}). At least one must be positive.'
 		)
@@ -862,6 +884,11 @@ class ExtendedProteinRateSampler():
 		lines.append(f'# gradient mode:              {pars["grad_mode"]}')
 		lines.append(f'# attention multiplier:       {pars["lambda_am"]:.1e}')
 		lines.append(f'# structure_ce multiplier:    {pars["lambda_structure_ce"]:.1e}')
+		if pars.get("lambda_sigref", 0.) > 0.:
+			lines.append(f'# sigref multiplier:          {pars["lambda_sigref"]:.1e}')
+			lines.append(f'# sigref x0:                  {pars["sigref_x0"]}')
+			lines.append(f'# sigref a:                   {pars["sigref_a"]}')
+			lines.append(f'# sigref power:               {pars.get("sigref_p", 1.0)}')
 		lines.append(f'# potts multiplier:           {pars["lambda_potts"]:.1e}')
 		if pars["lambda_potts"] > 0.:
 			lines.append(f'# potts model:                {pars["potts_model"]}')
@@ -923,6 +950,10 @@ class ExtendedProteinRateSampler():
 				"lambda_am": (1.0, float),
 				"lambda_structure_ce": (0.0, float),
 				"lambda_potts": (0.0, float),
+				"lambda_sigref": (0.0, float),
+				"sigref_x0": (0.0, float),
+				"sigref_a": (0.0, float),
+				"sigref_p": (1.0, float),
 				"potts_model": ("", str),
 				"lambda_S": (0.0, float),
 				"n_quad": (40, int),

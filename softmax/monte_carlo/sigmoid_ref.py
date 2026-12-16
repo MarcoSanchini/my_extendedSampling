@@ -126,6 +126,8 @@ def cmd_score(args):
 	iu = torch.triu_indices(L, L, offset=0, device=device)
 	wanted = args.spaces.split(",")
 	spaces = [s for s in SPACES if s in wanted]
+	q_grid = tuple(float(x) for x in args.q_grid.split(",")) if args.q_grid else Q_GRID
+	a_frac = tuple(float(x) for x in args.a_frac.split(",")) if args.a_frac else A_FRAC
 	dspaces = [s for s in DSPACES if s in wanted]
 
 	def values(seq):
@@ -155,7 +157,7 @@ def cmd_score(args):
 		# the whole of it for every space is the only slow step here
 		x = v_ref[sp].cpu().numpy()
 		x = x if x.size <= 2_000_000 else np.random.default_rng(0).choice(x, 2_000_000, False)
-		grids[sp] = grid_for(x)
+		grids[sp] = grid_for(x, q_grid, a_frac)
 		print(f"# {sp}: {v_ref[sp].numel()} entries, x0 "
 			f"{grids[sp][0][0]:.4g} to {grids[sp][-1][0]:.4g}, "
 			f"a {min(g[1] for g in grids[sp]):.4g} to {max(g[1] for g in grids[sp]):.4g}",
@@ -406,6 +408,43 @@ def cmd_plot(args):
 	print("wrote", out)
 
 
+def cmd_scatter(args):
+	"""The energy against the decode RMSD, by group: the plot that says whether an energy is
+	usable, because the typicality numbers are a summary of exactly this picture."""
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	from scipy.stats import spearmanr
+	d, _ = _load(args)
+	cols = args.y.split(",")
+	col = {"natural": "#d97757", "random": "#b0a9a0", "sampled": "#2d6a8e",
+		"reference": "#000000"}
+	fig, ax = plt.subplots(1, len(cols), figsize=(4.3 * len(cols), 3.9), squeeze=False)
+	ax = ax[0]
+	for k, y in enumerate(cols):
+		for g, sub in d.groupby("group"):
+			ok = sub.dropna(subset=[args.x, y])
+			ax[k].scatter(ok[args.x], ok[y], s=9, alpha=0.7, linewidths=0,
+				color=col.get(g, "#555555"), label=g if k == 0 else None)
+		s_ = d[d.group == "sampled"].dropna(subset=[args.x, y])
+		n_ = d[d.group == "natural"].dropna(subset=[args.x, y])
+		if args.logy:
+			ax[k].set_yscale("log")
+		ax[k].set_xscale("log")
+		ax[k].set_xlabel(f"{args.x} (A)", fontsize=9)
+		ax[k].set_ylabel(y.replace("_", " "), fontsize=9)
+		ax[k].set_title(f"$\\rho$ {spearmanr(s_[args.x], s_[y]).statistic:+.3f} sampled; "
+			f"naturals {len(n_)}", fontsize=9)
+		ax[k].tick_params(labelsize=8)
+	ax[0].legend(fontsize=8, markerscale=2)
+	fig.suptitle(args.title or "energy against the decode deviation, by group", fontsize=11)
+	fig.tight_layout()
+	out = os.path.join(HERE, args.out)
+	fig.savefig(out, dpi=170, bbox_inches="tight")
+	plt.close(fig)
+	print("wrote", out)
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__,
 		formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -415,6 +454,11 @@ def main():
 	m.add_argument("--ref", default="pten_1d5r")
 	m.add_argument("--frames", default="energy_rmsd/forms_frames.tsv")
 	m.add_argument("--spaces", default=",".join(SPACES + DSPACES))
+	m.add_argument("--q-grid", default="",
+		help="comma-separated reference quantiles for x0; empty uses the standard grid. Use "
+			"this to refine around a point, e.g. 0.9995,0.9999,0.99995,0.99999,0.999999")
+	m.add_argument("--a-frac", default="",
+		help="comma-separated widths, as fractions of the reference's q(0.999) - q(0.5)")
 	m.add_argument("--calib", type=int, default=12,
 		help="frames used to calibrate the deadband's tau on the deviations")
 	m.add_argument("--n", type=int, default=0, help="subsample; 0 for all")
@@ -434,6 +478,18 @@ def main():
 	p.add_argument("--title", default="")
 	p.add_argument("--out", default="../docs/figures/sigref_grid.png")
 	p.set_defaults(fn=cmd_plot)
+
+	c = sub.add_parser("scatter", help="CPU: chosen energies against the decode RMSD, by group")
+	c.add_argument("--scores", default="energy_rmsd/sigref_scores.csv")
+	c.add_argument("--y", default="U_am,sclogit_q0.9999_f0.1_p1")
+	c.add_argument("--x", default="rmsd_ref")
+	c.add_argument("--logy", action="store_true", default=True)
+	c.add_argument("--no-logy", dest="logy", action="store_false")
+	c.add_argument("--frames-glob", default="energy_rmsd/*_frames.tsv")
+	c.add_argument("--scores-glob", default="energy_rmsd/*_scores.csv")
+	c.add_argument("--title", default="")
+	c.add_argument("--out", default="../docs/figures/sigref_scatter.png")
+	c.set_defaults(fn=cmd_scatter)
 
 	args = ap.parse_args()
 	args.fn(args)
