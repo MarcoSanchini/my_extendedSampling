@@ -143,7 +143,8 @@ def plddt_from_b(pred):
 
 
 # ------------------------------------------------------------- matching
-def match_chains(pred_seq, exp_chains, wanted=None, min_identity=0.3, min_new=10):
+def match_chains(pred_seq, exp_chains, wanted=None, min_identity=0.3, min_new=10,
+		mism=-3, gap=-2):
 	"""Pair predicted residues with experimental ones across several chains.
 	Returns (pairs, used): pairs is a list of (pred index, exp chain, exp
 	index), used a list of (chain, n paired, identity). A chain is accepted if
@@ -158,7 +159,7 @@ def match_chains(pred_seq, exp_chains, wanted=None, min_identity=0.3, min_new=10
 		# hide residues already paired ('-' never matches), so a second HA1
 		# chain aligns to the second predicted protomer, not the first again
 		masked = "".join("-" if j in taken else a for j, a in enumerate(pred_seq))
-		mapping, _, _ = align(eseq, masked)   # mapping[exp i] -> pred j
+		mapping, _, _ = align(eseq, masked, mism=mism, gap=gap)   # mapping[exp i] -> pred j
 		new = [(j, i) for i, j in enumerate(mapping) if j is not None and j not in taken]
 		ident = sum(1 for j, i in new if pred_seq[j] == eseq[i]) / len(new) if new else 0.0
 		if not wanted and (ident < min_identity or len(new) < min_new):
@@ -318,6 +319,9 @@ def main():
 	ap.add_argument("--pred-chain", default=None,
 		help="comma-separated predicted chains to use; default: all (a trimer from decode_to_pdb.py is A,B,C)")
 	ap.add_argument("--exp-chains", default=None, help="comma-separated, e.g. A,B; default: automatic")
+	ap.add_argument("--mismatch", type=int, default=-3,
+		help="alignment mismatch score; use -1 when the predicted sequence is a HOMOLOGUE of the\n		experimental one (identity under ~60%), or nothing pairs (match 2, gap -2)")
+	ap.add_argument("--gap", type=int, default=-2, help="alignment gap score")
 	ap.add_argument("--cutoff", type=float, default=2.0, help="A, outlier cutoff for the core RMSD")
 	ap.add_argument("--cycles", type=int, default=5, help="outlier-rejection cycles for the core RMSD")
 	ap.add_argument("--out-prefix", default=None, help="write superposed PDB, CSV, view scripts, plot")
@@ -337,7 +341,7 @@ def main():
 	print(f"experimental: {args.exp}  chains " +
 		", ".join(f"{c} ({len(r)})" for c, r in sorted(echains.items())))
 
-	pairs, used, skipped = match_chains(pseq, echains, wanted)
+	pairs, used, skipped = match_chains(pseq, echains, wanted, mism=args.mismatch, gap=args.gap)
 	if len(pairs) < 4:
 		raise SystemExit("fewer than 4 residues could be paired; check the chains (--exp-chains)")
 	Q0 = np.array([echains[c][i]["ca"] for _, c, i in pairs])

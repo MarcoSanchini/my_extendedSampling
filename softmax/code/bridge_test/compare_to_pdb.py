@@ -118,7 +118,7 @@ def read_pdb(path, chain=None):
 	return out, chain
 
 
-def align(ref, other):
+def align(ref, other, mism=-3, gap=-2):
 	"""Semi-global alignment of `ref` (string) onto `other` (string), free end
 	gaps on both. Returns (map, n_match, mismatches): map[i] is the index in
 	`other` aligned to ref[i], or None."""
@@ -127,7 +127,11 @@ def align(ref, other):
 	# missing from the structure gets forced onto an unrelated neighbour such as
 	# an expression-tag residue. Interior point mutations still align as
 	# mismatches: one costs -3, the two gaps needed to skip it cost -4.
-	MATCH, MISM, GAP = 2, -3, -2
+	# Defaults are tuned for comparing a structure with its OWN sequence. For a
+	# HOMOLOGUE (identity well under ~60%) a mismatch costing more than two gaps
+	# makes the optimal path gap everything out and nothing pairs: pass
+	# mism=-1 there.
+	MATCH, MISM, GAP = 2, mism, gap
 	H = np.zeros((n + 1, m + 1), dtype=int)
 	T = np.zeros((n + 1, m + 1), dtype=int)  # 0 stop, 1 diag, 2 up, 3 left
 	for i in range(1, n + 1):
