@@ -1,0 +1,254 @@
+"""Which DIFFERENTIABLE energy best reproduces Zambon's contact-map energy FoC?
+
+A pure function-fitting question on the committed tables -- no GPU, no new scoring pass.
+Target: `FoC` in `energy_rmsd/all_energies.csv`, the paper's own energy
+    FoC = sum_{|i-j|>2} |C_ij - C^r_ij| / sum (C_ij + C^r_ij)
+on the deterministic argmax decode, over the 675 frames that carry every column.
+
+THE METRIC.  Linearity is free (any monotone re-reading of an energy linearises its mean
+relation and changes no ordering), so a candidate is scored by the SCATTER that is left
+after it is allowed its best monotone re-reading:
+
+    fit on the training folds:  log FoC ~ a + sum_k b_k log U_k   (a product of powers,
+                                differentiable in the inputs by construction)
+                                followed by an isotonic calibration of the prediction
+    score S = sd of the residual on the HELD-OUT fold, in natural-log FoC units.
+
+exp(S) is the multiplicative error on FoC.  The folds are whole temperature blocks plus
+the whole natural and random groups, so a form is only credited if it extrapolates off the
+temperatures it was fitted on.
+
+Subcommands:
+  single   every differentiable column in the tables, scored one at a time
+  combo    forward selection of a product of powers
+  bounds   the three limiting cases that explain the answer
+  figure   the chosen energies against FoC, log-log, by group
+
+Non-differentiable columns (U_cm, FoC, U_D*, rmsd, plddt) are excluded as candidates and
+appear only in `bounds`, where they are the point.
+"""
+import os, sys, argparse, warnings
+import numpy as np, pandas as pd
+
+warnings.filterwarnings("ignore", category=UserWarning)
+HERE = os.path.dirname(os.path.abspath(__file__))
+TAB = os.path.join(HERE, "energy_rmsd")
+
+# needs a decode, or is not an energy at all
+NON_DIFF = {"U_cm", "FoC", "U_D", "U_D_inv", "U_D_contacts", "dRMSD", "rmsd_argmax_ref",
+            "rmsd_argmax_xtal", "plddt"}
+META = {"frame_id", "label", "T", "group", "U_am_logged", "U_logged"}
+
+
+def load():
+    d = pd.read_csv(os.path.join(TAB, "all_energies.csv"), low_memory=False)
+    s = pd.read_csv(os.path.join(TAB, "sigref_scores.csv"), low_memory=False)
+    new = [c for c in s.columns if c not in d.columns or c == "frame_id"]
+    d = d.merge(s[new], on="frame_id", how="left")
+    return d.dropna(subset=["FoC"]).reset_index(drop=True)
+
+
+def folds(d):
+    """Whole temperature blocks, then the whole natural and random groups."""
+    T, g = d["T"].values, d.group.values
+    out, uT = [], sorted(set(T[g == "sampled"]))
+    for i in range(0, len(uT), 4):
+        blk = set(uT[i:i + 4])
+        out.append(np.array([(x == "sampled") and (t in blk) for x, t in zip(g, T)]))
+    for grp in ("natural", "random"):
+        out.append(g == grp)
+    return out
+
+
+def design(d, cols):
+    M = []
+    for c in cols:
+        v = d[c].values.astype(float)
+        M.append(np.log(np.clip(v, 1e-12, None)) if (v > 0).all() else v)
+    return np.column_stack(M + [np.ones(len(d))])
+
+
+def cv_resid(d, cols, FO=None):
+    from sklearn.isotonic import IsotonicRegression
+    lf, A = np.log(d.FoC.values), design(d, cols)
+    pred = np.full(len(d), np.nan)
+    for te in (FO or folds(d)):
+        tr = ~te
+        b, *_ = np.linalg.lstsq(A[tr], lf[tr], rcond=None)
+        ir = IsotonicRegression(out_of_bounds="clip").fit(A[tr] @ b, lf[tr])
+        pred[te] = ir.predict(A[te] @ b)
+    return lf - pred
+
+
+def S(d, cols, FO=None):
+    return float(np.nanstd(cv_resid(d, cols, FO)))
+
+
+def S_in(d, cols):
+    from sklearn.isotonic import IsotonicRegression
+    lf, A = np.log(d.FoC.values), design(d, cols)
+    b, *_ = np.linalg.lstsq(A, lf, rcond=None)
+    return float(np.std(lf - IsotonicRegression(out_of_bounds="clip").fit_transform(A @ b, lf)))
+
+
+def candidates(d):
+    return [c for c in d.columns if c not in NON_DIFF and c not in META
+            and np.issubdtype(d[c].dtype, np.number) and d[c].notna().all()]
+
+
+def cmd_single(args):
+    from scipy.stats import spearmanr
+    d, FO = load(), None
+    FO = folds(d)
+    f = d.FoC.values
+    rows = [dict(energy=c, S_cv=S(d, [c], FO), S_in=S_in(d, [c]),
+                 rho=spearmanr(d[c].values, f).statistic) for c in candidates(d)]
+    t = pd.DataFrame(rows).sort_values("S_cv")
+    out = os.path.join(TAB, "foc_single.csv")
+    t.to_csv(out, index=False)
+    print(t.head(args.top).to_string(index=False))
+    print("\nwrote", out)
+
+
+def cmd_combo(args):
+    d, FO = load(), None
+    FO = folds(d)
+    cand, chosen = candidates(d), []
+    for step in range(args.terms):
+        res = sorted((S(d, chosen + [c], FO), c) for c in cand if c not in chosen)
+        s, c = res[0]
+        chosen.append(c)
+        print(f"step {step+1}: + {c:30s} CV {s:.4f}  in-sample {S_in(d, chosen):.4f}", flush=True)
+        print("   next:", ", ".join(f"{x[1]} {x[0]:.4f}" for x in res[1:4]), flush=True)
+    A = design(d, chosen)
+    b, *_ = np.linalg.lstsq(A, np.log(d.FoC.values), rcond=None)
+    print("\nexponents:", dict(zip(chosen + ["const"], np.round(b, 4))))
+    # paired bootstrap against U_am
+    ref, r = cv_resid(d, ["U_am"], FO), cv_resid(d, chosen, FO)
+    rng, n = np.random.default_rng(0), len(d)
+    bs = np.array([(lambda i: r[i].std() - ref[i].std())(rng.integers(0, n, n))
+                   for _ in range(2000)])
+    print(f"against U_am: {r.std():.4f} vs {ref.std():.4f}, difference "
+          f"{r.std()-ref.std():+.4f}, 95% CI [{np.percentile(bs,2.5):+.4f}, "
+          f"{np.percentile(bs,97.5):+.4f}]")
+
+
+def cmd_bounds(args):
+    """The three limits that explain why nothing beats U_am."""
+    from sklearn.linear_model import Ridge
+    from sklearn.isotonic import IsotonicRegression
+    d = load(); FO = folds(d); lf = np.log(d.FoC.values)
+
+    print("-- reference points, one column at a time")
+    for c in ["U_am", "U_cm", "U_D", "U_slogit_centred", "Hd", "U_pll", "U_potts"]:
+        print(f"   {c:20s} CV {S(d,[c],FO):.4f}   in-sample {S_in(d,[c]):.4f}")
+
+    print("\n-- the decode's own geometry, as an oracle (NOT differentiable)")
+    for k, cols in {
+        "distance map alone": ["U_D"],
+        "three distance maps": ["U_D", "U_D_inv", "U_D_contacts"],
+        "+ rmsd + plddt": ["U_D", "U_D_inv", "U_D_contacts", "rmsd_argmax_ref", "plddt"],
+        "+ U_am + logits + Hd": ["U_D", "U_D_inv", "U_D_contacts", "rmsd_argmax_ref",
+                                 "plddt", "U_am", "U_slogit_centred", "Hd"],
+        "the same contact map (U_cm)": ["U_cm"],
+    }.items():
+        print(f"   {k:30s} CV {S(d,cols,FO):.4f}   in-sample {S_in(d,cols):.4f}")
+
+    print("\n-- best POSSIBLE reference-free pairwise form, U = sum_ij f(A_ij), f free")
+    z = np.load(os.path.join(TAB, "forms_scores_hist.npz"), allow_pickle=True)
+    idx = {x: i for i, x in enumerate(z["frame_id"])}
+    H = z["hist"].astype(float)[[idx[x] for x in d.frame_id]]
+    for name, X in {"counts": H, "fractions": H / H.sum(1, keepdims=True),
+                    "log1p counts": np.log1p(H)}.items():
+        best = None
+        for al in [1e-3, 1e-1, 1, 10, 1e2, 1e3, 1e4, 1e6]:
+            pred = np.full(len(d), np.nan)
+            for te in FO:
+                tr = ~te
+                m = Ridge(alpha=al).fit(X[tr], lf[tr])
+                pred[te] = IsotonicRegression(out_of_bounds="clip").fit(
+                    m.predict(X[tr]), lf[tr]).predict(m.predict(X[te]))
+            s = float(np.std(lf - pred))
+            best = (s, al) if best is None or s < best[0] else best
+        print(f"   f free on {name:14s} CV {best[0]:.4f}  (ridge alpha {best[1]:g})")
+
+    print("\n-- best POSSIBLE convex even form in the deviation (the deadband basis:")
+    print("   E(tau) = sum (|delta|-tau)_+^2, and every convex even f is a non-negative")
+    print("   mixture of those, so the seven taus span the family)")
+    def ridge_cv(cols):
+        X = d[cols].values.astype(float); best = None
+        for al in [1e-6, 1e-3, 1, 1e2, 1e4]:
+            pred = np.full(len(d), np.nan)
+            for te in FO:
+                tr = ~te
+                m = Ridge(alpha=al).fit(X[tr], lf[tr])
+                pred[te] = IsotonicRegression(out_of_bounds="clip").fit(
+                    m.predict(X[tr]), lf[tr]).predict(m.predict(X[te]))
+            s = float(np.std(lf - pred))
+            best = (s, al) if best is None or s < best[0] else best
+        return best[0]
+    taus = ["0", "0.5", "0.8", "0.9", "0.95", "0.99", "0.999"]
+    for space in ("dam", "dsclogit", "dslogprob"):
+        got = []
+        for k in ("3", "30", "300"):
+            for e in ("0.01", "0.1"):
+                c = [f"{space}_t{t}_k{k}_e{e}" for t in taus
+                     if f"{space}_t{t}_k{k}_e{e}" in d.columns]
+                if len(c) >= 5:
+                    got.append(ridge_cv(c))
+        if got:
+            print(f"   {space:10s} best over (k, eta): CV {min(got):.4f}")
+    print(f"   U_am under the same machinery:      CV {ridge_cv(['U_am']):.4f}")
+
+
+def cmd_figure(args):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from scipy.stats import spearmanr
+    d = load(); FO = folds(d)
+    cols = args.y.split(",")
+    colour = {"natural": "#d97757", "random": "#b0a9a0", "sampled": "#2d6a8e"}
+    nc = 3; nr = -(-len(cols) // nc)
+    fig, axg = plt.subplots(nr, nc, figsize=(4.0 * nc, 3.6 * nr), squeeze=False)
+    ax = [a for row in axg for a in row]
+    for a in ax[len(cols):]:
+        a.axis("off")
+    for k, y in enumerate(cols):
+        for g, sub in d.groupby("group"):
+            ax[k].scatter(sub.FoC, sub[y], s=9, alpha=0.7, linewidths=0,
+                          color=colour.get(g, "#555"), label=g if k == 0 else None)
+        ax[k].set_xscale("log")
+        ax[k].set_yscale("log" if (d[y] > 0).all() else "symlog")
+        ax[k].set_xlabel("FoC (Zambon)", fontsize=9)
+        ax[k].set_ylabel(y.replace("_", " "), fontsize=9)
+        tag = "" if y in NON_DIFF else f", S {S(d,[y],FO):.3f}"
+        ax[k].set_title(f"$\\rho$ {spearmanr(d[y], d.FoC).statistic:+.4f}{tag}", fontsize=9)
+        ax[k].tick_params(labelsize=8)
+    ax[0].legend(fontsize=8, markerscale=2)
+    fig.suptitle("candidate energies against the paper's contact energy, 675 frames", fontsize=11)
+    fig.tight_layout(h_pad=2.0)
+    out = os.path.join(HERE, args.out)
+    fig.savefig(out, dpi=170, bbox_inches="tight")
+    print("wrote", out)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("single"); a.add_argument("--top", type=int, default=25)
+    a.set_defaults(fn=cmd_single)
+    b = sub.add_parser("combo"); b.add_argument("--terms", type=int, default=4)
+    b.set_defaults(fn=cmd_combo)
+    c = sub.add_parser("bounds"); c.set_defaults(fn=cmd_bounds)
+    g = sub.add_parser("figure")
+    g.add_argument("--y", default="U_cm,U_am,am_q0.5_f0.003_p2,U_slogit_centred,U_D,U_pll")
+    g.add_argument("--out", default="../docs/figures/foc_match.png")
+    g.set_defaults(fn=cmd_figure)
+    args = p.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

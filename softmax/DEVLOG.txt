@@ -8473,3 +8473,22 @@ construct (A79T, D107N, R161K, S229T), not 1. A79T (gnomAD AC 207) is outside al
   (longest equilibrium window, ties to chain 0); fig_hd_distributions takes one_per_branch
   and the reference figure passes it, and fig_hamming_per_T now uses the same helper instead
   of choosing chain0 by NAME, which would disagree with the verdict the day chain1 is longer.
+
+2026-12-17  foc_match.py -- which DIFFERENTIABLE energy best reproduces Zambon's FoC
+  Pure curve fitting on the committed tables, 675 frames, no GPU. Metric: cross-validated
+  scatter of log FoC about the candidate's best monotone re-reading (folds = whole
+  temperature blocks + naturals + randoms), so linearity is free and only tightness counts.
+  ANSWER: nothing beats U_am. U_am 0.1415; best single form (a sharpened U_am, the squared
+  soft-threshold difference on A at x0 = 0.0005, a = 0.00028) 0.1411; best 4-term product of
+  powers 0.1353, bootstrap CI [-0.0139, +0.0018] -- consistent with zero. FoC's own sibling
+  U_cm is at 0.020 and is not differentiable.
+  THREE BOUNDS explain it: the best POSSIBLE reference-free pairwise form sum_ij f(A_ij),
+  f free (a weight per histogram bin), reaches only 0.300; the best POSSIBLE convex even
+  function of the deviation (the seven deadband taus span that family) reaches 0.189, worse
+  than the plain squared log difference; and an oracle given the decode's own distance maps,
+  RMSD and pLDDT reaches 0.2615 (0.1645 with U_am and the logits added). So the missing
+  information is WHICH PAIRS SIT WITHIN A FRACTION OF AN ANGSTROM OF THE 8 A CUTOFF -- a
+  discrete readout of one decode, not a smooth function of any summary of it. The route to a
+  closer match is a soft contact map on a predicted DISTANCE map (a distogram head), not a
+  new function of A or of the structure logits. Doc docs/foc_match.md, figure
+  docs/figures/foc_match.png, table energy_rmsd/foc_single.csv.
