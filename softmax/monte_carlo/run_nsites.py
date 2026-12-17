@@ -200,9 +200,11 @@ def main(args):
 		start_note = f"{os.path.abspath(args.start)} move {move}"
 
 	assert (args.lambda_am > 0. or args.lambda_ce > 0. or args.lambda_potts > 0.
-		or args.lambda_sigref > 0.), (
-		"--lambda-am, --lambda-ce, --lambda-potts and --lambda-sigref are all 0: there "
-		"would be no energy to sample.")
+		or args.lambda_sigref > 0. or args.lambda_deadband > 0.), (
+		"--lambda-am, --lambda-ce, --lambda-potts, --lambda-sigref and --lambda-deadband "
+		"are all 0: there would be no energy to sample.")
+	assert args.lambda_deadband <= 0. or (args.db_k > 0. and args.db_eta > 0.), (
+		"--lambda-deadband needs a positive --db-k and --db-eta.")
 	assert args.lambda_sigref <= 0. or args.sigref_a > 0., (
 		"--lambda-sigref needs a positive --sigref-a.")
 	assert args.lambda_potts <= 0. or args.potts_model, (
@@ -219,6 +221,10 @@ def main(args):
 		# Only written when in use, so pars.txt of earlier runs still match on --resume.
 		pars["lambda_potts"] = args.lambda_potts
 		pars["potts_model"] = os.path.abspath(args.potts_model)
+	if args.lambda_deadband > 0.:
+		# Same rule as the Potts term: absent from pars.txt unless in use.
+		pars.update({"lambda_deadband": args.lambda_deadband, "db_tau": args.db_tau,
+			"db_k": args.db_k, "db_eta": args.db_eta, "db_power": args.db_power})
 	if args.lambda_sigref > 0.:
 		# Same rule as the Potts term: absent from pars.txt unless it is in use, so no
 		# existing --resume sees a changed parameter set.
@@ -268,6 +274,9 @@ def main(args):
 		if args.lambda_potts > 0.:
 			f.write(f"lambda_potts {args.lambda_potts}\npotts_model "
 				f"{os.path.abspath(args.potts_model)}\n")
+		if args.lambda_deadband > 0.:
+			f.write(f"lambda_deadband {args.lambda_deadband}\ndb_tau {args.db_tau}\n"
+				f"db_k {args.db_k}\ndb_eta {args.db_eta}\ndb_power {args.db_power}\n")
 		if args.lambda_sigref > 0.:
 			f.write(f"lambda_sigref {args.lambda_sigref}\nsigref_x0 {args.sigref_x0}\n"
 				f"sigref_a {args.sigref_a}\nsigref_p {args.sigref_p}\n")
@@ -341,6 +350,17 @@ def create_parser():
 		"homologues typical of the ensemble; 0 leaves it off")
 	p.add_argument("--potts-model", type=str, default="",
 		help="npz written by `potts.py fit`, required by --lambda-potts")
+	p.add_argument("--lambda-deadband", type=float, default=0.0,
+		help="weight of the deadband on the attention map's deviation (Marco's soft "
+			"threshold). 0 = off. FREE when on: it reuses the attention map U_am needs.")
+	p.add_argument("--db-tau", type=float, default=0.0,
+		help="the threshold, in units of |log A - log A_ref|; 0 reproduces a rescaled U_am")
+	p.add_argument("--db-k", type=float, default=4.7515,
+		help="softplus sharpness; the default is k_scaled 3 / q_0.9(|d|) measured on PTEN")
+	p.add_argument("--db-eta", type=float, default=0.00631,
+		help="the soft-absolute-value width; default eta_frac 0.01 of the same q_0.9")
+	p.add_argument("--db-power", type=float, default=2.0,
+		help="the exponent outside the softplus (2 is the form that contains U_am)")
 	p.add_argument("--lambda-sigref", type=float, default=0.0,
 		help="weight of the soft-threshold energy on the centred structure logits, "
 		"sum |sigmoid((Z-x0)/a) - sigmoid((Z_ref-x0)/a)|^p. Measured 2026-12-16: it keeps "

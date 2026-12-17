@@ -385,6 +385,27 @@ def compute_U_softthresh(d, tau=0.0, k=100.0, eta=1e-3, power=2.0):
 	return (F.softplus(soft_abs(d, eta) - tau, beta=k) ** power).sum()
 
 
+def compute_U_deadband_am(am, ref_am, tau=0.0, k=4.7515, eta=0.00631, power=2.0):
+	"""The deadband (compute_U_softthresh) on the ATTENTION map's deviation, over the upper
+	triangle only -- the same entries compute_U_am sums.
+
+	    d_ij = log A_ij - log A^ref_ij,   i <= j
+	    E    = sum [ softplus_k(soft_abs(d_ij, eta) - tau) ]^power
+
+	The lower triangle must be EXCLUDED by indexing, not zeroed: softplus(0 - tau) is
+	log(2)/k at tau = 0, not 0, so a zeroed half would contribute a constant over L^2/2
+	entries. Defaults are the values the 16 December grid scored on PTEN (k_scaled 3 and
+	eta_frac 0.01 in units of q_0.9(|d|) = 0.631).
+
+	NO EXTRA FORWARD PASS: the caller already has `am` for U_am, so this term is free in
+	the way the sigmoid on the structure logits is not.
+	"""
+	L = am.shape[-1]
+	iu = torch.triu_indices(L, L, offset=0, device=am.device)
+	d = torch.log(am[iu[0], iu[1]].clamp_min(1e-12)) - torch.log(ref_am[iu[0], iu[1]].clamp_min(1e-12))
+	return compute_U_softthresh(d, tau=tau, k=k, eta=eta, power=power)
+
+
 def compute_U_sigref_logit(z, ref_z, x0, a, power=1.0):
 	"""The reference-anchored sigmoid on the CENTRED structure logits:
 
