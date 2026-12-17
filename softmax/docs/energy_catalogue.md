@@ -35,6 +35,7 @@ the top), **AUC** separates naturals from random mutants at matched Hd.
 | `U_rowkl` | sum over i of KL(A_i \|\| A^r_i) | The rows of A are distributions, so this is the divergence that respects that. Also indistinguishable. |
 | `U_contacts` | U_am restricted to pairs in contact in the reference's decode | Those pairs carry 1–2% of U_am's magnitude and lose nothing: the signal is redundant across the map. |
 | `U_sigmoid_ref` (`sigref_*`) | sum over i<=j of \|sigma((A_ij − x0)/a) − sigma((A^r_ij − x0)/a)\|^p | A **soft contact map** read off the attention: the same shape as FoC, differentiable, no decoder. Nine parameter choices all land on U_am's numbers. |
+| `U_softthresh` (deadband) | sum over i<=j of [ (1/k) log(1 + exp(k(sqrt(delta_ij^2 + eta^2) − eta − tau))) ]^2, with delta = log A − log A^r | Marco's **deadband**: a soft absolute value (no kink at 0) with a threshold tau subtracted, so every deviation below tau costs nothing. Contains U_am exactly as the limit tau → 0, k → inf, eta → 0 (verified to 1e-5). Built as a **test** of the supervisor's claim that U_am's growth is a million small noisy pixels, and it refutes it: at tau = q_0.999 of |delta| only 1.7% of U_am's magnitude survives, yet the energy still ranks sequences identically (rho +0.9943 with U_am) and the structural signal is flat, 0.580 → 0.583. The small deviations are redundant with the large ones, not the thing driving the growth. The naturals-vs-random AUC does fall, 0.746 → ~0.57, so the magnitude is where that separation lives. Plotted as `U_deadband` (tau = q_0.999, k = 3, eta = 0.01). |
 
 ## Reference-anchored, on the structure logits
 
@@ -61,7 +62,6 @@ the top), **AUC** separates naturals from random mutants at matched Hd.
 | name | formula | what it is |
 |---|---|---|
 | `g(U_am)` (`g_logrev`) | exp(0.1216 − 0.4698 ln U_am + 0.0660 ln^2 U_am) | **U_am read as angstroms**, from the direct fit r(U_am) of 14 December. Monotone, so it changes no ordering and no rank result; it changes the *equilibrium*, because that is set by slopes. Lands on y = x against the measured deviation, median ratio 1.008. `--energy-map logrev`. |
-| `U_softthresh` (deadband) | sum of [ (1/k) log(1 + exp(k(sqrt(delta + eta^2) − eta − tau))) ]^2 | Marco's **deadband**: charge nothing below tau. Contains U_am as the limit tau → 0, k → inf, eta → 0. Built as a *test* of the claim that U_am's growth is noise, not as a candidate energy — see below. |
 
 ## What the catalogue is for
 

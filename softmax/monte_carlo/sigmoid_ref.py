@@ -429,6 +429,7 @@ FORMULAS = {
 	"row_entropy": r"$-\frac{1}{L}\sum_i \sum_j \bar A_{ij}\log \bar A_{ij}$",
 	"sum_sq": r"$\sum_{i\leq j} A_{ij}^2$",
 	"mass": r"$\sum_{ij} A_{ij}$",
+	"U_deadband": r"$\sum_{i\leq j}[\frac{1}{k}\log(1+e^{k(\sqrt{\delta^2+\eta^2}-\eta-\tau)})]^2$, $\delta=\Delta\log A$, $\tau=q_{0.999}$, $k=3$, $\eta=0.01$",
 	"g_logrev": r"$g(U_{am})=\exp(0.1216-0.4698\ln U_{am}+0.0660\ln^2 U_{am})$, in A",
 }
 
