@@ -466,6 +466,11 @@ def cmd_scatter(args):
 	cols = args.y.split(",")
 	col = {"natural": "#d97757", "random": "#b0a9a0", "sampled": "#2d6a8e",
 		"reference": "#000000"}
+	if args.xmax:
+		# drop the frames outright rather than clipping the axis, so each panel's y range is
+		# set by the points that remain
+		d = d[d[args.x] <= args.xmax]
+		print(f"{len(d)} frames with {args.x} <= {args.xmax}")
 	if args.only_common:
 		d = d.dropna(subset=cols + [args.x])
 		print(f"{len(d)} frames carry every energy plotted")
@@ -551,6 +556,8 @@ def main():
 	c.add_argument("--extra-scores", default="",
 		help="comma-separated score csvs to merge in by frame_id, e.g. "
 			"energy_rmsd/dist_scores.csv for Zambon's U_cm and FoC")
+	c.add_argument("--xmax", type=float, default=0.0,
+		help="keep only frames with x at or below this, and rescale every panel to them")
 	c.add_argument("--logx", action="store_true", default=True)
 	c.add_argument("--no-logx", dest="logx", action="store_false")
 	c.add_argument("--formulas", action="store_true",
