@@ -1,0 +1,44 @@
+PID: 1015571
+
+# reference: pten_1d5r (L=324 residues)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 27760.13it/s]
+
+
+#############################################################
+# ExtendedProteinRateSampler parameters summary:            #
+#                                                           #
+# moves:                      5.0e+02                       #
+# sampling temperature:       4.0e+00                       #
+# step size (dt):             4.0e-02                       #
+# logits mass:                1.00                          #
+# softmax temperature:        0.10                          #
+# Gauss-Hermite nodes:        40                            #
+# sites per move:             1                             #
+# gradient mode:              one_pass                      #
+# attention multiplier:       0.0e+00                       #
+# structure_ce multiplier:    0.0e+00                       #
+# deadband multiplier:        1.0e+00                       #
+# deadband tau:               0.0                           #
+# deadband k:                 4.7515                        #
+# deadband eta:               0.00631                       #
+# deadband power:             2.0                           #
+# potts multiplier:           0.0e+00                       #
+# entropy multiplier:         0.0e+00                       #
+#                                                           #
+# results directory: pten1d5r_study/deadband_smoke/T4       #
+# eprot directory:   pten1d5r_study/deadband_smoke/T4/eprot #
+# restart:           False                                  #
+#                                                           #
+#############################################################
+
+// ExtendedProteinRateSampler status register:
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|    move    |     U      |    U_am    |    U_ce    | Hd_to_ref  |    site    |     |     dU     | log_ratio  |  accepted  |  acc_rate  |
+-------------------------------------------------------------------------------     -----------------------------------------------------
+|     0      | 1120.43823 |  0.00000   |  0.00000   |     0      |     0      |     |  0.00000   |  0.00000   |     0      |   1.000    
+-------------------------------------------------------------------------------     -----------------------------------------------------
+start: reference  (Hd to ref 0)
+|    500     | 1120.43823 |  0.00000   |  0.00000   |     0      |     27     |     | 174.99280  | -43.70683  |     0      |   0.000    
+-------------------------------------------------------------------------------     -----------------------------------------------------
+
+Simulation completed!

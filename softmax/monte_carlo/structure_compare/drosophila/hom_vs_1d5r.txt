@@ -1,0 +1,40 @@
+predicted:    hom_pred.pdb  chains A (324)
+experimental: ../1d5r.pdb  chains A (307)
+
+--- which experimental chains were used ---
+  chain A: 298 residues paired with predicted A7-A322, sequence identity 53%
+  total: 298 of 324 predicted residues paired (92%), identity 53%
+  26 predicted residues have no experimental partner (not in the crystal, e.g. signal peptide, cleavage loop, transmembrane part); they are left out of every number
+
+--- global comparison (CA atoms, predicted fitted onto experimental) ---
+  CA RMSD, all paired residues      5.10 A   over 298 residues
+  CA RMSD, core                     0.85 A   over 193 residues (65%) after 5 cycles at 2.0 A
+  residues within  1 A:  27%   2 A:  61%   4 A:  73%   8 A:  86%
+  TM-score (approx., lower bound)  0.785   (>0.5 same fold, <0.17 random)
+
+--- pLDDT (predicted file's B-factor column) ---
+  mean pLDDT  88.5 over all 324 residues,  89.9 over the paired ones
+  fraction  >=90: 58%   70-90: 34%   50-70: 7%   <50: 0%
+  Spearman(pLDDT, CA deviation) -0.48   (negative: low confidence where the prediction is wrong)
+    pLDDT  0-50 :    1 residues, mean CA deviation  11.12 A
+    pLDDT 50-70 :   13 residues, mean CA deviation   7.73 A
+    pLDDT 70-90 :   96 residues, mean CA deviation   5.02 A
+    pLDDT 90-100:  188 residues, mean CA deviation   2.20 A
+
+--- largest CA deviations ---
+  predicted A S195  = exp chain A S207    16.66 A   pLDDT  88.9
+  predicted A S206  = exp chain A Q219    16.50 A   pLDDT  87.8
+  predicted A C205  = exp chain A C218    16.35 A   pLDDT  83.5
+  predicted A Q204  = exp chain A V217    16.29 A   pLDDT  81.2
+  predicted A V203  = exp chain A V216    15.93 A   pLDDT  75.8
+  predicted A N202  = exp chain A F215    15.62 A   pLDDT  70.7
+  predicted A V207  = exp chain A L220    15.39 A   pLDDT  89.7
+  predicted A S213  = exp chain A S226    14.97 A   pLDDT  83.0
+  predicted A R193  = exp chain A M205    14.62 A   pLDDT  92.8
+  predicted A F194  = exp chain A F206    13.38 A   pLDDT  90.1
+
+  wrote hom_vs_1d5r_superposed.pdb
+  wrote hom_vs_1d5r_per_residue.csv
+  wrote hom_vs_1d5r_view.pml   (PyMOL; run it from its own folder)
+  wrote hom_vs_1d5r_view.cxc   (ChimeraX; run it from its own folder)
+  wrote hom_vs_1d5r_per_residue.png

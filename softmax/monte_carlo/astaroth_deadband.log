@@ -1,0 +1,43 @@
+nohup: ignoring input
+== host
+astaroth
+Thu 17 Dec 14:29:43 CET 2026
+== deadband lambda 1.0 tau 0.0 k 4.7515 eta 0.00631 power 2.0
+== grid T = 2 4 16 500, 150000 moves x 2 starts
+
+===== PART 0: smoke test  14:29
+  launch T=4 start=reference -> pten1d5r_study/deadband_smoke/T4 ( seed 777, at 0 of 500) 14:29
+--- pars.txt
+# parameters (written by run_nsites.py)
+
+## sampler
+moves               500
+T                   4.0
+dt                  0.0404052
+M                   1.0
+T_sftm              0.1
+lambda_am           0.0
+lambda_structure_ce 0.0
+lambda_S            0.0
+n_quad              40
+init_muts           0
+n_sites             1
+eps                 1e-09
+seed                777
+lambda_deadband     1.0
+db_tau              0.0
+db_k                4.7515
+db_eta              0.00631
+db_power            2.0
+grad_mode           one_pass
+--- last rows
+498	64.27863589999998	1120.438232421875	0.0	0.0	0	114	A	E	95.5172119140625	-2.9444284439086914	-2.9189352989196777	-23.85380983352661	0	0	0.0
+499	64.41391690999998	1120.438232421875	0.0	0.0	0	44	D	G	52.63916015625	-2.9444284439086914	-2.934589385986328	-13.149950981140137	0	0	0.0
+500	64.553274045	1120.438232421875	0.0	0.0	0	27	A	N	174.9927978515625	-2.9444284439086914	-2.903055191040039	-43.70682621002197	0	0	0.0
+--- acceptance (compare with the U_am chain at the same T: 0.125 at T=4)
+  519 rows, mean last column 0.0077
+pten1d5r_study/deadband_smoke/T4: 1 kept of 500 moves (0.20%)  0.1 MB -> 0.0 MB from data.dat
+
+===== PART A: production at T = 2 4 16 500, 150000 moves x 2 starts  14:31
+  launch T=2 start=reference -> pten1d5r_study/deadband/T2/ref ( seed 100, at 0 of 150000) 14:31
+  launch T=2 start=start_homolog.txt -> pten1d5r_study/deadband/T2/hom ( seed 300, at 0 of 150000) 14:31

@@ -1,0 +1,6 @@
+nohup: ignoring input
+Decoding custom: 324 residues, num_steps=32
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 156133.14it/s]
+  mean pLDDT 88.5 / 100   Rg_ca 21.86 A
+  residues with pLDDT >= 70: 92%   < 50: 0%
+Saved -> structure_compare/drosophila/hom_pred.pdb  (pLDDT 0-100 in the B-factor column; chains A, residues numbered from 1)
