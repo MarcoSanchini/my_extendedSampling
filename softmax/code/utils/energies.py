@@ -213,6 +213,59 @@ def compute_U_rowkl(am, ref_am, eps=1.0e-12):
 	return (p * (torch.log(p + eps) - torch.log(q + eps))).sum()
 
 
+def compute_U_spectral(am, ref_am, band=3, k=40, power=2.0):
+	"""U = sum over the k largest eigenvalues of (lambda_i - lambda_i^ref)^2, on the
+	attention map with its near-diagonal band removed.
+
+	Every other energy in this file is ELEMENTWISE: a sum over pairs of a function of
+	(A_ij, A_ij^ref). The bounds measured on 2026-12-17 (docs/foc_match.md) say that no
+	elementwise form can track Zambon's FoC better than U_am does -- not with a free
+	function of A, not with a free convex function of the deviation. This one is not
+	elementwise. The spectrum of A is invariant to the row and column tilts that
+	[[uam-attention-decomposition]] identified as what U_am mostly counts, and the
+	leading eigenvalues are the coherent, collective part of the map -- the part a
+	contact map is made of.
+
+	band: entries with |i - j| <= band are zeroed first, which is FoC's own exclusion
+	      (it sums over |i - j| > 2) and removes the chain-local band that dominates A.
+	k:    how many of the largest eigenvalues to keep. The spectrum is ordered
+	      ascending by eigvalsh, so these are the last k.
+
+	Differentiable: torch.linalg.eigvalsh has a backward pass. It is non-smooth only
+	where two eigenvalues cross exactly; use compute_U_spectral_moments for a form that
+	is polynomial in A and therefore smooth everywhere.
+	"""
+	L = am.shape[-1]
+	idx = torch.arange(L, device=am.device)
+	keep = (idx[:, None] - idx[None, :]).abs() > band
+	m = keep.to(am.dtype)
+	ev = torch.linalg.eigvalsh(am * m)[-k:]
+	ev_ref = torch.linalg.eigvalsh(ref_am * m)[-k:]
+	return ((ev - ev_ref).abs() ** power).sum()
+
+
+def compute_U_spectral_moments(am, ref_am, band=3, mmax=8):
+	"""The smooth cousin of compute_U_spectral: the relative deviation of the spectral
+	moments tr(A^m), m = 2..mmax, which are polynomials in A (mmax-1 matrix products,
+	no eigendecomposition) and carry the same information as the spectrum.
+
+	tr(A^m) is the weighted number of closed paths of length m in the attention graph,
+	so this charges for a change in the map's loop structure rather than in its entries.
+	Each moment is divided by the reference's own value, so no single m dominates.
+	"""
+	L = am.shape[-1]
+	idx = torch.arange(L, device=am.device)
+	m = ((idx[:, None] - idx[None, :]).abs() > band).to(am.dtype)
+	tot = am.new_zeros(())
+	P, Pr = am * m, ref_am * m
+	B, Br = P, Pr
+	for _ in range(2, mmax + 1):
+		P, Pr = P @ B, Pr @ Br
+		t, tr = torch.diagonal(P).sum(), torch.diagonal(Pr).sum()
+		tot = tot + ((t - tr) / tr.abs().clamp_min(1e-12)) ** 2
+	return tot
+
+
 def compute_U_masked(am, ref_am, mask):
 	"""U_am restricted to a set of pairs, e.g. the reference's contacting ones.
 	mask is a boolean LxL tensor; it is triangularised here."""

@@ -42,9 +42,13 @@ META = {"frame_id", "label", "T", "group", "U_am_logged", "U_logged"}
 
 def load():
     d = pd.read_csv(os.path.join(TAB, "all_energies.csv"), low_memory=False)
-    s = pd.read_csv(os.path.join(TAB, "sigref_scores.csv"), low_memory=False)
-    new = [c for c in s.columns if c not in d.columns or c == "frame_id"]
-    d = d.merge(s[new], on="frame_id", how="left")
+    for extra in ("sigref_scores.csv", "newforms_scores.csv"):
+        f = os.path.join(TAB, extra)
+        if not os.path.exists(f):
+            continue
+        s = pd.read_csv(f, low_memory=False)
+        new = [c for c in s.columns if c not in d.columns or c == "frame_id"]
+        d = d.merge(s[new], on="frame_id", how="left")
     return d.dropna(subset=["FoC"]).reset_index(drop=True)
 
 
@@ -233,6 +237,86 @@ def cmd_figure(args):
     print("wrote", out)
 
 
+def cmd_score(args):
+    """GPU, astaroth: the NON-ELEMENTWISE forms, which no stored column can give.
+
+    One attention forward per frame, then on CPU: the spectrum of the map with its
+    near-diagonal band removed, its spectral moments, and two controls that separate
+    "the band" and "the APC correction" from "the spectrum".  ~0.11 s a frame for the
+    forward and 6 ms for the algebra, so the whole of forms_frames.tsv is ~4 minutes.
+    """
+    import torch
+    sys.path[:0] = [os.path.join(HERE, "..", "code"), os.path.join(HERE, "..", "..", "customs"),
+                    os.path.join(HERE, "..", "code", "tests")]
+    from references import get_reference
+    from classes.rate_sampler import ExtendedProteinRateSampler
+    from classes.ExtendedProtein import ExtendedProtein
+
+    _, ref = get_reference(args.ref)
+    L = len(ref)
+    frames = pd.read_csv(os.path.join(HERE, args.frames), sep="\t", dtype={"T": str})
+    if (frames.seq.str.len() != L).any():
+        raise SystemExit(f"{args.frames} holds sequences that are not {L} long: wrong --ref?")
+    device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    if device.type != "cuda":
+        raise SystemExit("no GPU: run this on astaroth.")
+    sampler = ExtendedProteinRateSampler(config_settings={})
+    sampler.model.to(device)
+    model = sampler.model
+
+    bands = [int(b) for b in args.bands.split(",")]
+    ks = [int(k) for k in args.ks.split(",")]
+    idx = torch.arange(L, device=device)
+    masks = {b: ((idx[:, None] - idx[None, :]).abs() > b).float() for b in bands}
+
+    def attention(seq):
+        ep = ExtendedProtein(sequence=seq, requires_grad=False, device=device)
+        ep.expand()
+        with torch.no_grad():
+            return model.predict_attention(sequence_probs=ep.get_probs()).float()
+
+    def apc(M):
+        r = M.mean(1, keepdim=True); c = M.mean(0, keepdim=True)
+        return M - r * c / M.mean()
+
+    def row(am, am_ref, ev_ref, mom_ref):
+        out = {}
+        la, lr = torch.log(am.clamp_min(1e-12)), torch.log(am_ref.clamp_min(1e-12))
+        for b, m in masks.items():
+            ev = torch.linalg.eigvalsh(am * m)
+            for k in ks:
+                out[f"U_spec_b{b}_k{k}"] = float(((ev[-k:] - ev_ref[b][-k:]) ** 2).sum())
+            out[f"U_am_band{b}"] = float((torch.triu((la - lr) ** 2) * torch.triu(m)).sum())
+            out[f"U_apc_band{b}"] = float(
+                (torch.triu((apc(am * m) - apc(am_ref * m)) ** 2)).sum())
+            P, Pm, t = am * m, am * m, 0.0
+            for j, tr in enumerate(mom_ref[b]):
+                P = P @ Pm
+                t += float(((torch.diagonal(P).sum() - tr) / abs(tr)) ** 2)
+                out[f"U_spec_mom_b{b}_m{j+2}"] = t
+        return out
+
+    am_ref = attention(ref)
+    ev_ref, mom_ref = {}, {}
+    for b, m in masks.items():
+        ev_ref[b] = torch.linalg.eigvalsh(am_ref * m)
+        P, Pm, mom_ref[b] = am_ref * m, am_ref * m, []
+        for _ in range(2, args.mmax + 1):
+            P = P @ Pm
+            mom_ref[b].append(float(torch.diagonal(P).sum()))
+
+    recs = []
+    for i, r in frames.iterrows():
+        rec = {"frame_id": r.frame_id}
+        rec.update(row(attention(r.seq), am_ref, ev_ref, mom_ref))
+        recs.append(rec)
+        if (i + 1) % 100 == 0:
+            print(f"  {i+1}/{len(frames)}", flush=True)
+    out = os.path.join(TAB, "newforms_scores.csv")
+    pd.DataFrame(recs).to_csv(out, index=False)
+    print("wrote", out, len(recs), "frames")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -242,6 +326,13 @@ def main():
     b = sub.add_parser("combo"); b.add_argument("--terms", type=int, default=4)
     b.set_defaults(fn=cmd_combo)
     c = sub.add_parser("bounds"); c.set_defaults(fn=cmd_bounds)
+    sc = sub.add_parser("score", help="GPU: the non-elementwise forms (spectrum, moments)")
+    sc.add_argument("--ref", default="pten_1d5r")
+    sc.add_argument("--frames", default="energy_rmsd/forms_frames.tsv")
+    sc.add_argument("--bands", default="0,3,6")
+    sc.add_argument("--ks", default="10,20,40,80")
+    sc.add_argument("--mmax", type=int, default=8)
+    sc.set_defaults(fn=cmd_score)
     g = sub.add_parser("figure")
     g.add_argument("--y", default="U_cm,U_am,am_q0.5_f0.003_p2,U_slogit_centred,U_D,U_pll")
     g.add_argument("--out", default="../docs/figures/foc_match.png")

@@ -92,3 +92,77 @@ compute, U_am is already the best match to FoC, and the gap to FoC's own sibling
   homologues sit on their own branch above the sampled cloud at the same FoC, while in the
   `U_cm` panel they are on the common line. The typicality gap is visible as a deviation from
   the paper's own energy, at matched FoC.
+
+---
+
+# Addendum, 17 December: new energies, and one that works
+
+The bounds above rule out a whole class at once: **every energy this project has built is
+elementwise**, a sum over pairs of a function of `(A_ij, A^r_ij)`, and no such form beats
+U_am. So the new candidates below all break elementwise-ness.
+
+Pilot set: the 16 full attention maps already stored in `energy_rmsd/curve_maps_all.npz`,
+which carry their own contact maps, so FoC is exact and no GPU pass is needed. They are
+sampled frames tiling U_am from 33 to 56436 (Hd 13 to 306). The metric is the same scatter
+in log-FoC units, fitted as a power law because 16 points will not support an isotonic fit.
+U_am scores **0.2176** on this set.
+
+| new form | scatter | worst leave-one-out |
+|---|---|---|
+| **spectrum, band 3 removed, top 80 eigenvalues** | **0.0666** | 0.0690 |
+| **spectrum, band 3 removed, top 40** | **0.0692** | 0.0715 |
+| spectrum of the raw map, top 20 | 0.0871 | 0.0899 |
+| spectral moments tr(A^m), m = 2..8 | 0.1147 | 0.1185 |
+| U_am restricted to the reference's contacts | 0.1620 | — |
+| *U_am* | *0.2176* | *0.2249* |
+| U_am with the near-diagonal band removed (control) | 0.2176 | — |
+| APC-corrected elementwise U_am (control) | 0.2265 | — |
+| soft contact map on A, with FoC's normalisation | 0.208–0.244 | — |
+| sequence-separation weighted U_am (|i−j|, |i−j|²) | 0.228–0.233 | — |
+
+**The two controls are the point.** Removing the near-diagonal band changes U_am by nothing
+(0.2176 to 0.2176) and the APC correction changes it by nothing (0.2265). What moves the
+number by a factor of three is taking a **global** property of the matrix instead of a sum
+over its entries. The spectrum is invariant to exactly the row and column tilts that
+`uam_dilemma.tex` section 11 identified as most of what U_am counts, and the leading
+eigenvalues are the coherent, collective part of the map — which is what a contact map is
+made of. The bottom of the spectrum carries nothing (top 20: 0.087, bottom 20: 0.198).
+
+Both forms are in `code/utils/energies.py`:
+
+- `compute_U_spectral(am, ref_am, band=3, k=40)` — `torch.linalg.eigvalsh`, differentiable,
+  5.7 ms on CPU for L = 324 and far less on the GPU, against 112 ms for the forward pass.
+  Non-smooth only where two eigenvalues cross exactly.
+- `compute_U_spectral_moments(am, ref_am, band=3, mmax=8)` — the relative deviations of
+  `tr(A^m)`, which are polynomials in A, so smooth everywhere and cheaper (2.2 ms, matrix
+  products only). `tr(A^m)` is the weighted number of closed paths of length m in the
+  attention graph, so this charges for a change in the map's loop structure. Worse than the
+  eigenvalues on the pilot (0.115) but worth carrying as the smooth fallback.
+
+**Caveat, and why the GPU pass is needed.** 16 frames, all sampled, chosen to tile U_am
+evenly, out to FoC 0.84 where the fold is gone. The ranking is stable under leave-one-out and
+holds on both halves of the set (the cold half: 0.095 against U_am's 0.257), but a factor of
+three on 16 points is not a measured result on 675. `foc_match.py score` scores the whole
+family over `forms_frames.tsv` in one attention forward per frame, writes
+`energy_rmsd/newforms_scores.csv`, and `load()` picks that file up automatically, so
+`single` / `combo` / `bounds` then answer the question on the full set with the honest
+cross-validated metric.
+
+## Still untried, and worth building if the spectrum confirms
+
+1. **A learned contact head on the attention.** The reason a soft contact map on raw A fails
+   is that A's largest entries are the chain-local band, not the contacts. A logistic head
+   `P_ij = sigma(w . f_ij)` fitted once on the reference's own structure turns A into a
+   contact probability, and then FoC's own formula applies to `P` directly and is
+   differentiable. This is the construction that would make the stand-in exact rather than
+   correlated, and the Potts couplings already show the information is there (contacts at
+   AUC 0.763).
+2. **Structure-logit entropy**, `sum_i H(p_i)`: reference-free, one forward pass,
+   differentiable, and a direct reading of how confident the model is about the fold. Nothing
+   reference-free has been tried except the supervisor's sigmoid and the pseudo-likelihood.
+3. **The structure tokenizer's own latent.** ESM3's structure tokens are VQ-VAE codes, so the
+   codebook embedding of the predicted distribution, `sum_k p_ik e_k`, is a continuous
+   geometric vector. A squared distance there is closer to a distance-map energy than
+   anything in logit space, and still one forward pass.
+4. **Principal angles** between the leading eigenspaces of A and A^r — the eigenvector
+   partner of the form that worked here, which the spectrum alone throws away.
