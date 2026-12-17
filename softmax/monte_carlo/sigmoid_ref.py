@@ -485,7 +485,8 @@ def cmd_scatter(args):
 		if args.logy:
 			# symlog where an energy goes negative (the Potts terms do)
 			ax[k].set_yscale("log" if (d[y].dropna() > 0).all() else "symlog")
-		ax[k].set_xscale("log")
+		if args.logx:
+			ax[k].set_xscale("log")
 		ax[k].set_xlabel(f"{args.x} (A)", fontsize=9)
 		ax[k].set_ylabel(y.replace("_", " "), fontsize=9)
 		ax[k].set_title(f"$\\rho$ {spearmanr(s_[args.x], s_[y]).statistic:+.3f} sampled; "
@@ -550,6 +551,8 @@ def main():
 	c.add_argument("--extra-scores", default="",
 		help="comma-separated score csvs to merge in by frame_id, e.g. "
 			"energy_rmsd/dist_scores.csv for Zambon's U_cm and FoC")
+	c.add_argument("--logx", action="store_true", default=True)
+	c.add_argument("--no-logx", dest="logx", action="store_false")
 	c.add_argument("--formulas", action="store_true",
 		help="print each energy's functional form in a block under the panels")
 	c.add_argument("--ncols", type=int, default=0, help="wrap the panels after this many")
