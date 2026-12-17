@@ -991,7 +991,7 @@ not a split-half --- $\Uam$ is a sum of non-negative terms, so two random halves
 agree at Pearson 0.9999 whether or not they are noise. The test is a \emph{deadband}: charge
 nothing for any deviation below a threshold $\tau$,
 \[
-  E(\tau) = \sum_{ij} \Big[ \tfrac{1}{k}\log\big(1 + e^{\,k(\sqrt{\delta_{ij}+\eta^2} - \eta - \tau)}\big) \Big]^2 ,
+  E(\tau) = \sum_{ij} \Big[ \tfrac{1}{k}\log\big(1 + e^{\,k(\sqrt{\delta_{ij}^2+\eta^2} - \eta - \tau)}\big) \Big]^2 ,
 \]
 which reduces to $\Uam$ at $\tau=0$, $k\to\infty$, $\eta\to0$, and sweep $\tau$ through the
 quantiles of $|\Delta\log A|$. If the growth were carried by a haze of small deviations, the
