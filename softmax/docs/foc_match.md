@@ -139,6 +139,16 @@ Both forms are in `code/utils/energies.py`:
   attention graph, so this charges for a change in the map's loop structure. Worse than the
   eigenvalues on the pilot (0.115) but worth carrying as the smooth fallback.
 
+**The figures.** `foc_match.py pilot` recomputes the whole table above from
+`curve_maps_all.npz` in a few seconds and writes both:
+`docs/figures/foc_spectral_vs_foc.png` puts every candidate against FoC on log-log with its
+fitted power law, which is the picture the scatter number measures, and
+`docs/figures/foc_spectral_vs_rmsd.png` puts the same candidates against the decode deviation
+with FoC itself as the first panel, the project's usual reading. In the first figure the two
+spectral panels are visibly on their line while U_am's cold end bends off it: U_am's slope
+against FoC is 2.18, the spectrum's is 3.47, and the extra steepness is what buys the
+tightness at the cold end, where the sampling happens.
+
 **Caveat, and why the GPU pass is needed.** 16 frames, all sampled, chosen to tile U_am
 evenly, out to FoC 0.84 where the fold is gone. The ranking is stable under leave-one-out and
 holds on both halves of the set (the cold half: 0.095 against U_am's 0.257), but a factor of

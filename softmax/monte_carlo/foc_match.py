@@ -317,6 +317,144 @@ def cmd_score(args):
     print("wrote", out, len(recs), "frames")
 
 
+# ---------------------------------------------------------------- the pilot on 16 maps
+def pilot_energies():
+    """Every NON-ELEMENTWISE candidate, computed on the 16 full attention maps stored in
+    curve_maps_all.npz. They carry their own contact maps, so FoC is exact and no GPU pass
+    is needed. Returns (table, FoC, rmsd_ref, Hd, labels)."""
+    z = np.load(os.path.join(TAB, "curve_maps_all.npz"), allow_pickle=True)
+    A, Ar = z["amap"].astype(np.float64), z["amap_ref"].astype(np.float64)
+    C, Cr = z["cmap"], z["cmap_ref"]
+    L = A.shape[1]
+    sep = np.abs(np.arange(L)[:, None] - np.arange(L)[None, :])
+    far = sep > 2
+    FoC = np.array([(np.abs(c.astype(float) - Cr) * far).sum() / ((c + Cr) * far).sum()
+                    for c in C])
+
+    def apc(M):
+        return M - M.mean(1, keepdims=True) * M.mean(0, keepdims=True) / M.mean()
+
+    def band(M, w):
+        return M * (sep > w)
+
+    lA, lAr = np.log(A), np.log(Ar)
+    E = {}
+    E["U_am"] = np.array([((l - lAr) ** 2)[far].sum() for l in lA])
+    E["U_am_contacts"] = np.array([((l - lAr) ** 2)[far & Cr].sum() for l in lA])
+    E["U_am_band3"] = np.array([((l - lAr) ** 2)[sep > 3].sum() for l in lA])
+    apcr = apc(Ar)
+    E["U_apc"] = np.array([((apc(a) - apcr) ** 2)[far].sum() for a in A])
+    for w, k in ((None, 20), (3, 40), (3, 80)):
+        # w None keeps the whole matrix, diagonal included; w = 3 is FoC's own exclusion
+        pr = Ar if w is None else band(Ar, w)
+        evr = np.linalg.eigvalsh(pr)[-k:]
+        nm = f"U_spec_full_k{k}" if w is None else f"U_spec_b{w}_k{k}"
+        E[nm] = np.array([((np.linalg.eigvalsh(a if w is None else band(a, w))[-k:]
+                            - evr) ** 2).sum() for a in A])
+
+    def moments(M, mmax=8):
+        P, out = M.copy(), []
+        for _ in range(2, mmax + 1):
+            P = P @ M
+            out.append(np.trace(P))
+        return np.array(out)
+    for w in (0, 3):
+        mr = moments(Ar if w == 0 else band(Ar, w))
+        MM = np.array([moments(a if w == 0 else band(a, w)) for a in A])
+        E[f"U_spec_mom_b{w}"] = (((MM - mr) / np.abs(mr)) ** 2).sum(1)
+    # the reference frame has FoC = 0 and every energy 0: it cannot go in a log plot
+    keep = np.arange(len(A)) != 0
+    E = {k: v[keep] for k, v in E.items()}
+    return E, FoC[keep], z["rmsd_ref"][keep], z["Hd"][keep], z["label"][keep]
+
+
+def pilot_scatter(v, FoC):
+    """The pilot metric: scatter of log FoC about the candidate's best POWER LAW. 16 points
+    will not support the isotonic fit the full-table metric uses."""
+    lf, v = np.log(FoC), np.asarray(v, float)
+    ok = v > 0
+    b, a = np.polyfit(lf[ok], np.log(v[ok]), 1)
+    return float(np.std(np.log(v[ok]) - (a + b * lf[ok])) / abs(b)), b, a
+
+
+def _logx_ticks(ax, lo, hi):
+    """matplotlib labels log MINOR ticks when the range spans less than a decade or two,
+    and on a 4-inch panel they overlap into mush. Fix decade ticks by hand."""
+    import matplotlib.ticker as mt
+    ax.xaxis.set_major_locator(mt.LogLocator(base=10.0))
+    ax.xaxis.set_major_formatter(mt.LogFormatterMathtext())
+    ax.xaxis.set_minor_locator(mt.LogLocator(base=10.0, subs=(0.2, 0.5), numticks=12))
+    ax.xaxis.set_minor_formatter(mt.NullFormatter())
+
+
+def cmd_pilot(args):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from scipy.stats import spearmanr
+    E, FoC, rmsd, Hd, lab = pilot_energies()
+    order = sorted(E, key=lambda k: pilot_scatter(E[k], FoC)[0])
+    print(f"{'form':18s} {'scatter':>8s} {'slope':>7s} {'rho(FoC)':>9s}")
+    for k in order:
+        s, b, _ = pilot_scatter(E[k], FoC)
+        print(f"{k:18s} {s:8.4f} {b:7.3f} {spearmanr(E[k], FoC).statistic:+9.4f}")
+
+    # figure 1: every candidate against FoC, with its fitted power law
+    cols = order
+    nc = 4
+    nr = -(-len(cols) // nc)
+    fig, axg = plt.subplots(nr, nc, figsize=(3.5 * nc, 3.3 * nr), squeeze=False)
+    ax = [a for row in axg for a in row]
+    for a in ax[len(cols):]:
+        a.axis("off")
+    xs = np.logspace(np.log10(FoC.min()), np.log10(FoC.max()), 50)
+    for i, k in enumerate(cols):
+        s, b, a0 = pilot_scatter(E[k], FoC)
+        ax[i].scatter(FoC, E[k], s=26, color="#2d6a8e", linewidths=0, zorder=3)
+        ax[i].plot(xs, np.exp(a0 + b * np.log(xs)), color="#d97757", lw=1.2, zorder=2)
+        ax[i].set_xscale("log"); ax[i].set_yscale("log")
+        ax[i].set_xlabel("FoC (Zambon)", fontsize=9)
+        ax[i].set_ylabel(k.replace("_", " "), fontsize=9)
+        ax[i].set_title(f"scatter {s:.3f}, slope {b:.2f}"
+                        + ("   <- the sampler's energy" if k == "U_am" else ""), fontsize=9)
+        ax[i].tick_params(labelsize=8)
+        _logx_ticks(ax[i], FoC.min(), FoC.max())
+    fig.suptitle("the non-elementwise candidates against the paper's contact energy, "
+                 f"{len(FoC)} stored maps (pilot)", fontsize=11)
+    fig.tight_layout(h_pad=2.0)
+    o1 = os.path.join(HERE, args.out)
+    fig.savefig(o1, dpi=170, bbox_inches="tight")
+    plt.close(fig)
+
+    # figure 2: the project's usual reading -- each candidate against the decode deviation,
+    # with FoC itself as the first panel, so the shapes are compared on one axis
+    cols2 = ["FoC"] + order
+    vals = dict(E); vals["FoC"] = FoC
+    fig, axg = plt.subplots(-(-len(cols2) // nc), nc,
+                            figsize=(3.5 * nc, 3.3 * (-(-len(cols2) // nc))), squeeze=False)
+    ax = [a for row in axg for a in row]
+    for a in ax[len(cols2):]:
+        a.axis("off")
+    for i, k in enumerate(cols2):
+        ax[i].scatter(rmsd, vals[k], s=26, linewidths=0, zorder=3,
+                      color="#000000" if k == "FoC" else "#2d6a8e")
+        ax[i].set_xscale("log"); ax[i].set_yscale("log")
+        ax[i].set_xlabel("rmsd to the reference decode (A)", fontsize=9)
+        ax[i].set_ylabel(k.replace("_", " "), fontsize=9)
+        t = f"$\\rho$ {spearmanr(rmsd, vals[k]).statistic:+.4f}"
+        if k != "FoC":
+            t += f", scatter vs FoC {pilot_scatter(vals[k], FoC)[0]:.3f}"
+        ax[i].set_title(t + ("   <- Zambon" if k == "FoC" else ""), fontsize=9)
+        ax[i].tick_params(labelsize=8)
+        _logx_ticks(ax[i], rmsd.min(), rmsd.max())
+    fig.suptitle("the same candidates against the decode deviation, beside FoC itself",
+                 fontsize=11)
+    fig.tight_layout(h_pad=2.0)
+    o2 = os.path.join(HERE, args.out2)
+    fig.savefig(o2, dpi=170, bbox_inches="tight")
+    print("wrote", o1, "and", o2)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -333,6 +471,10 @@ def main():
     sc.add_argument("--ks", default="10,20,40,80")
     sc.add_argument("--mmax", type=int, default=8)
     sc.set_defaults(fn=cmd_score)
+    pl = sub.add_parser("pilot", help="CPU: the non-elementwise forms on the 16 stored maps")
+    pl.add_argument("--out", default="../docs/figures/foc_spectral_vs_foc.png")
+    pl.add_argument("--out2", default="../docs/figures/foc_spectral_vs_rmsd.png")
+    pl.set_defaults(fn=cmd_pilot)
     g = sub.add_parser("figure")
     g.add_argument("--y", default="U_cm,U_am,am_q0.5_f0.003_p2,U_slogit_centred,U_D,U_pll")
     g.add_argument("--out", default="../docs/figures/foc_match.png")
