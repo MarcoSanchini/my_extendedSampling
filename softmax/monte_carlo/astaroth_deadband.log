@@ -41,3 +41,9 @@ pten1d5r_study/deadband_smoke/T4: 1 kept of 500 moves (0.20%)  0.1 MB -> 0.0 MB 
 ===== PART A: production at T = 2 4 16 500, 150000 moves x 2 starts  14:31
   launch T=2 start=reference -> pten1d5r_study/deadband/T2/ref ( seed 100, at 0 of 150000) 14:31
   launch T=2 start=start_homolog.txt -> pten1d5r_study/deadband/T2/hom ( seed 300, at 0 of 150000) 14:31
+  launch T=4 start=reference -> pten1d5r_study/deadband/T4/ref ( seed 100, at 0 of 150000) 21:50
+  launch T=4 start=start_homolog.txt -> pten1d5r_study/deadband/T4/hom ( seed 300, at 0 of 150000) 21:52
+  launch T=16 start=reference -> pten1d5r_study/deadband/T16/ref ( seed 100, at 0 of 150000) 04:58
+  launch T=16 start=start_homolog.txt -> pten1d5r_study/deadband/T16/hom ( seed 300, at 0 of 150000) 05:02
+  launch T=500 start=reference -> pten1d5r_study/deadband/T500/ref ( seed 100, at 0 of 150000) 11:32
+  launch T=500 start=start_homolog.txt -> pten1d5r_study/deadband/T500/hom ( seed 300, at 0 of 150000) 11:35

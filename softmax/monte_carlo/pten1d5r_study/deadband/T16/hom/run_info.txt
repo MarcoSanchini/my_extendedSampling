@@ -1,0 +1,22 @@
+# 2026-12-18 11:35:18  moves=150000  resume=False
+T 16.0
+n_sites 1
+dt 0.0808105
+grad_mode one_pass
+seed 300
+start /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/pten1d5r_study/alt_start/start_homolog.txt
+ref pten_1d5r
+ref_len 324
+lambda_am 0.0
+lambda_structure_ce 0.0
+lambda_deadband 1.0
+db_tau 0.0
+db_k 4.7515
+db_eta 0.00631
+db_power 2.0
+energy_map none
+wall_total_s 23573.3
+gpu NVIDIA RTX 4500 Ada Generation
+peak_allocated_MB 4313
+peak_reserved_MB 4342
+
