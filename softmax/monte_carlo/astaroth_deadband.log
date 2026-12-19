@@ -47,3 +47,13 @@ pten1d5r_study/deadband_smoke/T4: 1 kept of 500 moves (0.20%)  0.1 MB -> 0.0 MB 
   launch T=16 start=start_homolog.txt -> pten1d5r_study/deadband/T16/hom ( seed 300, at 0 of 150000) 05:02
   launch T=500 start=reference -> pten1d5r_study/deadband/T500/ref ( seed 100, at 0 of 150000) 11:32
   launch T=500 start=start_homolog.txt -> pten1d5r_study/deadband/T500/hom ( seed 300, at 0 of 150000) 11:35
+pten1d5r_study/deadband/T16/hom: data_acc.dat.gz is up to date
+pten1d5r_study/deadband/T16/ref: data_acc.dat.gz is up to date
+pten1d5r_study/deadband/T2/hom: data_acc.dat.gz is up to date
+pten1d5r_study/deadband/T2/ref: data_acc.dat.gz is up to date
+pten1d5r_study/deadband/T4/hom: data_acc.dat.gz is up to date
+pten1d5r_study/deadband/T4/ref: data_acc.dat.gz is up to date
+pten1d5r_study/deadband/T500/hom: 88263 kept of 150000 moves (58.84%)  24.9 MB -> 6.2 MB from data.dat
+pten1d5r_study/deadband/T500/ref: 87682 kept of 150000 moves (58.45%)  24.9 MB -> 6.1 MB from data.dat
+
+== done 18:07; 1657 min total

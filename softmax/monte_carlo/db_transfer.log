@@ -1,0 +1,79 @@
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 8949.15it/s]
+== pten_1d5r: L = 324, 52650 upper-triangle pairs
+   q_0.5 0.06513  q_0.9 1.05837  q_0.999 2.99977  -> k 2.8345  eta 0.01058  floor 3148.3
+   wrote /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/db_transfer.csv (48 rows over 1 references)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 14540.61it/s]
+== p450cam: L = 414, 85905 upper-triangle pairs
+   q_0.5 0.05041  q_0.9 0.54485  q_0.999 2.61771  -> k 5.5061  eta 0.00545  floor 1361.4
+   wrote /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/db_transfer.csv (96 rows over 2 references)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 4613.27it/s]
+== nanh: L = 381, 72771 upper-triangle pairs
+   q_0.5 0.09119  q_0.9 1.20238  q_0.999 3.49946  -> k 2.4950  eta 0.01202  floor 5616.3
+   wrote /home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/energy_rmsd/db_transfer.csv (144 rows over 3 references)
+Fetching 22 files:   0%|          | 0/22 [00:00<?, ?it/s]Fetching 22 files: 100%|██████████| 22/22 [00:00<00:00, 15555.41it/s]
+== topo1_1a36: L = 591, 174936 upper-triangle pairs
+Traceback (most recent call last):
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/deadband_transfer.py", line 176, in <module>
+    main()
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/deadband_transfer.py", line 172, in main
+    args.func(args)
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/deadband_transfer.py", line 101, in cmd_calibrate
+    am = amap(seq)
+         ^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/softmax/monte_carlo/deadband_transfer.py", line 81, in amap
+    return model.predict_attention(sequence_probs=ep.get_probs()).float()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/esm3.py", line 802, in predict_attention
+    attention = self._last_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/models/esm3.py", line 786, in _last_attention
+    attention = self.transformer.last_attention(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/layers/transformer_stack.py", line 125, in last_attention
+    x = block(x, sequence_id, affine, affine_mask, chain_id)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/layers/blocks.py", line 152, in forward
+    r1 = self.attn(x, sequence_id)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/layers/attention.py", line 62, in forward
+    query_BLD, key_BLD = self._apply_rotary(query_BLD, key_BLD)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/layers/attention.py", line 50, in _apply_rotary
+    q, k = self.rotary(q, k)
+           ^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/layers/rotary.py", line 212, in forward
+    apply_rotary_emb_torch(
+  File "/home/marco.sanchini/my_project/extendedSampling/customs/custom_esm/layers/rotary.py", line 58, in apply_rotary_emb_torch
+    sin = repeat(sin, "s d -> s 1 (2 d)")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/einops/einops.py", line 674, in repeat
+    return reduce(tensor, pattern, reduction="repeat", **axes_lengths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/einops/einops.py", line 540, in reduce
+    return _apply_recipe(
+           ^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/einops/einops.py", line 251, in _apply_recipe
+    tensor = backend.reshape(tensor, final_shapes)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marco.sanchini/anaconda3/envs/dev/lib/python3.11/site-packages/einops/_backends.py", line 96, in reshape
+    return x.reshape(shape)
+           ^^^^^^^^^^^^^^^^
+KeyboardInterrupt
