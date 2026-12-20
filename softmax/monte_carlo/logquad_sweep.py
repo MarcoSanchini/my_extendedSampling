@@ -363,7 +363,11 @@ def _predicted_U(Tf):
 
 
 # The free-energy minima the production grid was chosen from (docs/energy_in_angstroms.tex).
-PREDICTED = {0.0018: 0.99, 0.0057: 1.79, 0.146: 8.10, 0.206: 10.10}
+PREDICTED = {0.0012: 0.635, 0.0018: 0.992, 0.0035: 1.480, 0.0057: 1.792,
+	0.02: 2.732, 0.09: 5.808, 0.146: 8.097, 0.206: 10.103}
+# Each is argmin_U [ g(U)/T_f - S(U) ] over U_am > 40, with S from the measured U_am
+# ladder (plot_logrev_energy.entropy_curve) -- i.e. fixed BEFORE the chains were run.
+# Reproduce with `logrev_metrics.py landings --recompute`.
 
 
 def main():
