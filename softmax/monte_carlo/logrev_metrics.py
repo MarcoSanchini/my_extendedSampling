@@ -27,7 +27,17 @@ This script adds the three things those do not show.
               histogram per temperature with the homologues over it, and the percentile
               printed. This is the number the supervisor's objection is about.
 
-  all         All three.
+  suite       The metric suite the U_am ladder has under pten1d5r_study/hot/plots, redrawn
+              for this sweep: traces of U, H_d and acceptance against move; every quantity
+              against temperature; and the equilibrium Hamming distributions, to the
+              reference and pairwise, one row per temperature. The decoded panels (RMSD to
+              the crystal and to the reference decode, TM, pLDDT, Rg) are drawn only when a
+              score table is given with --scores; they need one GPU pass over the frames:
+
+                  python -u energy_vs_rmsd.py score --ref pten_1d5r \
+                      --frames energy_rmsd/logrev_frames.tsv --out energy_rmsd/logrev_scores.csv
+
+  all         Landings, overlay, typicality and the suite.
 
 CPU only, reads the pushed data_acc.dat.gz and the scored tables in energy_rmsd/, so it runs
 in a clone with no GPU:
@@ -286,9 +296,165 @@ def cmd_typicality(a):
 	plt.close(fig)
 
 
+# ---------------------------------------------------------------------------------- suite
+def _acceptance(d, window):
+	"""Running acceptance over a window of moves."""
+	import numpy as np
+	a = d.accepted.to_numpy(float)
+	if len(a) <= window:
+		return d.move.to_numpy(), np.cumsum(a) / np.arange(1, len(a) + 1)
+	c = np.cumsum(np.insert(a, 0, 0.0))
+	roll = (c[window:] - c[:-window]) / window          # one value per full window
+	return d.move.to_numpy()[window - 1:], roll
+
+
+def _tcolour(T, Ts):
+	import matplotlib.pyplot as plt
+	import numpy as np
+	lo, hi = math.log10(min(Ts)), math.log10(max(Ts))
+	f = 0.0 if hi == lo else (math.log10(T) - lo) / (hi - lo)
+	return plt.get_cmap("viridis")(0.08 + 0.84 * f)
+
+
+def _scores(path):
+	"""A score table from energy_vs_rmsd.py score, or None. Labels are T<T_f>.<start>."""
+	import pandas as pd
+	if not path or not os.path.isfile(path):
+		return None
+	d = pd.read_csv(path)
+	if "label" in d.columns and "start" not in d.columns:
+		d["start"] = [str(l).split(".")[-1] if "." in str(l) else "ref" for l in d.label]
+	return d
+
+
+def cmd_suite(a):
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	import numpy as np
+	import pandas as pd
+
+	runs = _equilibrated(a.root, a.min_eq, a.k_tau)
+	if not runs:
+		print(f"no chains under {a.root}")
+		return
+	import logquad_sweep as LQ
+	allruns = [(T, k.split("/")[-1], LQ.read(r)) for T, k, r in LQ.runs(a.root)]
+	allruns = [(T, k, d) for T, k, d in allruns if d is not None and len(d)]
+	Ts = sorted({T for T, _, _ in allruns})
+
+	# ---- 1. traces
+	fig, ax = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
+	for T, kind, d in allruns:
+		col = _tcolour(T, Ts)
+		ls = "-" if kind == "ref" else "--"
+		ax[0].plot(d.move, d.U, color=col, lw=0.8, ls=ls,
+			label=f"$T_f$={T:g}" if kind == "ref" else None)
+		ax[1].plot(d.move, d.Hd_to_ref if "Hd_to_ref" in d else d.Hd, color=col, lw=0.8, ls=ls)
+		mv, r = _acceptance(d, a.window)
+		ax[2].plot(mv, r, color=col, lw=0.8, ls=ls)
+	ax[0].set_yscale("log")
+	ax[0].set_ylabel("$U$ = predicted deviation  [A]")
+	ax[1].set_ylabel("$H_d$ to the reference")
+	ax[2].set_ylabel(f"acceptance  [{a.window}-move mean]")
+	ax[2].set_xlabel("move")
+	ax[0].legend(fontsize=7, ncol=4)
+	fig.suptitle("g(U_am) sweep: every chain. Solid = reference start, dashed = homologue start",
+		fontsize=11)
+	fig.tight_layout()
+	_save(fig, a.out or "logrev_traces")
+
+	# ---- 2. everything against temperature
+	sc = _scores(a.scores)
+	rows = []
+	for T, kind, d in runs:
+		mv, r = _acceptance(d, a.window)
+		rows.append({"T": T, "start": kind, "U": d.U.mean(), "U_am": d.U_am.mean(),
+			"Hd": (d.Hd_to_ref if "Hd_to_ref" in d else d.Hd).mean(),
+			"acc": float(np.mean(r[-min(len(r), 20000):])) if len(r) else np.nan})
+	m = pd.DataFrame(rows)
+	panels = [("U", "$\\langle U\\rangle$  [A]", True),
+		("U_am", "$\\langle U_{am}\\rangle$", True),
+		("Hd", "$\\langle H_d\\rangle$ to the reference", False),
+		("acc", "acceptance", False)]
+	dec = []
+	if sc is not None:
+		for c, lab in (("rmsd_xtal", "RMSD to 1D5R  [A]"), ("rmsd_ref", "RMSD to the reference decode  [A]"),
+				("tm_xtal", "TM to 1D5R"), ("plddt", "pLDDT"), ("rg_ca", "$R_g$ (CA)  [A]")):
+			if c in sc.columns:
+				dec.append((c, lab))
+	n = len(panels) + len(dec)
+	ncol = 3
+	nrow = int(math.ceil(n / ncol))
+	fig, ax = plt.subplots(nrow, ncol, figsize=(4.1 * ncol, 3.1 * nrow), squeeze=False)
+	axes = [ax[i // ncol][i % ncol] for i in range(nrow * ncol)]
+	for axx in axes[n:]:
+		axx.axis("off")
+	for i, (col, lab, logy) in enumerate(panels):
+		axx = axes[i]
+		for kind, mark in (("ref", "o"), ("hom", "s")):
+			g = m[m.start == kind].sort_values("T")
+			axx.plot(g["T"], g[col], mark + "-", ms=4.5, lw=1.0,
+				color=INK if kind == "ref" else COOL, label=kind)
+		axx.set_xscale("log")
+		if logy:
+			axx.set_yscale("log")
+		axx.set_ylabel(lab, fontsize=9)
+		axx.set_xlabel("$T_f$  [A]", fontsize=9)
+		axx.tick_params(labelsize=8)
+	for j, (col, lab) in enumerate(dec):
+		axx = axes[len(panels) + j]
+		for kind, mark in (("ref", "o"), ("hom", "s")):
+			g = sc[sc.start == kind].groupby("T")[col].median().sort_index()
+			axx.plot(g.index, g.values, mark + "-", ms=4.5, lw=1.0,
+				color=INK if kind == "ref" else COOL, label=kind)
+		axx.set_xscale("log")
+		axx.set_ylabel(lab + "  [median]", fontsize=9)
+		axx.set_xlabel("$T_f$  [A]", fontsize=9)
+		axx.tick_params(labelsize=8)
+	axes[0].legend(fontsize=8)
+	title = "Every quantity against temperature, both starts"
+	if sc is None:
+		title += "   (decoded panels need --scores; see the docstring)"
+	fig.suptitle(title, fontsize=11)
+	fig.tight_layout()
+	_save(fig, "logrev_vs_T")
+
+	# ---- 3. equilibrium Hamming distributions
+	fr = os.path.join(HERE, a.frames)
+	if not os.path.isfile(fr):
+		print(f"no frames file at {fr}; skipping the Hamming distributions")
+		return
+	f = pd.read_csv(fr, sep="\t")
+	Tf = sorted(f["T"].unique())
+	fig, ax = plt.subplots(len(Tf), 2, figsize=(10, 1.5 * len(Tf) + 1.4), squeeze=False)
+	rng = np.random.default_rng(0)
+	for i, T in enumerate(Tf):
+		g = f[f["T"] == T]
+		seqs = [np.frombuffer(s.encode(), dtype=np.uint8) for s in g.seq]
+		X = np.vstack(seqs)
+		ax[i][0].hist(g.Hd.to_numpy(), bins=30, color=_tcolour(T, Tf), alpha=0.8)
+		k = min(len(X), a.n_seq)
+		idx = rng.choice(len(X), k, replace=False)
+		Y = X[idx]
+		pw = [(Y[p] != Y[q]).sum() for p in range(k) for q in range(p + 1, k)]
+		ax[i][1].hist(pw, bins=30, color=_tcolour(T, Tf), alpha=0.8)
+		for c, lab in ((0, f"$T_f$={T:g}"), (1, "")):
+			ax[i][c].tick_params(labelsize=7)
+			if lab:
+				ax[i][c].set_ylabel(lab, fontsize=8)
+	ax[0][0].set_title("$H_d$ to the reference", fontsize=10)
+	ax[0][1].set_title("pairwise $H_d$ inside the ensemble", fontsize=10)
+	ax[-1][0].set_xlabel("substitutions", fontsize=9)
+	ax[-1][1].set_xlabel("substitutions", fontsize=9)
+	fig.tight_layout()
+	_save(fig, "logrev_hd_distributions")
+
+
+
 def cmd_all(a):
 	for fn, name in ((cmd_landings, "logrev_landings"), (cmd_overlay, "logrev_overlay"),
-			(cmd_typicality, "logrev_typicality")):
+			(cmd_typicality, "logrev_typicality"), (cmd_suite, "logrev_traces")):
 		a.out = name
 		print(f"\n===== {name}")
 		fn(a)
@@ -297,7 +463,7 @@ def cmd_all(a):
 def main():
 	ap = argparse.ArgumentParser(description=__doc__,
 		formatter_class=argparse.RawDescriptionHelpFormatter)
-	ap.add_argument("cmd", choices=["landings", "overlay", "typicality", "all"])
+	ap.add_argument("cmd", choices=["landings", "overlay", "typicality", "suite", "all"])
 	ap.add_argument("root", nargs="?", default="pten1d5r_study/logrev")
 	ap.add_argument("--out", default=None, help="figure name without the extension")
 	ap.add_argument("--min-eq", type=int, default=1000)
@@ -312,9 +478,17 @@ def main():
 		help="landings: redo the free-energy integral instead of reading the stored table")
 	ap.add_argument("--extra", type=float, nargs="*", default=[],
 		help="landings --recompute: extra T_f to predict")
+	ap.add_argument("--scores", default="energy_rmsd/logrev_scores.csv",
+		help="suite: a score table from energy_vs_rmsd.py score; the decoded panels are "
+			"skipped when it does not exist")
+	ap.add_argument("--frames", default="energy_rmsd/logrev_frames.tsv",
+		help="suite: the frames the Hamming distributions are built from")
+	ap.add_argument("--window", type=int, default=2000, help="suite: acceptance window, in moves")
+	ap.add_argument("--n-seq", type=int, default=120,
+		help="suite: sequences per temperature in the pairwise Hamming panel")
 	a = ap.parse_args()
 	{"landings": cmd_landings, "overlay": cmd_overlay, "typicality": cmd_typicality,
-		"all": cmd_all}[a.cmd](a)
+		"suite": cmd_suite, "all": cmd_all}[a.cmd](a)
 
 
 if __name__ == "__main__":
