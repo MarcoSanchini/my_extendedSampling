@@ -8,7 +8,7 @@
 %   energy_rmsd/u_of_rmsd/r_of_uam_fits.csv, r_of_uam_decode.csv <- fit_r_of_uam.py
 %   energy_rmsd/u_of_rmsd/mapped_response.csv                    <- plot_logquad_energy.py
 %   energy_rmsd/logquad_scores.csv (the 800-frame decode)        <- energy_vs_rmsd.py score
-%   docs/figures/logrev/logrev_*.png                                    <- plot_logrev_energy.py
+%   docs/figures/logrev/before_sampling/logrev_*.png                                    <- plot_logrev_energy.py
 % Sampler side: code/utils/energies.py (map_U_am_logrev), code/classes/rate_sampler.py,
 % monte_carlo/run_nsites.py (--energy-map logrev), monte_carlo/logquad_sweep.py (--map),
 % monte_carlo/astaroth_logrev.sh.
@@ -241,7 +241,7 @@ The chosen fit is therefore the same functional form with new parameters:
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/logrev/logrev_fit.png}
+\includegraphics[width=\textwidth]{figures/logrev/before_sampling/logrev_fit.png}
 \caption{\textbf{Left:} the 14\,472 fitted points, coloured by the temperature of the chain
 they came from, with the homologues (orange) and the held-out random mutants (grey), and three
 of the five candidate curves plus the inverted fit. \textbf{Right:} the error in \aa ngstr\"oms
@@ -251,7 +251,7 @@ by band of measured $r$ --- the quantity the sampler actually pays for.}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/logrev/logrev_predicted.png}
+\includegraphics[width=\textwidth]{figures/logrev/before_sampling/logrev_predicted.png}
 \caption{The same data read as a prediction. \textbf{Left:} what the energy says, $g(\Uam)$,
 against the deviation actually decoded, with the line $y=x$. The flat shelf at 0.489\,\aa\ is
 the fit's own minimum, below which $g$ does not resolve anything. The held-out random mutants
@@ -309,7 +309,7 @@ the experiment of section~\ref{sec:typicality}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/logrev/logrev_map.png}
+\includegraphics[width=\textwidth]{figures/logrev/before_sampling/logrev_map.png}
 \caption{\textbf{Left:} the two readings of the same data. $g$ is flat below its turnover;
 $f$ dives to zero and must be continued linearly above $r_{cap}=25$\,\aa, because its own
 maximum at 33\,\aa\ would otherwise order sequences backwards. \textbf{Right:} the
@@ -512,7 +512,7 @@ direct map does not.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/logrev/logrev_response.png}
+\includegraphics[width=\textwidth]{figures/logrev/before_sampling/logrev_response.png}
 \caption{\textbf{Left:} the dictionary for both directions, with the cold end inset. The dashed
 curve dips, so a horizontal line at $\Tf = 0.0019$ meets it three times; the solid one is
 monotone. \textbf{Right:} the stability exponent computed exactly. Negative means no
@@ -552,7 +552,7 @@ every one of them, including the cold one.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/logrev/logrev_freeenergy.png}
+\includegraphics[width=\textwidth]{figures/logrev/before_sampling/logrev_freeenergy.png}
 \caption{$F(\Uam) = $ energy$/\Tf - S(\Uam)$ for the two maps. Dots mark the minimum found
 above $\Uam=40$. The shaded band is where no continuum of states exists --- a single
 substitution already costs $\Uam\sim10$--30 --- so the curves there are an extrapolation of the
@@ -689,7 +689,7 @@ $0.206$ & $700$ & $0.56$ & $10.10$ & $10.650$ / $9.819$ & $32\,524$ / $29\,713$ 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/logrev/logrev_chains.png}
+\includegraphics[width=\textwidth]{figures/logrev/after_sampling/logrev_chains.png}
 \caption{Both starts at every $\Tf$: the energy in \aa ngstr\"oms against the free-energy
 prediction (dashed), the Hamming distance with the natural homologues' band shaded, the
 running acceptance, and the equilibrium histogram of $U$. Written by

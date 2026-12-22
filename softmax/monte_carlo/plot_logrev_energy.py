@@ -3,7 +3,7 @@ Figures for docs/energy_in_angstroms.tex: the energy as the deviation fitted dir
 
   cd softmax/monte_carlo && python -u plot_logrev_energy.py --hot pten1d5r_study/hot/scores_1dec.csv
 
-CPU only; reuses the scored frames. Six figures into docs/figures/logrev/:
+CPU only; reuses the scored frames. Six figures into docs/figures/logrev/before_sampling/:
 
   logrev_fit          the five candidate forms over the data, and their error in angstroms
   logrev_predicted    predicted against measured r, and the residual, per frame
@@ -30,7 +30,7 @@ import uam_vs_rmsd as u  # noqa: E402
 import logquad_sweep as L  # noqa: E402
 import fit_r_of_uam as R  # noqa: E402
 
-FIGDIR = os.path.join(HERE, "..", "docs", "figures", "logrev")
+FIGDIR = os.path.join(HERE, "..", "docs", "figures", "logrev", "before_sampling")
 INK, WARM, COOL, GREY, GREEN, PLUM = "#1a1a1a", "#b45309", "#0e7490", "#9ca3af", "#15803d", "#7e22ce"
 P, Q, S = 0.1216, -0.4698, 0.0660
 U_MIN = math.exp(-Q / (2 * S))

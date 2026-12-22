@@ -4,7 +4,7 @@ and the clinical variants.
 The chain panels themselves already exist:
 
     python -u logquad_sweep.py --map logrev figures pten1d5r_study/logrev \
-        --out ../docs/figures/logrev/logrev_chains.png
+        --out ../docs/figures/logrev/after_sampling/logrev_chains.png
     python -u logquad_sweep.py --map logrev verdict  pten1d5r_study/logrev
 
 This script adds the three things those do not show.
@@ -66,7 +66,7 @@ for _p in (HERE, CODE_DIR, os.path.join(CODE_DIR, "tests")):
 	if _p not in sys.path:
 		sys.path.insert(0, _p)
 
-FIGDIR = os.path.join(HERE, "..", "docs", "figures", "logrev")
+FIGDIR = os.path.join(HERE, "..", "docs", "figures", "logrev", "after_sampling")
 INK, COOL, WARM, GREY, GREEN, PLUM = "#1f4e79", "#2a7fb8", "#c2622d", "#9aa3ad", "#2e7d5b", "#7b4f8c"
 NAT_LO, NAT_HI = 154, 175          # the homologues' own Hamming band
 

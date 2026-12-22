@@ -127,6 +127,7 @@ generator.npy
 !softmax/docs/figures/*.png
 # ... and the per-sweep subfolders (uam/, logrev/)
 !softmax/docs/figures/*/*.png
+!softmax/docs/figures/*/*/*.png
 
 # Raw downloads of pten_k_sites.py fetch: re-fetchable, and the VAMP-seq scores are
 # (c) University of Washington, academic non-commercial licence, so not redistributed here.
