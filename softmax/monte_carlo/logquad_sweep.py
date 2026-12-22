@@ -329,7 +329,6 @@ def cmd_figures(a):
 		if pred is not None:
 			ax[0][c].axhline(pred, color="#999999", lw=1.0, ls="--")
 			ax[3][c].axvline(pred, color="#999999", lw=1.0, ls="--")
-		ax[1][c].axhspan(154, 175, color="#c2622d", alpha=0.12)
 		ax[0][c].set_title(f"$T_f$ = {T:g} A  ($T_{{am}}$ ~ {t_equiv(T):.3g})", fontsize=9)
 		for row, lab in enumerate(("$U$ = predicted deviation (A)", "$H_d$ to the reference",
 				"acceptance (running)", "")):
@@ -342,8 +341,7 @@ def cmd_figures(a):
 	ax[0][0].legend(fontsize=7)
 	ax[3][0].set_ylabel("density", fontsize=8)
 	fig.suptitle(f"{os.path.basename(a.root)}: both starts at every $T_f$. Dotted = each "
-		f"chain's plateau, dashed grey = the free-energy prediction, shaded = the naturals' "
-		f"$H_d$ band", fontsize=10, y=1.0)
+		f"chain's plateau, dashed grey = the free-energy prediction", fontsize=10, y=1.0)
 	fig.tight_layout()
 	out = os.path.join(HERE, a.out) if not os.path.isabs(a.out) else a.out
 	os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

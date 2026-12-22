@@ -53,6 +53,7 @@ Usage (from softmax/monte_carlo):
 """
 import argparse
 import os
+import math
 import re
 import sys
 from itertools import product
@@ -942,16 +943,30 @@ def within_site_auc(site, score, pos, neg):
 	return (conc / n if n else np.nan), n, sites
 
 
+def _g_of_U_am(u):
+	"""r(U_am) in angstroms, the logrev map, clamped at its turnover (utils/energies.py)."""
+	p, q, s = 0.1216, -0.4698, 0.0660
+	u_min = math.exp(-q / (2 * s))            # the turnover of p + q lnU + s ln^2 U
+	lu = np.log(np.clip(np.asarray(u, float), u_min, None))
+	return np.exp(p + q * lu + s * lu * lu)
+
+
 def cmd_rank(args):
 	m = pd.read_csv(os.path.join(args.out_dir, "pten_variants_merged.tsv"), sep="\t", low_memory=False)
 	snv = pd.read_csv(os.path.join(args.out_dir, "snv_reachability.tsv"), sep="\t")
 	fh = open(os.path.join(args.out_dir, "rank.log"), "w")
 	t = site_table()
 	scans = load_scans()
-	energies = ["U_am", "E2", "U_ce"]
+	energies = ["U_am", "E2", "U_ce", "g_U_am"]
 	nat = t[t.native][["site", "uniprot_pos"]]
 	scans = scans.merge(nat, on="site").rename(columns={"uniprot_pos": "position", "ref_aa": "wt_aa"})
 	scans = scans.merge(snv[["position", "wt_aa", "mut_aa", "snv"]], on=["position", "wt_aa", "mut_aa"], how="left")
+	# g(U_am), the energy the sweep actually samples: the direct fit r(U_am) in angstroms,
+	# CLAMPED at its turnover exactly as the sampler clamps it. The clamp matters here and
+	# nowhere else in this file: 3325 of the 6156 single mutants sit below U_am = 35.1, so
+	# g gives all of them the same 0.489 A and cannot rank them. A monotone map of U_am
+	# would have U_am's AUC by construction; this one does not, and the gap IS the clamp.
+	scans["g_U_am"] = _g_of_U_am(scans["U_am"].to_numpy())
 	for e in energies:
 		scans[f"{e}_pct"] = scans[e].rank(pct=True) * 100
 		scans[f"{e}_pct_snv"] = scans[e].where(scans.snv == True).rank(pct=True) * 100       # noqa: E712
@@ -1135,8 +1150,10 @@ def compound(m, scans, args, fh):
 
 def plot_auc(res, path):
 	"""Forest plot: AUC with its 95% bootstrap interval, one panel per contrast, SNV-reachable variants."""
-	order = ["U_am", "U_am site mean", "U_ce", "U_ce site mean", "E2", "E2 site mean", "-abundance_2021", "-activity"]
-	colors = {"U_am": "#3b6fb6", "U_ce": "#2a7f62", "E2": "#c2571a", "-abundance_2021": "#7a5195", "-activity": "#444444"}
+	order = ["U_am", "U_am site mean", "g_U_am", "g_U_am site mean", "U_ce", "U_ce site mean",
+		"E2", "E2 site mean", "-abundance_2021", "-activity"]
+	colors = {"U_am": "#3b6fb6", "g_U_am": "#1f4e79", "U_ce": "#2a7f62", "E2": "#c2571a",
+		"-abundance_2021": "#7a5195", "-activity": "#444444"}
 	d = res[(res.restrict == "snv") & res.score.isin(order)]
 	contrasts = [c for c in d.contrast.unique() if not c.startswith("observed")]
 	fig, axes = plt.subplots(2, (len(contrasts) + 1) // 2, figsize=(3.2 * ((len(contrasts) + 1) // 2), 6.4), sharey=True)

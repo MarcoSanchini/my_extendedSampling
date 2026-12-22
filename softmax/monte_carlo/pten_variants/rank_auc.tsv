@@ -2,160 +2,194 @@ restrict	contrast	score	auc	lo	hi	n_pos	n_neg
 all	tumour (any) vs population-only	U_am	0.6687	0.6141	0.7248	254	152
 all	tumour (any) vs population-only	E2	0.5166	0.4618	0.5714	254	152
 all	tumour (any) vs population-only	U_ce	0.7101	0.6594	0.7599	254	152
-all	tumour (any) vs population-only	U_am site mean	0.5562	0.4964	0.6184	254	152
-all	tumour (any) vs population-only	E2 site mean	0.4949	0.4344	0.5533	254	152
-all	tumour (any) vs population-only	U_ce site mean	0.6988	0.6471	0.7508	254	152
-all	tumour (any) vs population-only	-abundance_2021	0.7001	0.6442	0.7612	182	114
-all	tumour (any) vs population-only	-activity	0.7940	0.7439	0.8382	226	131
-all	tumour (any) vs population-only	predictor_fraction_deleterious	0.7946	0.7477	0.8391	254	152
-all	tumour recurrent vs gnomAD AC>=2	U_am	0.6978	0.5864	0.7963	73	47
-all	tumour recurrent vs gnomAD AC>=2	E2	0.4857	0.3867	0.5962	73	47
-all	tumour recurrent vs gnomAD AC>=2	U_ce	0.7697	0.6861	0.8482	73	47
-all	tumour recurrent vs gnomAD AC>=2	U_am site mean	0.5430	0.4308	0.6561	73	47
-all	tumour recurrent vs gnomAD AC>=2	E2 site mean	0.4812	0.3798	0.5859	73	47
-all	tumour recurrent vs gnomAD AC>=2	U_ce site mean	0.7540	0.6523	0.8418	73	47
-all	tumour recurrent vs gnomAD AC>=2	-abundance_2021	0.6730	0.5543	0.7847	48	36
-all	tumour recurrent vs gnomAD AC>=2	-activity	0.8547	0.7766	0.9219	68	42
-all	tumour recurrent vs gnomAD AC>=2	predictor_fraction_deleterious	0.8872	0.8223	0.9454	73	47
-all	tumour non-hypermutated vs population-only	U_am	0.6828	0.6236	0.7391	194	152
-all	tumour non-hypermutated vs population-only	E2	0.5212	0.4561	0.5822	194	152
-all	tumour non-hypermutated vs population-only	U_ce	0.7240	0.6730	0.7788	194	152
-all	tumour non-hypermutated vs population-only	U_am site mean	0.5751	0.5131	0.6422	194	152
-all	tumour non-hypermutated vs population-only	E2 site mean	0.4942	0.4362	0.5527	194	152
-all	tumour non-hypermutated vs population-only	U_ce site mean	0.7187	0.6659	0.7729	194	152
-all	tumour non-hypermutated vs population-only	-abundance_2021	0.7152	0.6523	0.7789	138	114
-all	tumour non-hypermutated vs population-only	-activity	0.8308	0.7829	0.8742	173	131
-all	tumour non-hypermutated vs population-only	predictor_fraction_deleterious	0.7996	0.7541	0.8464	194	152
-all	tumour recurrent vs tumour singleton	U_am	0.5221	0.4492	0.5949	73	181
-all	tumour recurrent vs tumour singleton	E2	0.5247	0.4496	0.6023	73	181
-all	tumour recurrent vs tumour singleton	U_ce	0.5792	0.4963	0.6537	73	181
-all	tumour recurrent vs tumour singleton	U_am site mean	0.4844	0.4067	0.5605	73	181
-all	tumour recurrent vs tumour singleton	E2 site mean	0.5012	0.4227	0.5765	73	181
-all	tumour recurrent vs tumour singleton	U_ce site mean	0.5406	0.4668	0.6212	73	181
-all	tumour recurrent vs tumour singleton	-abundance_2021	0.3860	0.2926	0.4770	48	134
-all	tumour recurrent vs tumour singleton	-activity	0.6055	0.5246	0.6869	68	158
-all	tumour recurrent vs tumour singleton	AlphaMissense (cBioPortal only)	0.6797	0.6030	0.7473	73	181
-all	tumour recurrent vs tumour singleton	predictor_fraction_deleterious	0.5764	0.5115	0.6433	73	181
-all	ClinVar P/LP vs gnomAD (not P/LP)	U_am	0.7049	0.6489	0.7561	248	152
-all	ClinVar P/LP vs gnomAD (not P/LP)	E2	0.5394	0.4811	0.5952	248	152
-all	ClinVar P/LP vs gnomAD (not P/LP)	U_ce	0.7518	0.7021	0.7996	248	152
-all	ClinVar P/LP vs gnomAD (not P/LP)	U_am site mean	0.5493	0.4906	0.6139	248	152
-all	ClinVar P/LP vs gnomAD (not P/LP)	E2 site mean	0.4344	0.3775	0.4927	248	152
-all	ClinVar P/LP vs gnomAD (not P/LP)	U_ce site mean	0.7213	0.6658	0.7787	248	152
-all	ClinVar P/LP vs gnomAD (not P/LP)	-abundance_2021	0.7683	0.7163	0.8177	181	114
-all	ClinVar P/LP vs gnomAD (not P/LP)	-activity	0.8975	0.8611	0.9301	233	132
-all	ClinVar P/LP vs gnomAD (not P/LP)	AlphaMissense (cBioPortal only)	0.7671	0.5976	0.9128	105	12
-all	ClinVar P/LP vs gnomAD (not P/LP)	predictor_fraction_deleterious	0.8470	0.8034	0.8866	248	152
-all	ClinVar P/LP vs ClinVar VUS	U_am	0.6773	0.6368	0.7152	248	635
-all	ClinVar P/LP vs ClinVar VUS	E2	0.5394	0.4982	0.5819	248	635
-all	ClinVar P/LP vs ClinVar VUS	U_ce	0.7011	0.6624	0.7376	248	635
-all	ClinVar P/LP vs ClinVar VUS	U_am site mean	0.5538	0.5142	0.5911	248	635
-all	ClinVar P/LP vs ClinVar VUS	E2 site mean	0.4561	0.4141	0.4982	248	635
-all	ClinVar P/LP vs ClinVar VUS	U_ce site mean	0.6563	0.6193	0.6940	248	635
-all	ClinVar P/LP vs ClinVar VUS	-abundance_2021	0.6753	0.6295	0.7282	181	452
-all	ClinVar P/LP vs ClinVar VUS	-activity	0.8607	0.8322	0.8895	233	551
-all	ClinVar P/LP vs ClinVar VUS	AlphaMissense (cBioPortal only)	0.7955	0.7218	0.8665	105	60
-all	ClinVar P/LP vs ClinVar VUS	predictor_fraction_deleterious	0.7678	0.7399	0.7979	248	635
-all	ClinVar PHTS vs autism/macrocephaly	U_am	0.5086	0.3538	0.6742	669	12
-all	ClinVar PHTS vs autism/macrocephaly	E2	0.5726	0.3854	0.7538	669	12
-all	ClinVar PHTS vs autism/macrocephaly	U_ce	0.5042	0.3736	0.6455	669	12
-all	ClinVar PHTS vs autism/macrocephaly	U_am site mean	0.4948	0.2902	0.6879	669	12
-all	ClinVar PHTS vs autism/macrocephaly	E2 site mean	0.5547	0.3484	0.7401	669	12
-all	ClinVar PHTS vs autism/macrocephaly	U_ce site mean	0.5109	0.3311	0.6987	669	12
-all	ClinVar PHTS vs autism/macrocephaly	-abundance_2021	0.4101	0.2194	0.6210	485	10
-all	ClinVar PHTS vs autism/macrocephaly	-activity	0.5601	0.4745	0.6496	591	12
-all	ClinVar PHTS vs autism/macrocephaly	predictor_fraction_deleterious	0.3756	0.2543	0.5008	669	12
-all	consensus damaging vs consensus tolerated	U_am	0.6989	0.5958	0.7904	276	47
-all	consensus damaging vs consensus tolerated	E2	0.4954	0.4114	0.5863	276	47
-all	consensus damaging vs consensus tolerated	U_ce	0.7628	0.6837	0.8326	276	47
-all	consensus damaging vs consensus tolerated	U_am site mean	0.5394	0.4394	0.6413	276	47
-all	consensus damaging vs consensus tolerated	E2 site mean	0.4219	0.3324	0.5143	276	47
-all	consensus damaging vs consensus tolerated	U_ce site mean	0.7424	0.6527	0.8234	276	47
-all	consensus damaging vs consensus tolerated	-abundance_2021	0.8020	0.7470	0.8571	199	38
-all	consensus damaging vs consensus tolerated	-activity	0.9013	0.8541	0.9391	258	42
-all	consensus damaging vs consensus tolerated	predictor_fraction_deleterious	0.9149	0.8597	0.9638	276	47
-all	observed anywhere vs never observed	U_am	0.4078	0.3877	0.4257	1093	5025
-all	observed anywhere vs never observed	E2	0.4674	0.4488	0.4847	1093	5025
-all	observed anywhere vs never observed	U_ce	0.4558	0.4358	0.4738	1093	5025
-all	observed anywhere vs never observed	-abundance_2021	0.4826	0.4614	0.5069	786	3293
-all	observed anywhere vs never observed	-activity	0.5207	0.5014	0.5407	966	4358
-snv	tumour (any) vs population-only	U_am	0.6687	0.6148	0.7211	254	152
-snv	tumour (any) vs population-only	E2	0.5166	0.4614	0.5708	254	152
-snv	tumour (any) vs population-only	U_ce	0.7101	0.6562	0.7622	254	152
-snv	tumour (any) vs population-only	U_am site mean	0.5562	0.4959	0.6137	254	152
-snv	tumour (any) vs population-only	E2 site mean	0.4949	0.4429	0.5572	254	152
-snv	tumour (any) vs population-only	U_ce site mean	0.6988	0.6472	0.7563	254	152
-snv	tumour (any) vs population-only	-abundance_2021	0.7001	0.6388	0.7556	182	114
-snv	tumour (any) vs population-only	-activity	0.7940	0.7464	0.8338	226	131
-snv	tumour (any) vs population-only	predictor_fraction_deleterious	0.7946	0.7491	0.8405	254	152
-snv	tumour recurrent vs gnomAD AC>=2	U_am	0.6978	0.5975	0.7963	73	47
-snv	tumour recurrent vs gnomAD AC>=2	E2	0.4857	0.3772	0.5927	73	47
-snv	tumour recurrent vs gnomAD AC>=2	U_ce	0.7697	0.6852	0.8531	73	47
-snv	tumour recurrent vs gnomAD AC>=2	U_am site mean	0.5430	0.4249	0.6564	73	47
-snv	tumour recurrent vs gnomAD AC>=2	E2 site mean	0.4812	0.3637	0.5862	73	47
-snv	tumour recurrent vs gnomAD AC>=2	U_ce site mean	0.7540	0.6633	0.8391	73	47
-snv	tumour recurrent vs gnomAD AC>=2	-abundance_2021	0.6730	0.5572	0.7912	48	36
-snv	tumour recurrent vs gnomAD AC>=2	-activity	0.8547	0.7878	0.9181	68	42
-snv	tumour recurrent vs gnomAD AC>=2	predictor_fraction_deleterious	0.8872	0.8218	0.9538	73	47
-snv	tumour non-hypermutated vs population-only	U_am	0.6828	0.6258	0.7419	194	152
-snv	tumour non-hypermutated vs population-only	E2	0.5212	0.4637	0.5879	194	152
-snv	tumour non-hypermutated vs population-only	U_ce	0.7240	0.6729	0.7746	194	152
-snv	tumour non-hypermutated vs population-only	U_am site mean	0.5751	0.5094	0.6398	194	152
-snv	tumour non-hypermutated vs population-only	E2 site mean	0.4942	0.4319	0.5545	194	152
-snv	tumour non-hypermutated vs population-only	U_ce site mean	0.7187	0.6629	0.7732	194	152
-snv	tumour non-hypermutated vs population-only	-abundance_2021	0.7152	0.6479	0.7764	138	114
-snv	tumour non-hypermutated vs population-only	-activity	0.8308	0.7873	0.8719	173	131
-snv	tumour non-hypermutated vs population-only	predictor_fraction_deleterious	0.7996	0.7512	0.8443	194	152
-snv	tumour recurrent vs tumour singleton	U_am	0.5221	0.4461	0.5925	73	181
-snv	tumour recurrent vs tumour singleton	E2	0.5247	0.4503	0.6037	73	181
-snv	tumour recurrent vs tumour singleton	U_ce	0.5792	0.4999	0.6536	73	181
-snv	tumour recurrent vs tumour singleton	U_am site mean	0.4844	0.4124	0.5616	73	181
-snv	tumour recurrent vs tumour singleton	E2 site mean	0.5012	0.4247	0.5779	73	181
-snv	tumour recurrent vs tumour singleton	U_ce site mean	0.5406	0.4717	0.6159	73	181
-snv	tumour recurrent vs tumour singleton	-abundance_2021	0.3860	0.2951	0.4810	48	134
-snv	tumour recurrent vs tumour singleton	-activity	0.6055	0.5288	0.6816	68	158
-snv	tumour recurrent vs tumour singleton	AlphaMissense (cBioPortal only)	0.6797	0.6042	0.7495	73	181
-snv	tumour recurrent vs tumour singleton	predictor_fraction_deleterious	0.5764	0.5062	0.6434	73	181
-snv	ClinVar P/LP vs gnomAD (not P/LP)	U_am	0.7039	0.6527	0.7599	247	152
-snv	ClinVar P/LP vs gnomAD (not P/LP)	E2	0.5388	0.4820	0.5983	247	152
-snv	ClinVar P/LP vs gnomAD (not P/LP)	U_ce	0.7509	0.6987	0.7978	247	152
-snv	ClinVar P/LP vs gnomAD (not P/LP)	U_am site mean	0.5483	0.4892	0.6099	247	152
-snv	ClinVar P/LP vs gnomAD (not P/LP)	E2 site mean	0.4342	0.3792	0.4927	247	152
-snv	ClinVar P/LP vs gnomAD (not P/LP)	U_ce site mean	0.7206	0.6622	0.7736	247	152
-snv	ClinVar P/LP vs gnomAD (not P/LP)	-abundance_2021	0.7682	0.7129	0.8168	180	114
-snv	ClinVar P/LP vs gnomAD (not P/LP)	-activity	0.8971	0.8640	0.9289	232	132
-snv	ClinVar P/LP vs gnomAD (not P/LP)	AlphaMissense (cBioPortal only)	0.7671	0.5821	0.9179	105	12
-snv	ClinVar P/LP vs gnomAD (not P/LP)	predictor_fraction_deleterious	0.8466	0.8033	0.8874	247	152
-snv	ClinVar P/LP vs ClinVar VUS	U_am	0.6803	0.6416	0.7167	247	624
-snv	ClinVar P/LP vs ClinVar VUS	E2	0.5394	0.4985	0.5832	247	624
-snv	ClinVar P/LP vs ClinVar VUS	U_ce	0.7045	0.6678	0.7403	247	624
-snv	ClinVar P/LP vs ClinVar VUS	U_am site mean	0.5537	0.5141	0.5926	247	624
-snv	ClinVar P/LP vs ClinVar VUS	E2 site mean	0.4562	0.4128	0.4956	247	624
-snv	ClinVar P/LP vs ClinVar VUS	U_ce site mean	0.6591	0.6226	0.6964	247	624
-snv	ClinVar P/LP vs ClinVar VUS	-abundance_2021	0.6776	0.6248	0.7267	180	446
-snv	ClinVar P/LP vs ClinVar VUS	-activity	0.8608	0.8328	0.8875	232	541
-snv	ClinVar P/LP vs ClinVar VUS	AlphaMissense (cBioPortal only)	0.7955	0.7202	0.8636	105	60
-snv	ClinVar P/LP vs ClinVar VUS	predictor_fraction_deleterious	0.7700	0.7396	0.7993	247	624
-snv	ClinVar PHTS vs autism/macrocephaly	U_am	0.5068	0.3467	0.6737	665	12
-snv	ClinVar PHTS vs autism/macrocephaly	E2	0.5721	0.3836	0.7499	665	12
-snv	ClinVar PHTS vs autism/macrocephaly	U_ce	0.5019	0.3628	0.6368	665	12
-snv	ClinVar PHTS vs autism/macrocephaly	U_am site mean	0.4948	0.2888	0.6972	665	12
-snv	ClinVar PHTS vs autism/macrocephaly	E2 site mean	0.5539	0.3736	0.7418	665	12
-snv	ClinVar PHTS vs autism/macrocephaly	U_ce site mean	0.5100	0.3201	0.6942	665	12
-snv	ClinVar PHTS vs autism/macrocephaly	-abundance_2021	0.4093	0.2286	0.5944	483	10
-snv	ClinVar PHTS vs autism/macrocephaly	-activity	0.5588	0.4773	0.6447	588	12
-snv	ClinVar PHTS vs autism/macrocephaly	predictor_fraction_deleterious	0.3734	0.2571	0.4974	665	12
-snv	consensus damaging vs consensus tolerated	U_am	0.6981	0.6005	0.7857	275	47
-snv	consensus damaging vs consensus tolerated	E2	0.4946	0.4015	0.5830	275	47
-snv	consensus damaging vs consensus tolerated	U_ce	0.7620	0.6933	0.8383	275	47
-snv	consensus damaging vs consensus tolerated	U_am site mean	0.5386	0.4270	0.6364	275	47
-snv	consensus damaging vs consensus tolerated	E2 site mean	0.4219	0.3272	0.5122	275	47
-snv	consensus damaging vs consensus tolerated	U_ce site mean	0.7419	0.6573	0.8181	275	47
-snv	consensus damaging vs consensus tolerated	-abundance_2021	0.8012	0.7402	0.8512	198	38
-snv	consensus damaging vs consensus tolerated	-activity	0.9010	0.8544	0.9427	257	42
-snv	consensus damaging vs consensus tolerated	predictor_fraction_deleterious	0.9147	0.8550	0.9630	275	47
-snv	observed anywhere vs never observed	U_am	0.5164	0.4898	0.5429	1081	825
-snv	observed anywhere vs never observed	E2	0.4999	0.4743	0.5280	1081	825
-snv	observed anywhere vs never observed	U_ce	0.5618	0.5370	0.5887	1081	825
-snv	observed anywhere vs never observed	-abundance_2021	0.5345	0.5035	0.5651	779	543
-snv	observed anywhere vs never observed	-activity	0.6333	0.6085	0.6581	955	723
+all	tumour (any) vs population-only	g_U_am	0.6102	0.5598	0.6569	254	152
+all	tumour (any) vs population-only	U_am site mean	0.5562	0.4967	0.6142	254	152
+all	tumour (any) vs population-only	E2 site mean	0.4949	0.4394	0.5543	254	152
+all	tumour (any) vs population-only	U_ce site mean	0.6988	0.6439	0.7497	254	152
+all	tumour (any) vs population-only	g_U_am site mean	0.5390	0.4785	0.6026	254	152
+all	tumour (any) vs population-only	-abundance_2021	0.7001	0.6397	0.7583	182	114
+all	tumour (any) vs population-only	-activity	0.7940	0.7482	0.8389	226	131
+all	tumour (any) vs population-only	predictor_fraction_deleterious	0.7946	0.7482	0.8367	254	152
+all	tumour recurrent vs gnomAD AC>=2	U_am	0.6978	0.5916	0.7969	73	47
+all	tumour recurrent vs gnomAD AC>=2	E2	0.4857	0.3770	0.5930	73	47
+all	tumour recurrent vs gnomAD AC>=2	U_ce	0.7697	0.6838	0.8505	73	47
+all	tumour recurrent vs gnomAD AC>=2	g_U_am	0.6033	0.5161	0.6934	73	47
+all	tumour recurrent vs gnomAD AC>=2	U_am site mean	0.5430	0.4313	0.6506	73	47
+all	tumour recurrent vs gnomAD AC>=2	E2 site mean	0.4812	0.3774	0.5946	73	47
+all	tumour recurrent vs gnomAD AC>=2	U_ce site mean	0.7540	0.6537	0.8426	73	47
+all	tumour recurrent vs gnomAD AC>=2	g_U_am site mean	0.5217	0.4131	0.6425	73	47
+all	tumour recurrent vs gnomAD AC>=2	-abundance_2021	0.6730	0.5607	0.7749	48	36
+all	tumour recurrent vs gnomAD AC>=2	-activity	0.8547	0.7801	0.9223	68	42
+all	tumour recurrent vs gnomAD AC>=2	predictor_fraction_deleterious	0.8872	0.8206	0.9475	73	47
+all	tumour non-hypermutated vs population-only	U_am	0.6828	0.6261	0.7373	194	152
+all	tumour non-hypermutated vs population-only	E2	0.5212	0.4656	0.5784	194	152
+all	tumour non-hypermutated vs population-only	U_ce	0.7240	0.6699	0.7756	194	152
+all	tumour non-hypermutated vs population-only	g_U_am	0.6208	0.5710	0.6701	194	152
+all	tumour non-hypermutated vs population-only	U_am site mean	0.5751	0.5104	0.6383	194	152
+all	tumour non-hypermutated vs population-only	E2 site mean	0.4942	0.4302	0.5517	194	152
+all	tumour non-hypermutated vs population-only	U_ce site mean	0.7187	0.6630	0.7735	194	152
+all	tumour non-hypermutated vs population-only	g_U_am site mean	0.5539	0.4917	0.6134	194	152
+all	tumour non-hypermutated vs population-only	-abundance_2021	0.7152	0.6512	0.7798	138	114
+all	tumour non-hypermutated vs population-only	-activity	0.8308	0.7865	0.8756	173	131
+all	tumour non-hypermutated vs population-only	predictor_fraction_deleterious	0.7996	0.7482	0.8459	194	152
+all	tumour recurrent vs tumour singleton	U_am	0.5221	0.4446	0.5886	73	181
+all	tumour recurrent vs tumour singleton	E2	0.5247	0.4475	0.6097	73	181
+all	tumour recurrent vs tumour singleton	U_ce	0.5792	0.4978	0.6522	73	181
+all	tumour recurrent vs tumour singleton	g_U_am	0.5039	0.4317	0.5744	73	181
+all	tumour recurrent vs tumour singleton	U_am site mean	0.4844	0.4075	0.5610	73	181
+all	tumour recurrent vs tumour singleton	E2 site mean	0.5012	0.4206	0.5812	73	181
+all	tumour recurrent vs tumour singleton	U_ce site mean	0.5406	0.4634	0.6165	73	181
+all	tumour recurrent vs tumour singleton	g_U_am site mean	0.4679	0.3868	0.5476	73	181
+all	tumour recurrent vs tumour singleton	-abundance_2021	0.3860	0.2971	0.4834	48	134
+all	tumour recurrent vs tumour singleton	-activity	0.6055	0.5203	0.6853	68	158
+all	tumour recurrent vs tumour singleton	AlphaMissense (cBioPortal only)	0.6797	0.6099	0.7480	73	181
+all	tumour recurrent vs tumour singleton	predictor_fraction_deleterious	0.5764	0.5042	0.6442	73	181
+all	ClinVar P/LP vs gnomAD (not P/LP)	U_am	0.7049	0.6539	0.7579	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	E2	0.5394	0.4835	0.5975	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	U_ce	0.7518	0.6995	0.7989	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	g_U_am	0.6405	0.5867	0.6907	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	U_am site mean	0.5493	0.4822	0.6142	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	E2 site mean	0.4344	0.3775	0.4918	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	U_ce site mean	0.7213	0.6670	0.7712	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	g_U_am site mean	0.5172	0.4593	0.5758	248	152
+all	ClinVar P/LP vs gnomAD (not P/LP)	-abundance_2021	0.7683	0.7170	0.8201	181	114
+all	ClinVar P/LP vs gnomAD (not P/LP)	-activity	0.8975	0.8620	0.9280	233	132
+all	ClinVar P/LP vs gnomAD (not P/LP)	AlphaMissense (cBioPortal only)	0.7671	0.6008	0.9139	105	12
+all	ClinVar P/LP vs gnomAD (not P/LP)	predictor_fraction_deleterious	0.8470	0.7997	0.8881	248	152
+all	ClinVar P/LP vs ClinVar VUS	U_am	0.6773	0.6399	0.7139	248	635
+all	ClinVar P/LP vs ClinVar VUS	E2	0.5394	0.4984	0.5829	248	635
+all	ClinVar P/LP vs ClinVar VUS	U_ce	0.7011	0.6622	0.7393	248	635
+all	ClinVar P/LP vs ClinVar VUS	g_U_am	0.6322	0.5967	0.6687	248	635
+all	ClinVar P/LP vs ClinVar VUS	U_am site mean	0.5538	0.5151	0.5926	248	635
+all	ClinVar P/LP vs ClinVar VUS	E2 site mean	0.4561	0.4144	0.4945	248	635
+all	ClinVar P/LP vs ClinVar VUS	U_ce site mean	0.6563	0.6195	0.6941	248	635
+all	ClinVar P/LP vs ClinVar VUS	g_U_am site mean	0.5220	0.4802	0.5632	248	635
+all	ClinVar P/LP vs ClinVar VUS	-abundance_2021	0.6753	0.6254	0.7217	181	452
+all	ClinVar P/LP vs ClinVar VUS	-activity	0.8607	0.8288	0.8888	233	551
+all	ClinVar P/LP vs ClinVar VUS	AlphaMissense (cBioPortal only)	0.7955	0.7320	0.8621	105	60
+all	ClinVar P/LP vs ClinVar VUS	predictor_fraction_deleterious	0.7678	0.7374	0.7963	248	635
+all	ClinVar PHTS vs autism/macrocephaly	U_am	0.5086	0.3530	0.6737	669	12
+all	ClinVar PHTS vs autism/macrocephaly	E2	0.5726	0.3853	0.7437	669	12
+all	ClinVar PHTS vs autism/macrocephaly	U_ce	0.5042	0.3777	0.6471	669	12
+all	ClinVar PHTS vs autism/macrocephaly	g_U_am	0.5415	0.4026	0.6628	669	12
+all	ClinVar PHTS vs autism/macrocephaly	U_am site mean	0.4948	0.3032	0.6989	669	12
+all	ClinVar PHTS vs autism/macrocephaly	E2 site mean	0.5547	0.3641	0.7348	669	12
+all	ClinVar PHTS vs autism/macrocephaly	U_ce site mean	0.5109	0.3292	0.6955	669	12
+all	ClinVar PHTS vs autism/macrocephaly	g_U_am site mean	0.4993	0.3027	0.6884	669	12
+all	ClinVar PHTS vs autism/macrocephaly	-abundance_2021	0.4101	0.2152	0.6067	485	10
+all	ClinVar PHTS vs autism/macrocephaly	-activity	0.5601	0.4697	0.6509	591	12
+all	ClinVar PHTS vs autism/macrocephaly	predictor_fraction_deleterious	0.3756	0.2503	0.4984	669	12
+all	consensus damaging vs consensus tolerated	U_am	0.6989	0.6097	0.7846	276	47
+all	consensus damaging vs consensus tolerated	E2	0.4954	0.4054	0.5824	276	47
+all	consensus damaging vs consensus tolerated	U_ce	0.7628	0.6862	0.8303	276	47
+all	consensus damaging vs consensus tolerated	g_U_am	0.6176	0.5383	0.6927	276	47
+all	consensus damaging vs consensus tolerated	U_am site mean	0.5394	0.4286	0.6337	276	47
+all	consensus damaging vs consensus tolerated	E2 site mean	0.4219	0.3297	0.5125	276	47
+all	consensus damaging vs consensus tolerated	U_ce site mean	0.7424	0.6537	0.8216	276	47
+all	consensus damaging vs consensus tolerated	g_U_am site mean	0.5123	0.3987	0.6153	276	47
+all	consensus damaging vs consensus tolerated	-abundance_2021	0.8020	0.7367	0.8522	199	38
+all	consensus damaging vs consensus tolerated	-activity	0.9013	0.8532	0.9420	258	42
+all	consensus damaging vs consensus tolerated	predictor_fraction_deleterious	0.9149	0.8536	0.9641	276	47
+all	observed anywhere vs never observed	U_am	0.4078	0.3883	0.4267	1093	5025
+all	observed anywhere vs never observed	E2	0.4674	0.4480	0.4873	1093	5025
+all	observed anywhere vs never observed	U_ce	0.4558	0.4383	0.4752	1093	5025
+all	observed anywhere vs never observed	g_U_am	0.4376	0.4205	0.4557	1093	5025
+all	observed anywhere vs never observed	-abundance_2021	0.4826	0.4586	0.5039	786	3293
+all	observed anywhere vs never observed	-activity	0.5207	0.5018	0.5402	966	4358
+snv	tumour (any) vs population-only	U_am	0.6687	0.6102	0.7219	254	152
+snv	tumour (any) vs population-only	E2	0.5166	0.4583	0.5715	254	152
+snv	tumour (any) vs population-only	U_ce	0.7101	0.6575	0.7584	254	152
+snv	tumour (any) vs population-only	g_U_am	0.6102	0.5615	0.6567	254	152
+snv	tumour (any) vs population-only	U_am site mean	0.5562	0.4965	0.6110	254	152
+snv	tumour (any) vs population-only	E2 site mean	0.4949	0.4365	0.5526	254	152
+snv	tumour (any) vs population-only	U_ce site mean	0.6988	0.6434	0.7528	254	152
+snv	tumour (any) vs population-only	g_U_am site mean	0.5390	0.4786	0.6000	254	152
+snv	tumour (any) vs population-only	-abundance_2021	0.7001	0.6409	0.7595	182	114
+snv	tumour (any) vs population-only	-activity	0.7940	0.7477	0.8344	226	131
+snv	tumour (any) vs population-only	predictor_fraction_deleterious	0.7946	0.7540	0.8424	254	152
+snv	tumour recurrent vs gnomAD AC>=2	U_am	0.6978	0.5995	0.7986	73	47
+snv	tumour recurrent vs gnomAD AC>=2	E2	0.4857	0.3816	0.5854	73	47
+snv	tumour recurrent vs gnomAD AC>=2	U_ce	0.7697	0.6811	0.8444	73	47
+snv	tumour recurrent vs gnomAD AC>=2	g_U_am	0.6033	0.5054	0.6931	73	47
+snv	tumour recurrent vs gnomAD AC>=2	U_am site mean	0.5430	0.4313	0.6544	73	47
+snv	tumour recurrent vs gnomAD AC>=2	E2 site mean	0.4812	0.3713	0.5861	73	47
+snv	tumour recurrent vs gnomAD AC>=2	U_ce site mean	0.7540	0.6613	0.8415	73	47
+snv	tumour recurrent vs gnomAD AC>=2	g_U_am site mean	0.5217	0.4041	0.6321	73	47
+snv	tumour recurrent vs gnomAD AC>=2	-abundance_2021	0.6730	0.5648	0.7836	48	36
+snv	tumour recurrent vs gnomAD AC>=2	-activity	0.8547	0.7804	0.9198	68	42
+snv	tumour recurrent vs gnomAD AC>=2	predictor_fraction_deleterious	0.8872	0.8146	0.9473	73	47
+snv	tumour non-hypermutated vs population-only	U_am	0.6828	0.6240	0.7437	194	152
+snv	tumour non-hypermutated vs population-only	E2	0.5212	0.4570	0.5833	194	152
+snv	tumour non-hypermutated vs population-only	U_ce	0.7240	0.6702	0.7772	194	152
+snv	tumour non-hypermutated vs population-only	g_U_am	0.6208	0.5660	0.6707	194	152
+snv	tumour non-hypermutated vs population-only	U_am site mean	0.5751	0.5115	0.6347	194	152
+snv	tumour non-hypermutated vs population-only	E2 site mean	0.4942	0.4335	0.5511	194	152
+snv	tumour non-hypermutated vs population-only	U_ce site mean	0.7187	0.6630	0.7750	194	152
+snv	tumour non-hypermutated vs population-only	g_U_am site mean	0.5539	0.4922	0.6142	194	152
+snv	tumour non-hypermutated vs population-only	-abundance_2021	0.7152	0.6529	0.7777	138	114
+snv	tumour non-hypermutated vs population-only	-activity	0.8308	0.7833	0.8752	173	131
+snv	tumour non-hypermutated vs population-only	predictor_fraction_deleterious	0.7996	0.7485	0.8456	194	152
+snv	tumour recurrent vs tumour singleton	U_am	0.5221	0.4411	0.5952	73	181
+snv	tumour recurrent vs tumour singleton	E2	0.5247	0.4536	0.6038	73	181
+snv	tumour recurrent vs tumour singleton	U_ce	0.5792	0.4980	0.6549	73	181
+snv	tumour recurrent vs tumour singleton	g_U_am	0.5039	0.4322	0.5763	73	181
+snv	tumour recurrent vs tumour singleton	U_am site mean	0.4844	0.4062	0.5671	73	181
+snv	tumour recurrent vs tumour singleton	E2 site mean	0.5012	0.4234	0.5754	73	181
+snv	tumour recurrent vs tumour singleton	U_ce site mean	0.5406	0.4613	0.6182	73	181
+snv	tumour recurrent vs tumour singleton	g_U_am site mean	0.4679	0.3834	0.5423	73	181
+snv	tumour recurrent vs tumour singleton	-abundance_2021	0.3860	0.2917	0.4907	48	134
+snv	tumour recurrent vs tumour singleton	-activity	0.6055	0.5318	0.6816	68	158
+snv	tumour recurrent vs tumour singleton	AlphaMissense (cBioPortal only)	0.6797	0.6083	0.7437	73	181
+snv	tumour recurrent vs tumour singleton	predictor_fraction_deleterious	0.5764	0.5067	0.6417	73	181
+snv	ClinVar P/LP vs gnomAD (not P/LP)	U_am	0.7039	0.6518	0.7594	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	E2	0.5388	0.4783	0.5949	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	U_ce	0.7509	0.7011	0.7987	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	g_U_am	0.6393	0.5926	0.6909	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	U_am site mean	0.5483	0.4866	0.6096	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	E2 site mean	0.4342	0.3772	0.4917	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	U_ce site mean	0.7206	0.6665	0.7773	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	g_U_am site mean	0.5161	0.4517	0.5804	247	152
+snv	ClinVar P/LP vs gnomAD (not P/LP)	-abundance_2021	0.7682	0.7155	0.8214	180	114
+snv	ClinVar P/LP vs gnomAD (not P/LP)	-activity	0.8971	0.8629	0.9273	232	132
+snv	ClinVar P/LP vs gnomAD (not P/LP)	AlphaMissense (cBioPortal only)	0.7671	0.5909	0.9199	105	12
+snv	ClinVar P/LP vs gnomAD (not P/LP)	predictor_fraction_deleterious	0.8466	0.8035	0.8844	247	152
+snv	ClinVar P/LP vs ClinVar VUS	U_am	0.6803	0.6401	0.7192	247	624
+snv	ClinVar P/LP vs ClinVar VUS	E2	0.5394	0.5031	0.5823	247	624
+snv	ClinVar P/LP vs ClinVar VUS	U_ce	0.7045	0.6636	0.7428	247	624
+snv	ClinVar P/LP vs ClinVar VUS	g_U_am	0.6339	0.6006	0.6700	247	624
+snv	ClinVar P/LP vs ClinVar VUS	U_am site mean	0.5537	0.5148	0.5929	247	624
+snv	ClinVar P/LP vs ClinVar VUS	E2 site mean	0.4562	0.4178	0.5016	247	624
+snv	ClinVar P/LP vs ClinVar VUS	U_ce site mean	0.6591	0.6204	0.7002	247	624
+snv	ClinVar P/LP vs ClinVar VUS	g_U_am site mean	0.5220	0.4823	0.5625	247	624
+snv	ClinVar P/LP vs ClinVar VUS	-abundance_2021	0.6776	0.6274	0.7259	180	446
+snv	ClinVar P/LP vs ClinVar VUS	-activity	0.8608	0.8315	0.8893	232	541
+snv	ClinVar P/LP vs ClinVar VUS	AlphaMissense (cBioPortal only)	0.7955	0.7166	0.8685	105	60
+snv	ClinVar P/LP vs ClinVar VUS	predictor_fraction_deleterious	0.7700	0.7397	0.7974	247	624
+snv	ClinVar PHTS vs autism/macrocephaly	U_am	0.5068	0.3558	0.6688	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	E2	0.5721	0.3814	0.7401	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	U_ce	0.5019	0.3674	0.6434	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	g_U_am	0.5402	0.4043	0.6685	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	U_am site mean	0.4948	0.2949	0.6964	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	E2 site mean	0.5539	0.3640	0.7523	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	U_ce site mean	0.5100	0.3304	0.6941	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	g_U_am site mean	0.4993	0.2968	0.6941	665	12
+snv	ClinVar PHTS vs autism/macrocephaly	-abundance_2021	0.4093	0.2197	0.6054	483	10
+snv	ClinVar PHTS vs autism/macrocephaly	-activity	0.5588	0.4685	0.6429	588	12
+snv	ClinVar PHTS vs autism/macrocephaly	predictor_fraction_deleterious	0.3734	0.2519	0.4949	665	12
+snv	consensus damaging vs consensus tolerated	U_am	0.6981	0.5905	0.7907	275	47
+snv	consensus damaging vs consensus tolerated	E2	0.4946	0.4073	0.5788	275	47
+snv	consensus damaging vs consensus tolerated	U_ce	0.7620	0.6813	0.8327	275	47
+snv	consensus damaging vs consensus tolerated	g_U_am	0.6166	0.5360	0.6935	275	47
+snv	consensus damaging vs consensus tolerated	U_am site mean	0.5386	0.4280	0.6495	275	47
+snv	consensus damaging vs consensus tolerated	E2 site mean	0.4219	0.3293	0.5107	275	47
+snv	consensus damaging vs consensus tolerated	U_ce site mean	0.7419	0.6514	0.8198	275	47
+snv	consensus damaging vs consensus tolerated	g_U_am site mean	0.5116	0.4068	0.6309	275	47
+snv	consensus damaging vs consensus tolerated	-abundance_2021	0.8012	0.7404	0.8579	198	38
+snv	consensus damaging vs consensus tolerated	-activity	0.9010	0.8542	0.9420	257	42
+snv	consensus damaging vs consensus tolerated	predictor_fraction_deleterious	0.9147	0.8562	0.9638	275	47
+snv	observed anywhere vs never observed	U_am	0.5164	0.4922	0.5426	1081	825
+snv	observed anywhere vs never observed	E2	0.4999	0.4748	0.5235	1081	825
+snv	observed anywhere vs never observed	U_ce	0.5618	0.5346	0.5898	1081	825
+snv	observed anywhere vs never observed	g_U_am	0.5234	0.5010	0.5448	1081	825
+snv	observed anywhere vs never observed	-abundance_2021	0.5345	0.5032	0.5657	779	543
+snv	observed anywhere vs never observed	-activity	0.6333	0.6041	0.6598	955	723
