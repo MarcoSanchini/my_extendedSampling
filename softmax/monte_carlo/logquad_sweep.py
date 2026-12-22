@@ -380,7 +380,7 @@ def main():
 	s = sub.add_parser("smoke"); s.add_argument("dir"); s.set_defaults(fn=cmd_smoke)
 	s = sub.add_parser("pilot"); s.add_argument("root"); s.set_defaults(fn=cmd_pilot)
 	s = sub.add_parser("figures"); s.add_argument("root")
-	s.add_argument("--out", default="../docs/figures/logrev_chains.png")
+	s.add_argument("--out", default="../docs/figures/logrev/logrev_chains.png")
 	s.add_argument("--min-eq", type=int, default=1000)
 	s.add_argument("--k-tau", type=float, default=20.0)
 	s.set_defaults(fn=cmd_figures)
