@@ -1,0 +1,11 @@
+nohup: ignoring input
+== host
+astaroth
+Mon 21 Dec 09:33:22 CET 2026
+== map logrev, grid 0.0012, r_0 0 A, 800000 moves
+0.0012 2.303
+
+===== PART A: production at T_f = 0.0012, 800000 moves x 2 starts  09:33
+      r-floor: none
+  launch T_f=0.0012 (T_equiv 2.303) start=reference -> pten1d5r_study/logrev/T0.0012/ref (--resume seed 100, at 150000 of 800000) 09:33
+  launch T_f=0.0012 (T_equiv 2.303) start=start_homolog.txt -> pten1d5r_study/logrev/T0.0012/hom (--resume seed 300, at 150000 of 800000) 09:33
