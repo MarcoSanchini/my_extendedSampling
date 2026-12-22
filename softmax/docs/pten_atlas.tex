@@ -226,7 +226,7 @@ that said wherever they appear.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\fig{pten_atlas_overview_occurrences.png}}
+\includegraphics[width=\textwidth]{\fig{uam/pten_atlas_overview_occurrences.png}}
 \caption{Occurrences per site, every source on one axis. Bands behind the
 profile mark the phosphatase domain (blue, UniProt 14--185) and the C2 domain
 (beige, 186--351). The top two rows are the sampler's accepted moves; the next
@@ -240,7 +240,7 @@ domain while gnomAD alleles sit mostly in C2.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\fig{pten_atlas_overview_entropy.png}}
+\includegraphics[width=\textwidth]{\fig{uam/pten_atlas_overview_entropy.png}}
 \caption{Substitution entropy per site, the same sources, with UniRef90 and
 UniRef100 shown separately for the ortholog and family tiers. Note the
 vertical scales: the alignments and the sampler reach 2.5 nats, the variant
@@ -250,7 +250,7 @@ databases cannot exceed $\log n$ at a site with $n$ variants and so sit near
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\fig{pten_atlas_overview_entropy_ksites.png}}
+\includegraphics[width=\textwidth]{\fig{uam/pten_atlas_overview_entropy_ksites.png}}
 \caption{The same stack with the 44 sampler K-sites of the Zambon 2024 rule
 (zero entropy at every temperature below the transition,
 section 5.6 of \file{pten\_variants.tex}) shaded in blue in every
@@ -292,7 +292,7 @@ correlation table and the contrast figures use.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\fig{pten_atlas_entropy_sampled_ladder.png}}
+\includegraphics[width=\textwidth]{\fig{uam/pten_atlas_entropy_sampled_ladder.png}}
 \caption{Per-site sampled entropy at every temperature of the ladder, on a
 common vertical scale. The cold chains are frozen almost everywhere -- at
 $T=1$, 222 of 324 sites never move -- and the profile fills in from the
@@ -521,7 +521,7 @@ database except the alignments, where it is 170--323.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\fig{pten_atlas_hamming_to_reference.png}}
+\includegraphics[width=\textwidth]{\fig{uam/pten_atlas_hamming_to_reference.png}}
 \caption{Distance from the PTEN reference, database by database, grouped as
 alignments, variant databases, the random control and the sampler by
 temperature. A single-missense database is a spike at 1 by construction and is
@@ -543,7 +543,7 @@ the ladder as it grows.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\fig{pten_atlas_hamming_pairwise.png}}
+\includegraphics[width=\textwidth]{\fig{uam/pten_atlas_hamming_pairwise.png}}
 \caption{Pairwise distance inside each database: how far apart two of its
 members typically are. Above 1200 sequences a seeded random subsample of
 1200 is drawn, which the summary table marks. Red sampler labels as in the
