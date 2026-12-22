@@ -9,3 +9,85 @@ Mon 21 Dec 09:33:22 CET 2026
       r-floor: none
   launch T_f=0.0012 (T_equiv 2.303) start=reference -> pten1d5r_study/logrev/T0.0012/ref (--resume seed 100, at 150000 of 800000) 09:33
   launch T_f=0.0012 (T_equiv 2.303) start=start_homolog.txt -> pten1d5r_study/logrev/T0.0012/hom (--resume seed 300, at 150000 of 800000) 09:33
+pten1d5r_study/logrev/T0.0012/hom: 40138 kept of 800000 moves (5.02%)  145.9 MB -> 3.1 MB from data.dat
+pten1d5r_study/logrev/T0.0012/ref: 34166 kept of 800000 moves (4.27%)  145.7 MB -> 2.7 MB from data.dat
+pten1d5r_study/logrev/T0.0018/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0018/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0035/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0035/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0057/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0057/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.02/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.02/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.09/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.09/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.146/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.146/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.206/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.206/ref: data_acc.dat.gz is up to date
+
+===== verdict  13:40
+== pilot chains (U is the mapped energy, angstroms; 2nd = second half, last_q = last quarter)
+     T start  moves  T_equiv   acc  acc_2nd    U0  U_2nd  U_last_q  U_am_2nd  Hd0  Hd_2nd  Hd_last_q  s_move
+0.0012   hom 800000    2.303 0.050    0.044 2.716  0.638     0.644     261.0  175    67.6       68.4   0.126
+0.0018   hom 400000    3.455 0.129    0.130 2.716  1.058     1.052    1073.0  175   172.8      171.0   0.070
+0.0035   hom 150000    9.223 0.229    0.231 2.716  1.479     1.489    2106.0  175   230.5      231.3   0.152
+0.0057   hom 150000   16.093 0.302    0.303 2.716  1.799     1.773    2983.0  175   250.9      246.4   0.244
+0.0200   hom 150000   62.868 0.445    0.445 2.716  2.786     2.800    5960.0  175   276.1      274.5   0.151
+0.0900   hom 150000  306.938 0.584    0.584 2.716  5.845     5.914   16144.0  175   291.0      291.2   0.152
+0.1460   hom 150000  499.553 0.583    0.583 2.716  8.121     7.777   23925.0  175   295.8      295.2   0.153
+0.2060   hom 400000  699.967 0.562    0.560 2.716 10.318    10.235   31407.0  175   299.3      299.3   0.095
+0.0012   ref 800000    2.303 0.043    0.043 0.489  0.634     0.633     255.0    0    68.2       67.5   0.126
+0.0018   ref 400000    3.455 0.126    0.128 0.489  1.060     1.056    1075.0    0   174.1      173.5   0.070
+0.0035   ref 150000    9.223 0.232    0.235 0.489  1.482     1.483    2115.0    0   230.4      230.3   0.152
+0.0057   ref 150000   16.093 0.296    0.299 0.489  1.803     1.813    2994.0    0   251.6      252.2   0.245
+0.0200   ref 150000   62.868 0.445    0.448 0.489  2.805     2.804    6018.0    0   277.0      277.7   0.151
+0.0900   ref 150000  306.938 0.582    0.583 0.489  5.590     5.516   15273.0    0   291.3      290.7   0.152
+0.1460   ref 150000  499.553 0.574    0.567 0.489  8.294     9.006   24514.0    0   297.3      299.0   0.153
+0.2060   ref 400000  699.967 0.562    0.561 0.489 10.050    10.378   30496.0    0   298.5      299.2   0.095
+
+== the two starts at each T, last quarter: do they meet?
+pilot      T_f 0.0012   U hom   0.644 ref   0.633  |  Hd   68.4   67.5  |  U_am     261     255  |  acc 0.044 0.043
+pilot      T_f 0.0018   U hom   1.052 ref   1.056  |  Hd  171.0  173.5  |  U_am    1073    1075  |  acc 0.130 0.128
+pilot      T_f 0.0035   U hom   1.489 ref   1.483  |  Hd  231.3  230.3  |  U_am    2106    2115  |  acc 0.231 0.235
+pilot      T_f 0.0057   U hom   1.773 ref   1.813  |  Hd  246.4  252.2  |  U_am    2983    2994  |  acc 0.303 0.299
+pilot      T_f 0.02     U hom   2.800 ref   2.804  |  Hd  274.5  277.7  |  U_am    5960    6018  |  acc 0.445 0.448
+pilot      T_f 0.09     U hom   5.914 ref   5.516  |  Hd  291.2  290.7  |  U_am   16144   15273  |  acc 0.584 0.583
+pilot      T_f 0.146    U hom   7.777 ref   9.006  |  Hd  295.2  299.0  |  U_am   23925   24514  |  acc 0.583 0.567
+pilot      T_f 0.206    U hom  10.235 ref  10.378  |  Hd  299.3  299.2  |  U_am   31407   30496  |  acc 0.560 0.561
+
+Reading it: a hot point is 'where folding breaks' when <U> -- itself the predicted RMSD --
+passes ~8 A (the U_am ladder's T=500, TM 0.63) and heads for ~25 A (T=1000, TM 0.25).
+Inside the predicted bistable window (T_f 0.0017-0.0022) the two starts may stay apart.
+     T_f  T_am~ start   moves  plateau    past   tau_U  N_eff  Geweke    <U> A    s.e.  <U_am>   <Hd>    acc
+  0.0012    2.3   hom  800000   400000  400001   19980   20.0   +6.20    0.638   0.007     261   67.6  0.044  plateau not found (cut pinned at half the chain); U still drifting (Geweke z +6.2)
+  0.0018   3.45   hom  400000    18500  381501    8281   46.1   -0.27    1.051   0.006    1056  170.4  0.129  plateau ok
+  0.0035   9.22   hom  150000    17800  132201    2459   53.8   +1.04    1.475   0.006    2096  228.8  0.231  plateau ok
+  0.0057   16.1   hom  150000     3700  146301    2721   53.8   +2.65    1.798   0.009    2980  249.7  0.302  U still drifting (Geweke z +2.7)
+    0.02   62.9   hom  150000     1500  148501    1640   90.6   -0.13    2.786   0.015    5959  276.2  0.445  plateau ok
+    0.09    307   hom  150000     2200  147801    2046   72.2   +0.56    5.854   0.067   16173  290.8  0.583  plateau ok
+   0.146    500   hom  150000     1800  148201    3479   42.6   -0.58    8.141   0.131   23995  296.5  0.582  plateau ok
+   0.206    700   hom  400000     8100  391901    4848   80.8   -2.47   10.142   0.128   30812  298.9  0.561  U still drifting (Geweke z -2.5)
+  0.0012    2.3   ref  800000    62600  737401   19331   38.1   -1.12    0.634   0.005     255   67.9  0.043  plateau ok
+  0.0018   3.45   ref  400000    77200  322801    7488   43.1   -1.01    1.064   0.005    1086  174.3  0.129  plateau ok
+  0.0035   9.22   ref  150000    30000  120001    2560   46.9   +0.16    1.485   0.005    2123  230.0  0.233  plateau ok
+  0.0057   16.1   ref  150000     4300  145701    2446   59.6   -0.36    1.798   0.008    2979  250.3  0.297  plateau ok
+    0.02   62.9   ref  150000     2900  147101    2367   62.1   -1.35    2.786   0.018    5959  275.5  0.444  plateau ok
+    0.09    307   ref  150000     3000  147001    5092   28.9   -1.54    5.663   0.112   15523  291.1  0.581  plateau ok
+   0.146    500   ref  150000     2000  148001    5254   28.2   +0.51    8.399   0.204   24874  296.4  0.573  plateau ok
+   0.206    700   ref  400000    62700  337301    4094   82.4   +1.08   10.202   0.144   31010  299.2  0.564  plateau ok
+
+     T_f   z<U>   R-hat       n  N_eff  verdict
+  0.0012   -0.5   1.005  400001   20.0  PASS
+  0.0018   +1.9   1.060  322801   39.0  R-hat 1.060 >= 1.05
+  0.0035   +1.3   1.024  120001   46.9  PASS
+  0.0057   -0.0   1.000  145701   53.5  PASS
+    0.02   +0.0   1.000  147101   62.1  PASS
+    0.09   -1.5   1.027  147001   28.9  PASS
+   0.146   +1.1   1.017  148001   28.2  PASS
+   0.206   +0.3   1.000  337301   69.6  PASS
+
+Same rule as the U_am ladder: PASS needs |z| < 2 on <U>_ref - <U>_hom (tau-corrected s.e.)
+AND R-hat < 1.05. Below N_eff ~ 50 R-hat's third digit is noise; z is the sharper test.
+
+== done 13:41; 1688 min total
