@@ -384,7 +384,9 @@ def cmd_suite(a):
 			if c in sc.columns:
 				dec.append((c, lab))
 	n = len(panels) + len(dec)
-	ncol = 3
+	# Choose the grid so there are no empty cells where that is possible: with no score
+	# table there are exactly four panels, which is 2 x 2, not 2 x 3 with two blanks.
+	ncol = 3 if n % 3 == 0 else (2 if n % 2 == 0 and n <= 8 else 3)
 	nrow = int(math.ceil(n / ncol))
 	fig, ax = plt.subplots(nrow, ncol, figsize=(4.1 * ncol, 3.1 * nrow), squeeze=False)
 	axes = [ax[i // ncol][i % ncol] for i in range(nrow * ncol)]
@@ -413,9 +415,10 @@ def cmd_suite(a):
 		axx.set_xlabel("$T_f$  [A]", fontsize=9)
 		axx.tick_params(labelsize=8)
 	axes[0].legend(fontsize=8)
-	title = "Every quantity against temperature, both starts"
+	title = ("Every quantity against temperature, both starts; means over each chain's own "
+		"post-plateau window")
 	if sc is None:
-		title += "   (decoded panels need --scores; see the docstring)"
+		title += "\n(the five decoded panels need --scores; see the docstring)"
 	fig.suptitle(title, fontsize=11)
 	fig.tight_layout()
 	_save(fig, "logrev_vs_T")
