@@ -41,13 +41,16 @@ cd "$(dirname "$(readlink -f "$0")")"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 REF=pten_1d5r
-HOMOLOG=pten1d5r_study/alt_start/start_homolog.txt   # Drosophila rhopaloa, Hd 175
+HOMOLOG=${HOMOLOG:-pten1d5r_study/alt_start/start_homolog.txt}   # Drosophila rhopaloa, Hd 175
+# At a COLD target the Hd-175 start is the wrong second start -- it has to cross the whole
+# way in. start_near63.txt (Electrophorus, Hd 63) or start_near117.txt brackets a target of
+# Hd 20-50 from above at a fraction of the cost.
 MAPNAME=logrev
 SMOKE_T=${SMOKE_T:-0.003}
 PROD_T=${PROD_T:-"0.0018 0.0057 0.146 0.206"}
 PROD_MOVES=${PROD_MOVES:-150000}
 PROD_RFLOOR=${PROD_RFLOOR:-0}          # tolerance in angstroms; 0 = none, the default here
-PROD_DIR=pten1d5r_study/logrev
+PROD_DIR=${PROD_DIR:-pten1d5r_study/logrev}
 DO_0=${DO_0:-1}
 DO_A=${DO_A:-1}
 PAR=${PAR:-2}
