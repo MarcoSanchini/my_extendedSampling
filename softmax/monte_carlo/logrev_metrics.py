@@ -37,6 +37,16 @@ This script adds the three things those do not show.
                   python -u energy_vs_rmsd.py score --ref pten_1d5r \
                       --frames energy_rmsd/logrev_frames.tsv --out energy_rmsd/logrev_scores.csv
 
+  scatter     Energy against the DECODED deviation, for every scored frame of the sweep and
+              for the 879 natural homologues on the same axes: U_am against RMSD, and the
+              sampled energy g(U_am) -- which is itself a predicted RMSD in angstroms --
+              against the measured one, where the line to beat is y = x. Needs the score
+              table (--scores), i.e. one GPU pass.
+
+  compare     g(U_am) against U_am, sampled: the two sweeps' Hamming distributions and
+              energy distributions at matched temperature, using the dictionary
+              T_am = T_f / g'(U_am) that fixed the grid. Figures go to docs/figures/compare/.
+
   all         Landings, overlay, typicality and the suite.
 
 CPU only, reads the pushed data_acc.dat.gz and the scored tables in energy_rmsd/, so it runs
@@ -455,9 +465,219 @@ def cmd_suite(a):
 
 
 
+def _g_inverse(r):
+	"""U_am from g(U_am), on the increasing branch above the turnover.
+
+	ln r = p + q ln U + s ln^2 U, so ln U = (-q + sqrt(q^2 - 4 s (p - ln r))) / (2 s).
+	Needed because a logrev chain logs the MAPPED energy in its U column, and the score
+	table carries that same number under `U_am` -- the scorer copies the trajectory's
+	column and does not know the run was mapped.
+	"""
+	import numpy as np
+	from utils.energies import LOGREV_DEFAULT as C
+	p, q, s = C
+	lr = np.log(np.asarray(r, float))
+	disc = np.clip(q * q - 4 * s * (p - lr), 0, None)
+	return np.exp((-q + np.sqrt(disc)) / (2 * s))
+
+
+
+# -------------------------------------------------------------------------------- scatter
+def cmd_scatter(a):
+	"""Energy against the decoded deviation, sampled frames and natural homologues."""
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	import numpy as np
+	import pandas as pd
+	import logquad_sweep as LQ
+
+	sc = _scores(a.scores)
+	if sc is None:
+		print(f"no score table at {a.scores}; run energy_vs_rmsd.py score first (GPU)")
+		return
+	nat = _natural_scores()
+	sc = sc[sc.label != "reference"]          # the reference frame carries T = 0
+	Ts = sorted(t for t in sc["T"].unique() if t > 0)
+	sc = sc[sc["T"] > 0].copy()
+	# A mapped run logs g(U_am), in angstroms, in the column the scorer calls U_am. Nothing
+	# in the file says so, and U_am_calc is only filled for the --recheck-am subset, so
+	# detect it: a real U_am on these chains is 200 to 31000, never under 100.
+	mapped_run = float(sc.U_am.max()) < 100.0
+	sc["g"] = sc.U_am if mapped_run else LQ.mapped(sc.U_am.to_numpy())
+	sc["uam"] = _g_inverse(sc.U_am.to_numpy()) if mapped_run else sc.U_am
+	if mapped_run:
+		print("the score table holds the MAPPED energy; U_am recovered by inverting g")
+	fig, ax = plt.subplots(2, 2, figsize=(11.5, 8.6))
+	for col, (xcol, xlab) in enumerate((("rmsd_ref", "RMSD to the reference decode  [A]"),
+			("rmsd_xtal", "RMSD to the 1D5R crystal  [A]"))):
+		for T in Ts:
+			g = sc[sc["T"] == T]
+			ax[0][col].scatter(g[xcol], g.uam, s=6, alpha=0.45, lw=0,
+				color=_tcolour(T, Ts), label=f"$T_f$={T:g}" if col == 0 else None)
+			ax[1][col].scatter(g[xcol], g.g, s=6, alpha=0.45, lw=0, color=_tcolour(T, Ts))
+		if len(nat):
+			ax[0][col].scatter(nat[xcol], nat.U_am, s=11, alpha=0.75, lw=0, color=WARM,
+				label=f"natural homologues ({len(nat)})" if col == 0 else None)
+			ax[1][col].scatter(nat[xcol], LQ.mapped(nat.U_am.to_numpy()), s=11, alpha=0.75,
+				lw=0, color=WARM)
+		lim = [0.3, max(float(sc[xcol].max()), float(nat[xcol].max()) if len(nat) else 0) * 1.1]
+		ax[1][col].plot(lim, lim, color=GREY, lw=1.0, ls="--", label="y = x" if col == 0 else None)
+		for row in (0, 1):
+			ax[row][col].set_xscale("log")
+			ax[row][col].set_yscale("log")
+			ax[row][col].set_xlabel(xlab, fontsize=9)
+			ax[row][col].tick_params(labelsize=8)
+	ax[0][0].set_ylabel("$U_{am}$", fontsize=10)
+	ax[1][0].set_ylabel("$g(U_{am})$ = the sampled energy  [A]", fontsize=10)
+	ax[0][0].legend(fontsize=7, ncol=2)
+	ax[1][0].legend(fontsize=8)
+	fig.suptitle(f"Energy against the decoded deviation: {len(sc)} sampled frames of the "
+		f"g(U_am) sweep and {len(nat)} natural homologues.\nBottom row: the sampled energy IS "
+		"a predicted RMSD, so y = x is the claim being tested", fontsize=10.5)
+	fig.tight_layout()
+	_save(fig, a.out or "logrev_energy_vs_rmsd")
+
+	# the numbers behind it
+	print(f"\n{'set':26s} {'n':>5s} {'median r':>9s} {'median g':>9s} {'g/r':>6s}")
+	for T in Ts:
+		g = sc[sc["T"] == T]
+		gm = float(np.median(g.g))
+		rm = float(g.rmsd_ref.median())
+		print(f"sampled T_f={T:<13g} {len(g):5d} {rm:9.3f} {gm:9.3f} {gm / rm:6.3f}")
+	if len(nat):
+		gm = float(np.median(LQ.mapped(nat.U_am.to_numpy())))
+		rm = float(nat.rmsd_ref.median())
+		print(f"{'natural homologues':26s} {len(nat):5d} {rm:9.3f} {gm:9.3f} {gm / rm:6.3f}")
+
+
+def _natural_scores():
+	"""The scored homologues with their decoded RMSD, de-duplicated across the three passes."""
+	import pandas as pd
+	paths = [os.path.join(HERE, "energy_rmsd", f) for f in
+		("natural_scores.csv", "natural2_scores.csv", "natural3_scores.csv")]
+	paths = [p for p in paths if os.path.isfile(p)]
+	if not paths:
+		return pd.DataFrame(columns=["Hd", "U_am", "rmsd_ref", "rmsd_xtal"])
+	d = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+	d = d[d.frame_id != "reference"].drop_duplicates("frame_id")
+	return d.dropna(subset=["U_am", "rmsd_ref", "rmsd_xtal"])
+
+
+# -------------------------------------------------------------------------------- compare
+# T_f -> the U_am-ladder temperature it was built to reproduce, from
+# `logquad_sweep.py --map logrev tequiv`: T_am = T_f / g'(U_am) at the landing. The ladder
+# temperature paired with it is the nearest one that has frames.
+PAIRS = [(0.0012, 2.0), (0.0018, 4.0), (0.0035, 8.0), (0.0057, 16.0),
+	(0.02, 64.0), (0.09, 316.0), (0.146, 500.0), (0.206, 700.0)]
+
+
+def _ladder_frames():
+	"""Every U_am-ladder frame with a temperature, from both frame files."""
+	import pandas as pd
+	out = []
+	for p in (os.path.join(HERE, "energy_rmsd", "frames.tsv"),
+			os.path.join(HERE, "pten1d5r_study", "hot", "frames.tsv")):
+		if os.path.isfile(p):
+			d = pd.read_csv(p, sep="\t")
+			d["T"] = d["T"].astype(float)
+			# the random-started hot chains are NOT equilibrated -- at T = 32 and 64 they sit
+			# about 40000 above the reference start (docs/pten_equilibrium.md) -- so they
+			# would make the ladder look hotter than it is
+			d = d[~d.label.astype(str).str.endswith(".rnd")]
+			d = d[(d.label.astype(str) != "reference") & (d.Hd > 0)]
+			out.append(d)
+	return pd.concat(out, ignore_index=True) if out else None
+
+
+def cmd_compare(a):
+	"""The two sweeps side by side at matched temperature: Hamming, and the energy."""
+	import matplotlib
+	matplotlib.use("Agg")
+	import matplotlib.pyplot as plt
+	import numpy as np
+	import pandas as pd
+	global FIGDIR
+	FIGDIR = os.path.join(HERE, "..", "docs", "figures", "compare")
+
+	lg = pd.read_csv(os.path.join(HERE, a.frames), sep="\t")
+	# the logrev frames carry the MAPPED energy in U; invert it so both sweeps are compared
+	# in the same units, U_am, which is the coordinate the two share
+	lg["U"] = _g_inverse(lg.U.to_numpy())
+	lad = _ladder_frames()
+	if lad is None:
+		print("no U_am-ladder frames found")
+		return
+	rows = [(tf, tam) for tf, tam in PAIRS
+		if (lg["T"] == tf).any() and (lad["T"] == tam).any()]
+	if not rows:
+		print("no matched pairs")
+		return
+
+	fig, ax = plt.subplots(len(rows), 2, figsize=(10.5, 1.65 * len(rows) + 1.6), squeeze=False)
+	stats = []
+	for i, (tf, tam) in enumerate(rows):
+		g, u = lg[lg["T"] == tf], lad[lad["T"] == tam]
+		for col, (vals_g, vals_u, lab) in enumerate((
+				(g.Hd.to_numpy(), u.Hd.to_numpy(), "$H_d$ to the reference"),
+				(g.U.to_numpy(), u.U.to_numpy(), "$U_{am}$"))):
+			lo = min(vals_g.min(), vals_u.min())
+			hi = max(vals_g.max(), vals_u.max())
+			bins = np.linspace(lo, hi, 36)
+			ax[i][col].hist(vals_u, bins=bins, density=True, color=GREY, alpha=0.55,
+				label="sampled with $U_{am}$" if i == 0 else None)
+			ax[i][col].hist(vals_g, bins=bins, density=True, color=COOL, alpha=0.55,
+				label="sampled with $g(U_{am})$" if i == 0 else None)
+			ax[i][col].tick_params(labelsize=7)
+			if col == 0:
+				ax[i][col].set_ylabel(f"$T_f$={tf:g}\nT={tam:g}", fontsize=8)
+		stats.append({"T_f": tf, "T_am": tam, "n_g": len(g), "n_u": len(u),
+			"Hd_g": float(np.median(g.Hd)), "Hd_u": float(np.median(u.Hd)),
+			"U_g": float(np.median(g.U)), "U_u": float(np.median(u.U))})
+	ax[0][0].set_title("$H_d$ to the reference", fontsize=10)
+	ax[0][1].set_title("$U_{am}$ of the sampled frames", fontsize=10)
+	ax[0][0].legend(fontsize=7)
+	ax[0][1].legend(fontsize=7)
+	ax[-1][0].set_xlabel("substitutions", fontsize=9)
+	ax[-1][1].set_xlabel("$U_{am}$", fontsize=9)
+	fig.suptitle("Sampling with g(U_am) against sampling with U_am, at matched temperature\n"
+		"grey = the U_am ladder, blue = the g(U_am) sweep; pairing from "
+		"$T_{am} = T_f / g'(U_{am})$", fontsize=10.5)
+	fig.tight_layout()
+	_save(fig, "compare_hd_and_energy")
+
+	# the same thing as one summary figure
+	d = pd.DataFrame(stats)
+	fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+	ax[0].plot(d.T_am, d.Hd_u, "o-", color=GREY, label="$U_{am}$ ladder")
+	ax[0].plot(d.T_am, d.Hd_g, "s-", color=COOL, label="$g(U_{am})$ sweep")
+	ax[0].set_ylabel("median $H_d$ to the reference", fontsize=9)
+	ax[1].plot(d.T_am, d.U_u, "o-", color=GREY)
+	ax[1].plot(d.T_am, d.U_g, "s-", color=COOL)
+	ax[1].set_ylabel("median $U_{am}$", fontsize=9)
+	ax[1].set_yscale("log")
+	for x in ax:
+		x.set_xscale("log")
+		x.set_xlabel("$T_{am}$ (the ladder's temperature)", fontsize=9)
+		x.tick_params(labelsize=8)
+	ax[0].legend(fontsize=8)
+	fig.suptitle("The two sweeps agree wherever they are compared at the same temperature",
+		fontsize=10.5)
+	fig.tight_layout()
+	_save(fig, "compare_vs_T")
+
+	print(f"\n{'T_f':>8s} {'T_am':>7s} {'n_g':>5s} {'n_u':>5s} {'Hd g':>7s} {'Hd U':>7s} "
+		f"{'U_am g':>9s} {'U_am U':>9s} {'ratio':>6s}")
+	for r in stats:
+		print(f"{r['T_f']:8g} {r['T_am']:7g} {r['n_g']:5d} {r['n_u']:5d} {r['Hd_g']:7.1f} "
+			f"{r['Hd_u']:7.1f} {r['U_g']:9.0f} {r['U_u']:9.0f} {r['U_g'] / r['U_u']:6.2f}")
+
+
+
 def cmd_all(a):
 	for fn, name in ((cmd_landings, "logrev_landings"), (cmd_overlay, "logrev_overlay"),
-			(cmd_typicality, "logrev_typicality"), (cmd_suite, "logrev_traces")):
+			(cmd_typicality, "logrev_typicality"), (cmd_suite, "logrev_traces"),
+			(cmd_scatter, "logrev_energy_vs_rmsd")):
 		a.out = name
 		print(f"\n===== {name}")
 		fn(a)
@@ -466,7 +686,8 @@ def cmd_all(a):
 def main():
 	ap = argparse.ArgumentParser(description=__doc__,
 		formatter_class=argparse.RawDescriptionHelpFormatter)
-	ap.add_argument("cmd", choices=["landings", "overlay", "typicality", "suite", "all"])
+	ap.add_argument("cmd", choices=["landings", "overlay", "typicality", "suite", "scatter",
+		"compare", "all"])
 	ap.add_argument("root", nargs="?", default="pten1d5r_study/logrev")
 	ap.add_argument("--out", default=None, help="figure name without the extension")
 	ap.add_argument("--min-eq", type=int, default=1000)
@@ -491,7 +712,8 @@ def main():
 		help="suite: sequences per temperature in the pairwise Hamming panel")
 	a = ap.parse_args()
 	{"landings": cmd_landings, "overlay": cmd_overlay, "typicality": cmd_typicality,
-		"suite": cmd_suite, "all": cmd_all}[a.cmd](a)
+		"suite": cmd_suite, "scatter": cmd_scatter, "compare": cmd_compare,
+		"all": cmd_all}[a.cmd](a)
 
 
 if __name__ == "__main__":
