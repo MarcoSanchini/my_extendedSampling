@@ -1,7 +1,7 @@
-# 2026-12-14 14:05:06  moves=400  resume=False
+# 2026-12-23 11:09:24  moves=400  resume=False
 T 0.003
 n_sites 1
-dt 2.95078
+dt 2.84935
 grad_mode one_pass
 seed 777
 start reference
@@ -12,9 +12,9 @@ lambda_structure_ce 0.0
 energy_map logrev
 map 0.1216 -0.4698 0.066 u_floor 35.131245128092075
 r_floor None
-dt_T_equiv 8.0
-wall_total_s 46.6
-gpu NVIDIA RTX 4500 Ada Generation
-peak_allocated_MB 4313
-peak_reserved_MB 4340
+dt_T_equiv 7.725
+wall_total_s 412.7
+gpu NVIDIA GeForce GTX 1070
+peak_allocated_MB 4769
+peak_reserved_MB 4804
 

@@ -3,7 +3,7 @@
 ## sampler
 moves               400
 T                   0.003
-dt                  2.95078
+dt                  2.84935
 M                   1.0
 T_sftm              0.1
 lambda_am           1.0
