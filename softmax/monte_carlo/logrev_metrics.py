@@ -568,7 +568,7 @@ def _natural_scores():
 # T_f -> the U_am-ladder temperature it was built to reproduce, from
 # `logquad_sweep.py --map logrev tequiv`: T_am = T_f / g'(U_am) at the landing. The ladder
 # temperature paired with it is the nearest one that has frames.
-PAIRS = [(0.0012, 2.0), (0.0018, 4.0), (0.0035, 8.0), (0.0057, 16.0),
+PAIRS = [(0.0012, 2.0), (0.0015, 3.0), (0.0018, 4.0), (0.0035, 8.0), (0.0057, 16.0),
 	(0.02, 64.0), (0.09, 316.0), (0.146, 500.0), (0.206, 700.0)]
 
 
