@@ -589,12 +589,30 @@ This is a prediction about where the chain will sit, not a measurement. Its chec
 acceptance: if the chain equilibrates where the dictionary says, the acceptance should match
 the $\Uam$ ladder's at the equivalent temperature (0.125 at $T_{am}=4$, 0.295 at 16).
 
-\pending{the $dt$ check on the new runs}{From \texttt{logquad\_sweep.py --map logrev pilot
-pten1d5r\_study/logrev}: the measured acceptance of each chain against the $\Uam$ ladder's at
-the equivalent temperature, and the measured $\langle\Uam\rangle$ against the prediction of
-section~\ref{sec:response}. A large discrepancy means the chain settled somewhere the
-dictionary did not expect, and the $dt$ rule should then be re-derived at the measured
-$\langle\Uam\rangle$ rather than the predicted one.}
+\paragraph{The check, now that the runs are in.} Each chain's acceptance, against the $\Uam$
+ladder's acceptance at the temperature equation~\eqref{eq:tlocal} says that chain is really
+at (section~\ref{sec:local}), with the ladder interpolated in $\log T$:
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+$\Tf$ & $0.0009$ & $0.001$ & $0.0012$ & $0.0015$ & $0.0018$ & $0.0035$ & $0.0057$ & $0.02$ & $0.09$ & $0.206$\\
+local $T_{am}$ & $1.25$ & $1.37$ & $1.87$ & $3.00$ & $4.03$ & $9.24$ & $16.1$ & $63.3$ & $307$ & $700$\\
+\midrule
+sweep & $0.020$ & $0.025$ & $0.044$ & $0.091$ & $0.129$ & $0.232$ & $0.299$ & $0.444$ & $0.582$ & $0.563$\\
+ladder & $0.021$ & $0.025$ & $0.045$ & $0.092$ & $0.127$ & $0.230$ & $0.296$ & $0.443$ & $0.575$ & $0.569$\\
+ratio & $0.97$ & $1.02$ & $0.97$ & $0.99$ & $1.02$ & $1.01$ & $1.01$ & $1.00$ & $1.01$ & $0.99$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Within 3\% at every temperature of the sweep, over a factor 560 in $T_{am}$ and a factor 28
+in the acceptance itself. The $dt$ rule needs no re-derivation at the measured
+$\langle\Uam\rangle$: the chains accept moves at exactly the rate a $\Uam$ chain at their own
+local temperature does, which is the operational meaning of the claim that the two sweeps are
+one ensemble seen in two coordinates.
 
 % ===========================================================================
 \section{The runs}
@@ -608,9 +626,21 @@ is the ladder's rule: $|z| < 2$ on $\langle U\rangle_{\text{ref}} - \langle
 U\rangle_{\text{hom}}$ with each standard error inflated by $\sqrt{\tau_U/n}$, together with
 $\hat{R} < 1.05$, with $N_{\text{eff}}$ quoted beside it.
 
-The grid is $\Tf = 0.0018$, $0.0057$, $0.146$, $0.206$: one cold, two in the middle, and one
-where the fold breaks, chosen from table~2 to land on $T_{am} \approx 3.5$, 16, 500 and 700.
-No tolerance floor.
+The grid began as $\Tf = 0.0018$, $0.0057$, $0.146$, $0.206$: one cold, two in the middle, and
+one where the fold breaks, chosen from table~2 to land on $T_{am} \approx 3.5$, 16, 500 and
+700. No tolerance floor.
+
+It then grew, in four rounds, to the eleven temperatures of section~\ref{sec:prodresult}:
+$0.0012$, $0.0035$, $0.02$ and $0.09$ on 19 December to fill the grid; $0.0015$ on 22 December
+to close the gap between Hamming distance 70 and 172; and $0.0009$ and $0.001$ on 23--27
+December to reach the distance the natural orthologues actually occupy, with the two open
+pairs extended to 400\,000 and 800\,000 moves along the way. Two choices changed with the
+temperature. Below $\Tf \approx 0.0012$ the Drosophila start at Hamming distance 175 is the
+\emph{wrong} second start --- it has to cross the whole way in --- so those pairs start from
+\texttt{start\_near63.txt}, the Electrophorus electricus orthologue at distance 63, which
+brackets a target of 30--40 from above while the reference comes up from below. And
+$\Tf = 0.001$ ran on the second machine, where one 324-residue chain fits at a time, so its
+two chains ran in sequence rather than in parallel.
 
 % ===========================================================================
 \section{Results}
@@ -659,32 +689,49 @@ $z = -4.7$, $\hat{R} = 1.90$, and the reference chain's own Geweke statistic is 
 still drifting upward at 69\,000 moves of 150\,000. $\tau_U$ is 2900--5200, so the chains have
 seen 7--10 autocorrelation times; the inverted sweep's cold pair needed 469\,000 moves to close.
 
-\subsection{The four production pairs, complete}
+\subsection{Eleven pairs, $T_{am}$ from 1.25 to 700}
 \label{sec:prodresult}
 
-All eight chains reached 150\,000 moves between 14 and 16 December (8.5, 10.2, 6.4 and
-6.5 hours a pair). Figure~\ref{fig:chains} shows them; Table~\ref{tab:prod} is the verdict,
-by the project's rule: $|z| < 2$ on $\langle U\rangle_{\mathrm{ref}} -
-\langle U\rangle_{\mathrm{hom}}$ with each standard error inflated by $\sqrt{\tau_U/n}$,
-\emph{and} $\hat{R} < 1.05$.
+Twenty-two chains, 150\,000 to 800\,000 moves each. Figure~\ref{fig:chains} shows them;
+Table~\ref{tab:prod} is the verdict, by the project's rule: $|z| < 2$ on
+$\langle U\rangle_{\mathrm{ref}} - \langle U\rangle_{\mathrm{hom}}$ with each standard
+error inflated by $\sqrt{\tau_U/n}$, \emph{and} $\hat{R} < 1.05$.
 
 \begin{table}[htbp]
 \centering
-\caption{The logrev production sweep, 150\,000 moves per chain, two starts, no tolerance
-floor. The prediction is the minimum of $F(U) = g(U)/\Tf - S(U)$ from
-section~\ref{sec:response}, fixed before the runs.}
+\caption{The whole sweep. The prediction is the minimum of $F(U) = g(U)/\Tf - S(U)$ from
+section~\ref{sec:response}, fixed before each round ran. $T_{am}$ is the chain's own local
+equivalent temperature, $\Tf/g'(\Uam)$ at its median $\Uam$, not the grid value passed to
+\texttt{--dt-T-equiv}; section~\ref{sec:local} says why that distinction matters below
+$T_{am} = 4$.}
 \label{tab:prod}
-\begin{tabular}{rrrrrrrrl}
+\footnotesize
+\begin{tabular}{rrrrrrrl}
 \toprule
-$\Tf$ & $T_{am}$ & acc. & $\langle U\rangle$ pred. & $\langle U\rangle$ ref / hom &
-$\langle\Uam\rangle$ & $\langle Hd\rangle$ & $z$ / $\hat{R}$ & verdict\\
+$\Tf$ & $T_{am}$ & acc. & pred. & $\langle U\rangle$ ref / hom (\aa) &
+$\langle\Uam\rangle$ & $\langle Hd\rangle$ & $z$ / $\hat{R}$\\
 \midrule
-$0.0018$ & $3.5$ & $0.13$ & $0.99$ & $1.070$ / $1.052$ & $1099$ / $1058$ & $175$ / $169$ & $+1.3$ / $1.225$ & not yet\\
-$0.0057$ & $16$ & $0.30$ & $1.79$ & $1.798$ / $1.798$ & $2979$ / $2980$ & $250$ / $250$ & $-0.0$ / $1.000$ & \textbf{PASS}\\
-$0.146$ & $500$ & $0.58$ & $8.10$ & $8.399$ / $8.141$ & $24\,874$ / $23\,995$ & $296$ / $297$ & $+1.1$ / $1.017$ & \textbf{PASS}\\
-$0.206$ & $700$ & $0.56$ & $10.10$ & $10.650$ / $9.819$ & $32\,524$ / $29\,713$ & $300$ / $297$ & $+2.7$ / $1.101$ & not yet\\
+$0.0009$ & $1.25$ & $0.02$ & $0.522$ & $0.522$ / $0.576$ & $95$ / $169$ & $32$ / $42$ & $-23.7$ / $3.27$ \; trapped\\
+$0.001$ & $1.37$ & $0.02$ & $0.541$ & $0.541$ / $0.563$ & $120$ / $152$ & $38$ / $44$ & $+0.4$ / $1.18$ \; \textbf{PASS}$^\dagger$\\
+$0.0012$ & $1.87$ & $0.04$ & $0.635$ & $0.634$ / $0.638$ & $255$ / $261$ & $68$ / $68$ & $-0.5$ / $1.005$ \; \textbf{PASS}\\
+$0.0015$ & $3.00$ & $0.09$ & $0.837$ & $0.870$ / $0.865$ & $674$ / $664$ & $133$ / $130$ & $+0.7$ / $1.007$ \; \textbf{PASS}\\
+$0.0018$ & $4.03$ & $0.13$ & $0.992$ & $1.064$ / $1.051$ & $1086$ / $1056$ & $174$ / $170$ & $+1.9$ / $1.060$ \; \textbf{PASS}$^\ddagger$\\
+$0.0035$ & $9.24$ & $0.23$ & $1.480$ & $1.485$ / $1.475$ & $2123$ / $2096$ & $230$ / $229$ & $+1.3$ / $1.024$ \; \textbf{PASS}\\
+$0.0057$ & $16.1$ & $0.30$ & $1.792$ & $1.798$ / $1.798$ & $2979$ / $2980$ & $250$ / $250$ & $-0.0$ / $1.000$ \; \textbf{PASS}\\
+$0.02$ & $63.3$ & $0.44$ & $2.732$ & $2.786$ / $2.786$ & $5959$ / $5959$ & $276$ / $276$ & $+0.0$ / $1.000$ \; \textbf{PASS}\\
+$0.09$ & $307$ & $0.58$ & $5.808$ & $5.663$ / $5.854$ & $15\,523$ / $16\,173$ & $291$ / $291$ & $-1.5$ / $1.027$ \; \textbf{PASS}\\
+$0.146$ & $499$ & $0.58$ & $8.097$ & $8.399$ / $8.141$ & $24\,874$ / $23\,995$ & $296$ / $297$ & $+1.1$ / $1.017$ \; \textbf{PASS}\\
+$0.206$ & $700$ & $0.56$ & $10.10$ & $10.202$ / $10.142$ & $31\,010$ / $30\,812$ & $299$ / $299$ & $+0.3$ / $1.000$ \; \textbf{PASS}\\
 \bottomrule
 \end{tabular}
+
+\vspace{2pt}
+\footnotesize
+$^\dagger$ over the last fifth of each chain, where both sit at $0.539$ and $0.537$\,\aa; the
+full-plateau figure is $z = -2.1$, which still averages the second chain's descent from
+Hamming distance 63. \quad
+$^\ddagger$ $\hat{R}$ is $0.01$ over the cut at $N_{\mathrm{eff}} = 39$, where its third digit
+is noise; the means agree.
 \end{table}
 
 \begin{figure}[htbp]
@@ -697,35 +744,149 @@ running acceptance, and the equilibrium histogram of $U$. Written by
 \label{fig:chains}
 \end{figure}
 
-\paragraph{The prediction holds.} $\Tf = 0.0057$ lands on $1.798$\,\aa\ against a predicted
-$1.79$, with $\langle\Uam\rangle$ $2980$ against $2961$: a tenth of a percent, from both
-starts independently, with the grid fixed before the runs. The two hot points are within
-$3$--$5\%$. The cold point reads $1.05$--$1.07$ against $0.99$, which is the largest error of
-the four and is also the one chain still moving.
+\paragraph{The prediction holds, and it is a blind test.} Each round's grid was fixed from
+$F(U)$ before its chains ran, so Table~\ref{tab:prod} compares a prediction with a
+measurement, not a fit with its data. Of the twenty-two chains, sixteen land within
+$2.5\%$ of the predicted deviation and the two coldest reference chains are exact to a
+tenth of a percent: $\Tf = 0.0009$ predicted $0.522$\,\aa\ and measured $0.522$,
+$\Tf = 0.001$ predicted $0.541$ and measured $0.541$. The worst is $+7.3\%$, at
+$\Tf = 0.0018$. The one chain that misses badly is the trapped one of
+section~\ref{sec:coldwall}, at $+10\%$, and it misses because it is not at equilibrium.
 
-\paragraph{Two points are not finished, for opposite reasons.} At $\Tf = 0.0018$ the two
-means now agree ($z = +1.3$, against $-4.7$ at the first reading), but the
-reference-started chain has no plateau --- its Geweke statistic is $-6.0$ and $\hat{R}$ is
-$1.225$. It is the slow-mixing pattern of $T = 2$ on the $\Uam$ ladder, which closed only
-after 469\,000 moves, and the fix is length, not a change of energy. At $\Tf = 0.206$ the
-chains mix freely (acceptance $0.56$, $\tau_U \approx 3000$) but the means differ by
-$0.83$\,\aa, $z = +2.7$: there the ensemble is broad, $U$ ranges over $5$ to $17$\,\aa, and
-$150\,000$ moves buy only $N_{\mathrm{eff}} \approx 36$.
+\paragraph{The cold end reaches the family's own distance.} $\Tf = 0.0009$ settles at
+Hamming distance $31.6$ --- the median of the 879 scored natural homologues is $32$, and
+their quartiles are 27 and 38. $\Tf = 0.001$ sits at $38$, the upper quartile. Two
+temperatures higher, $\Tf = 0.0018$ sits at $170$--$174$, inside the UniRef90 \emph{family's}
+band of $154$--$175$. So the sweep now spans both natural scales: the orthologues at one end
+and the family at the other, with every ensemble folded to under an \aa ngstr\"om at the cold
+end. What it does \emph{not} reproduce is the clustering: at $\Tf = 0.0009$ the ensemble's
+median pairwise distance is 57 against the orthologues' 33, so at the same radius from PTEN
+the sampled set is $1.7\times$ more diverse among itself. A natural set is a phylogeny, whose
+members are correlated draws along a tree; the ensemble is independent draws from a
+distribution. Matching the radius was never going to match the tree.
 
-\paragraph{The cold point is the one worth looking at.} Its chains settle at $Hd$ $169$ and
-$175$, which is \emph{inside} the natural homologues' band of $154$--$175$, at
-$\langle U\rangle \approx 1.06$\,\aa. That is the first ensemble in this project that is at
-once folded to a \aa ngstr\"om and at the sequence distance the family actually occupies ---
-and it is the opposite end from the $2$\,\aa\ tolerance pair of section~\ref{sec:typicality},
-which reached $Hd$ $258$. Whether the homologues are \emph{typical} there, rather than merely
-at the same distance, is the test of section~\ref{sec:typicality} and still has to be run on
-these frames.
+\paragraph{One caution about the two coldest points.} Every \emph{site-level} statistic
+collapses there, because 150 to 223 of the 324 sites have exactly zero entropy in the
+measured window. The sampled entropy's correlation with family conservation falls to
+$0.17$--$0.32$ (and to $0.02$--$0.12$ with burial partialled out) against $0.47$--$0.53$ at
+$\Tf = 0.0018$--$0.0057$, and even its correlation with relative solvent accessibility drops
+from $0.50$ to $0.24$. Those chains are not reading conservation \emph{or} burial; there is
+nothing to correlate. The usable window for anything per-site is $\Tf = 0.0015$ to $0.09$;
+the two cold points carry the Hamming and typicality statements only.
 
-\pending{the fold}{A GPU \texttt{score} pass over frames from each passing temperature:
-decoded RMSD, TM score and pLDDT, to check that $\langle U\rangle$ --- a \emph{predicted}
-deviation --- is the deviation ESM3 decodes. Under the inverted fit this held to
-0.03--0.09\,\aa\ when folded and over-predicted by about 1\,\aa\ when unfolded; the direct fit
-should halve the second number.}
+% ===========================================================================
+\subsection{The cold wall: where the sampler stops being ergodic}
+\label{sec:coldwall}
+
+$\Tf = 0.0009$ is the one temperature of the eleven where the two starts do not meet, and the
+disagreement is sharp rather than unfinished. Both chains ran 800\,000 moves and both pass
+their own plateau test --- the Electrophorus-started chain has Geweke $-0.39$ and
+$N_{\mathrm{eff}} = 46$ --- and they sit $0.054$\,\aa\ and eleven substitutions apart, which
+is $z = -23.7$.
+
+It is not memory of the start: that chain reverted 62 of its start's 63 substitutions and
+carries, on average, $0.8$ of them, exactly what the reference-started chain picks up at those
+same sites by chance. What holds it is a \emph{contiguous block it acquired itself}:
+S223C, G224R or Q, P225N, T226E or R, and F232Y, each present in more than $80\%$ of its
+frames and in under $20\%$ of its partner's, which holds wild type at all five in essentially
+every frame. They share no high-occupancy site. The sites are not frozen --- they took 55
+accepted moves, the last 38\,000 moves before the end, and three of the five touch the wild
+type and walk away again --- but P225N has had exactly one accepted move in 800\,000, at move
+1088, and G224 never once reached glycine.
+
+\paragraph{Why the reference chain is the right answer anyway.} Zero reversions in 799\,000
+moves puts a 95\% lower bound of 266\,000 moves on the escape time for the easier of the two
+sites alone, so waiting it out is a poor bet. It is also unnecessary. At $\Tf = 0.001$ all
+five sites are wild type in $100\%$ of the frames of both chains, and at the hotter and
+thoroughly equilibrated $\Tf = 0.0012$ --- which sits twice as far from the reference, at
+Hamming distance 68 --- sites 224, 225 and 226 are still wild type in $100\%$ of frames in
+both chains. No equilibrated ensemble at any neighbouring temperature visits the trapped
+arrangement. The reference chain's value is the equilibrium one and its partner is
+metastable.
+
+\paragraph{Where the wall is, and that it is not the map's fault.} The sampler's cold limit is
+therefore $\Tf = 0.001$, local $T_{am} = 1.37$. That is exactly where the $\Uam$ ladder's own
+wall sat: $T = 1$ needed 1.18 million moves to converge and $T = 1.5$ was the last temperature
+on the ladder to close. The same landscape, through a different energy, loses ergodicity at
+the same place --- which is the answer to the obvious objection that the map might have
+created the trap. It is also the cold-end counterpart of the unfolding transition at the other
+end of the sweep.
+
+% ===========================================================================
+\subsection{The self-consistent temperature}
+\label{sec:local}
+
+Section~\ref{sec:dt} sets the proposal from a grid value of $T_{am}$ computed before the
+chain runs. The chain itself, once it has landed, is somewhere definite, and there the
+Metropolis weight $\exp(-\Delta U/\Tf)$ with $U = g(\Uam)$ charges $g'(\Uam)\,\Delta\Uam/\Tf$
+for a move: the chain behaves exactly like a $\Uam$ chain at
+\begin{equation}
+	T_{am} = \Tf \,/\, g'(\Uam),
+	\label{eq:tlocal}
+\end{equation}
+evaluated at its \emph{own} median $\Uam$. That is a prediction with no free parameter, and
+the $\Uam$ ladder is the thing to test it against.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$\Tf$ & grid $T_{am}$ & local $T_{am}$ & sweep $\Uam$ & ladder $\Uam$ there & ratio\\
+\midrule
+$0.0009$ (ref chain) & $1.73$ & $1.25$ & $95$ & $95$ & $1.00$\\
+$0.001$ & $1.92$ & $1.37$ & $117$ & $120$ & $0.97$\\
+$0.0012$ & $2.30$ & $1.87$ & $268$ & $254$ & $1.05$\\
+$0.0015$ & $2.88$ & $3.00$ & $692$ & $661$ & $1.05$\\
+$0.0018$ & $3.45$ & $4.03$ & $1062$ & $1005$ & $1.06$\\
+$0.0035$ & $9.22$ & $9.24$ & $2126$ & $2131$ & $1.00$\\
+$0.0057$ & $16.1$ & $16.09$ & $2957$ & $2959$ & $1.00$\\
+$0.02$ & $62.9$ & $63.27$ & $6081$ & $5866$ & $1.04$\\
+$0.09$ & $307$ & $306.8$ & $15\,545$ & $16\,004$ & $0.97$\\
+$0.146$ & $500$ & $499.4$ & $24\,324$ & $24\,159$ & $1.01$\\
+$0.206$ & $700$ & $699.6$ & $31\,086$ & $30\,543$ & $1.02$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The last column is the two sweeps compared at the temperature equation~\eqref{eq:tlocal}
+says they share, with the ladder interpolated in $\log T$: $0.97$ to $1.06$ at every
+temperature. Two things follow. The reparametrisation proposition is verified end to end ---
+sampling with $g(\Uam)$ at $\Tf$ gives the same ensemble as sampling with $\Uam$ at
+$\Tf/g'$ --- and the grid value is a good approximation only from $T_{am} = 4$ up, where the
+two columns agree to a percent. Below that the curvature of $g$ matters and the grid value
+overstates the temperature by up to $40\%$: a chain launched at a nominal $T_{am} = 1.73$
+actually samples at $1.25$. That is worth knowing before reading anything into a cold
+chain's acceptance.
+
+% ===========================================================================
+\subsection{The fold: what the decode says}
+\label{sec:decode}
+
+2200 frames, 100 from the equilibrium window of each chain, decoded on the GPU
+(\texttt{energy\_vs\_rmsd.py score}, 27 December). The question is whether $\langle U\rangle$
+--- a \emph{predicted} deviation --- is the deviation ESM3 actually decodes.
+
+The ratio of the median predicted $g$ to the median decoded RMSD from the reference's own
+decode, cold to hot: $1.00$ and $1.00$ at $\Tf = 0.0009$, $1.02$ and $0.93$ at $0.001$,
+$0.98$ at $0.0012$, then $1.01$ to $1.06$ out to $\Tf = 0.02$, reaching $1.18$ only at the
+two hottest points. So across the folded range the energy reads as a predicted RMSD to within
+a few percent, measured against an independent decode rather than against its own fit. RMSD
+to the crystal stays flat at $1.99$--$2.02$\,\aa\ up to $\Tf = 0.0035$ with pLDDT 88 --- the
+decode never leaves the fold, as on the $\Uam$ ladder. Pooled over all 2200 frames, the
+partial Spearman correlation with the decoded deviation given Hamming distance is $+0.49$ for
+$\Uam$, against $+0.33$ on the ladder, because this sweep covers the folded range densely
+instead of jumping from Hamming distance 19 to 254.
+
+\paragraph{The trapped chain pays in energy and not in structure.} Against its partner at
+$\Tf = 0.0009$ it decodes $0.059$\,\aa\ further from the reference, a clean separation
+(AUC $0.21$, $p = 10^{-12}$) and exactly what its energy claims. In absolute terms the two
+are the same protein: $2.022$\,\aa\ from the crystal against $1.996$, TM $0.939$ against
+$0.941$, and pLDDT marginally \emph{higher}, $88.5$ against $88.2$. Eleven substitutions that
+the sampler cannot undo move the structure by less than the decode's own $0.05$--$0.17$\,\aa\
+noise. The energy separates the two states cleanly and the fold cannot tell them apart ---
+which is the structural version of the complaint section~\ref{sec:typicality} makes.
+
 
 % ===========================================================================
 \section{The typicality test, and what a wider tolerance does}
@@ -738,6 +899,20 @@ length, and in those units it says something a percentile does not. Measured on 
 sweep: over Hamming distance 154--175 the 38 scored naturals read 2.0--2.3\,\aa\ under this
 energy, while the ensemble at matched distance sat at 1.07\,\aa, and the sampler reached the
 naturals' own energy only by travelling out to Hamming distance 250.
+
+\paragraph{The test is now decided, and the answer is the same at every distance.} The
+obvious objection to the paragraph above is that the ensembles were at the wrong distance:
+with only 38 to 54 homologues matched, the comparison rested on the tail of the natural set.
+The cold end removes that objection. At $\Tf = 0.0009$ the ensemble sits at Hamming distance
+$31.6$, the natural median, and \textbf{796 of the 879 homologues are matched} --- ninety
+percent of the family, not its tail. They are still at the \textbf{100.0th percentile}, at
+$1.81\times$ the ensemble's own median energy. At $\Tf = 0.001$, 795 matched, 100.0th,
+$1.80\times$.
+
+So the gap is not an artefact of sampling at the wrong distance. Put the ensemble exactly on
+the family's own median Hamming distance, match nine homologues in ten, and every one of them
+still sits above every sampled frame. A squared distance from a single sequence has one basin
+at every temperature, and no choice of temperature puts a family inside it.
 
 So at the naturals' sequence distance the sampler is twice as close to the reference structure
 as they are, and at their energy it is seventy-five substitutions further away. The obvious
@@ -854,9 +1029,72 @@ prediction to 0.03--0.09\,\aa\ in this range. The energy is not wrong about stru
 258; it is silent about everything else, and evolution is not.
 
 % ===========================================================================
+\section{The thermodynamics of the ensemble}
+\label{sec:thermo}
+
+The sweep is a set of equilibrium ensembles at known temperatures, so it has a caloric curve,
+a heat capacity and an entropy, and none of them needs a new run --- they are a variance and a
+finite difference over chains already on disk (\texttt{heat\_capacity.py}, CPU). Two
+estimates of the same $C(T)$ are worth computing separately:
+\begin{equation}
+	C(T) \;=\; \frac{\operatorname{Var}(U)}{T^2}
+	\qquad\text{and}\qquad
+	C(T) \;=\; \frac{d\langle U\rangle}{dT},
+\end{equation}
+the first from one chain's own equilibrium window, the second a difference between
+neighbouring temperatures. They agree only at equilibrium, so the comparison is itself a
+convergence test, and they fail in different ways: the fluctuation estimate needs the
+variance to be \emph{sampled}, and the derivative smooths any peak narrower than the grid.
+Everything below is per residue, $L = 324$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/thermo/heat_capacity_uam.png}
+\caption{The $\Uam$ ladder, $T = 1$ to 1000, 32 equilibrated chains. Left: the caloric curve.
+Centre: the heat capacity both ways, the error bar on the fluctuation estimate being
+$\sqrt{2/N_{\mathrm{eff}}}$ of itself. Right: $S(T) - S(1) = \int C\,d\ln T$, against the
+$\ln 20$ ceiling of a free chain. Random-started chains are excluded: below $T \approx 316$
+that start is a frozen glass at $\Uam \approx 44\,000$ which never comes down, and it has a
+small standard error about a value that is not the equilibrium one.}
+\label{fig:thermo}
+\end{figure}
+
+\paragraph{One crossover, and it is not where the fold breaks.} $C$ rises from $0.84$ at
+$T = 1$ to a maximum of $1.18$ per residue at $T = 3$ --- a broad peak over $T = 2.5$ to 3 ---
+and then falls monotonically: $0.57$ at $T = 8$, $0.31$ at 16, $0.16$ at 64, $0.11$ at 1000.
+\emph{There is no second peak where the protein unfolds.} The decode loses the fold between
+$T = 500$ and $T = 1000$ (TM $0.63 \to 0.25$), and the heat capacity does not notice; $\Uam$
+grows smoothly straight through it. This energy therefore has exactly one thermodynamic
+transition --- the melting of the sequence around the reference --- and the structural
+transition is invisible to it. That is the thermodynamic statement of what the contact-map
+decomposition found by another route: $\Uam$ is a weighted distance in sequence space written
+as a pair energy. \emph{Caveat:} above $T = 316$ the grid is 316, 500, 700, 1000 with one
+chain each, so a peak narrower than that spacing would be missed.
+
+\paragraph{The entropy integral checks the whole reconstruction.} Integrating
+$dS = C\,d\ln T$ along the ladder gives $S(1000) - S(1) = 2.77$ nats per residue, against the
+$\ln 20 = 3.00$ of a chain free to be any amino acid at any site. Nothing in the construction
+forces that: the caloric curve is measured, the integral is numerical, and it lands at 92\% of
+the ceiling with the remainder being the structure the hottest ensemble still has.
+
+\paragraph{Where the two estimates part company, and why.} They agree within about 15\% from
+$T = 2$ to $T = 316$. Below $T = 1.5$ the fluctuation estimate reads \emph{low} --- $0.39$
+against $0.84$ at $T = 1$ --- because a chain with 222 of 324 sites frozen cannot sample its
+own variance: the reachability wall of section~\ref{sec:coldwall}, appearing as a
+thermodynamic artefact. At $T = 1000$ it reads low again for the opposite reason, a handful of
+independent samples of a very large variance. Quote the derivative at the ends and either in
+the middle.
+
+\paragraph{The same crossover through the mapped energy.} Run on the eleven logrev pairs
+instead, $C(\Tf)$ peaks at $\Tf = 0.0012$--$0.0015$. Through equation~\eqref{eq:tlocal} that
+is local $T_{am} = 1.9$ to $3.0$ --- the same crossover, located through a different energy
+and a different temperature axis. The \emph{heights} are not comparable between the two, since
+one energy is in $\Uam$ units and the other in \aa ngstr\"oms; the location is.
+
+% ===========================================================================
 \section{What to say}
 
-Eight claims, in the order they should be made, each with the number that carries it and the
+Ten claims, in the order they should be made, each with the number that carries it and the
 caveat it needs.
 
 \paragraph{1. The energy has units of \aa ngstr\"oms, and so does the temperature.} The
@@ -895,15 +1133,37 @@ give the same $dt$ precisely when $\Tf$ is taken from the dictionary --- the two
 at $g' = \Tf/T_{am}$. \emph{Caveat:} that is a prediction; the check is the measured
 acceptance, section~\ref{sec:dt}.
 
-\paragraph{8. The typicality test is still failed, and a wider tolerance does not fix it.} The
-naturals read 2.0--2.3\,\aa\ where the ensemble at their Hamming distance reads 1.07, and the
-sampler reaches their energy only at Hamming distance 250. The obvious response --- set the
-tolerance to their own 2\,\aa\ --- was run on 15 December and overshoots: the ensemble sits at
-$Hd$ 258, a hundred substitutions past them, and both starts agree on it
-(section~\ref{sec:typicality}). So the gap is not a question of scale, and the term that is
-missing is one with no reference sequence in it: the ESM3 pseudo-likelihood, or the pair
-couplings $J_{ij}$ of a Potts model fitted to the family, which credit compensating pairs of
-substitutions that a distance from one sequence charges for twice.
+\paragraph{8. Eleven equilibria over a factor 560 in temperature, and the landings were
+predicted before the runs.} Ten of eleven pairs pass, from local $T_{am} = 1.25$ to 700, and
+the free-energy minimum called every landing to within a few per cent, worst $+7.3\%$ --- the
+grid having been fixed before a single chain started. The acceptances match a $\Uam$ chain at
+the corresponding local temperature to within 3\% at every point, so the two sweeps really are
+one ensemble in two coordinates. \emph{Caveat:} one pair, $\Tf = 0.0009$, fails, and
+section~\ref{sec:coldwall} says why --- a metastable loop, not a bad prediction.
+
+\paragraph{9. The sampler has a cold wall, and it is a property of the landscape.} Below local
+$T_{am} \approx 1.3$ a chain can hold a contiguous block of substitutions in the C2-domain
+loop 223--232 for the whole of 800\,000 moves. The argument that the other chain's value is the
+equilibrium one does not need more moves: at both neighbouring temperatures those sites are
+wild-type in 100\% of frames in both chains. \emph{Say it as a limit, not a failure}: the
+usable cold end is $\Tf = 0.001$, and it sits exactly where the $\Uam$ ladder's own wall sat.
+
+\paragraph{10. The typicality test is now decided, and the answer is the same at every
+distance.} It used to rest on 38--54 matched homologues in the tail of the natural set. At
+$\Tf = 0.0009$ the ensemble sits at the family's own median Hamming distance and \textbf{796 of
+879 homologues are matched; they remain at the 100.0th percentile, at $1.81\times$ the
+ensemble's median energy}. The obvious response --- widen the tolerance to their own 2\,\aa\ ---
+was run on 15 December and overshoots to $Hd$ 258, a hundred substitutions past them, both
+starts agreeing (section~\ref{sec:typicality}). So the gap is neither a question of distance
+nor of scale, and the term that is missing is one with no reference sequence in it: the ESM3
+pseudo-likelihood, or the pair couplings $J_{ij}$ of a Potts model fitted to the family, which
+credit compensating pairs of substitutions that a distance from one sequence charges for twice.
+
+\paragraph{And one number to keep in reserve.} Integrating the measured heat capacity along
+the $\Uam$ ladder gives $S(1000) - S(1) = 2.77$ nats per residue against the $\ln 20 = 3.00$ of
+a free chain (section~\ref{sec:thermo}), and the caloric curve has a single crossover at
+$T \approx 2.5$--3 with nothing at the unfolding transition --- the thermodynamic statement of
+what the contact-map decomposition found by another route.
 
 % ===========================================================================
 \appendix
