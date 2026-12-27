@@ -1,0 +1,13 @@
+nohup: ignoring input
+== host
+astaroth
+Sun 27 Dec 18:57:43 CET 2026
+== map logrev, grid 0.0018 0.0057 0.146 0.206, r_0 0 A, 150000 moves
+0.0018 3.455
+0.0057 16.09
+0.146 499.6
+0.206 700
+
+===== PART Q: quench at T_f = 0.0009, 300000 moves  18:57
+  launch T_f=0.0009 (T_equiv 1.727) start=start_T0.0012_f1.txt -> pten1d5r_study/logrev/quench_T0.0009/q1 ( seed 401, at 0 of 300000) 18:57
+  launch T_f=0.0009 (T_equiv 1.727) start=start_T0.0012_f2.txt -> pten1d5r_study/logrev/quench_T0.0009/q2 ( seed 402, at 0 of 300000) 18:58
