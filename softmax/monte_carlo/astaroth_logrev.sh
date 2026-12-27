@@ -142,6 +142,35 @@ if [ "$DO_0" = "1" ]; then
 	python -u compact_data.py --all pten1d5r_study/logrev_smoke || true
 fi
 
+# PART Q, the quench test (2026-12-27): several chains at ONE cold T_f, each from a
+# DIFFERENT equilibrated frame of a warmer ensemble. At T_f 0.0009 the Electrophorus-started
+# chain plateaued 11 substitutions above its partner, locked into S223C/G224R/P225N/T226E/
+# F232Y, which no equilibrated ensemble at 0.001 or 0.0012 ever visits. This measures how
+# often that happens: each chain either lands on the reference chain's value or finds a trap
+# of its own, and the count is the ergodicity statement.
+#   QUENCH_T=0.0009 QUENCH_MOVES=300000 DO_0=0 DO_A=0 bash astaroth_logrev.sh
+QUENCH_T=${QUENCH_T:-}
+QUENCH_MOVES=${QUENCH_MOVES:-300000}
+QUENCH_STARTS=${QUENCH_STARTS:-"pten1d5r_study/alt_start/start_T0.0012_f1.txt pten1d5r_study/alt_start/start_T0.0012_f2.txt pten1d5r_study/alt_start/start_T0.0012_f3.txt"}
+if [ -n "$QUENCH_T" ]; then
+	[ $((QUENCH_MOVES % 500)) -eq 0 ] || { echo "FATAL: QUENCH_MOVES must be a multiple of 500."; exit 1; }
+	echo; echo "===== PART Q: quench at T_f = $QUENCH_T, $QUENCH_MOVES moves  $(date +%H:%M)"
+	qjobs=(); i=0
+	for st in $QUENCH_STARTS; do
+		i=$((i + 1))
+		if [ ! -f "$st" ]; then echo "FATAL: no start file $st"; exit 1; fi
+		qjobs+=("$PROD_DIR/quench_T$QUENCH_T/q$i|$QUENCH_T|$QUENCH_MOVES|$((400 + i))|$st|")
+	done
+	( while :; do sleep 1800; python -u compact_data.py --all "$PROD_DIR" || true; done ) >/dev/null 2>&1 &
+	QCOMP=$!
+	trap 'pkill -P "$QCOMP" 2>/dev/null; kill "$QCOMP" 2>/dev/null' EXIT
+	run_queue 500 "${qjobs[@]}"
+	pkill -P "$QCOMP" 2>/dev/null; kill "$QCOMP" 2>/dev/null; trap - EXIT
+	python -u compact_data.py --all "$PROD_DIR" || true
+	echo; echo "===== quench verdict  $(date +%H:%M)"
+	python -u logquad_sweep.py --map "$MAPNAME" pilot "$PROD_DIR" || true
+fi
+
 if [ "$DO_A" != "1" ]; then
 	echo; echo "===== PART A skipped (DO_A=$DO_A)"; exit 0
 fi
