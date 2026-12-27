@@ -1,0 +1,20 @@
+nohup: ignoring input
+== host
+urano
+Wed Dec 23 11:01:39 AM EST 2026
+== map logrev, grid 0.001, r_0 0 A, 150000 moves
+0.001 1.919
+
+===== PART 0: smoke test  11:01
+  launch T_f=0.003 (T_equiv 7.725) start=reference -> pten1d5r_study/logrev_smoke/T0.003 ( seed 777, at 0 of 400) 11:01
+u_floor from pars.txt: 35.131245128092075
+401 rows; U range 0.4895-0.5799 A, U_am 0.0-174.5
+max |U - f(U_am)| = 1.09e-07 A (median 3.2e-08)
+T_f 0.003 ~ T_am 7.73: acceptance 0.072; U_am ladder at T=8: 0.212
+1.029 s/move (U_am chains: 0.112 alone, ~0.135 paired)
+SMOKE TEST PASSED
+pten1d5r_study/logrev_smoke/T0.003: 30 kept of 400 moves (7.50%)  0.1 MB -> 0.0 MB from data.dat
+
+===== PART A: production at T_f = 0.001, 150000 moves x 2 starts  11:09
+      r-floor: none
+  launch T_f=0.001 (T_equiv 1.919) start=reference -> pten1d5r_study/logrev/T0.001/ref ( seed 100, at 0 of 150000) 11:09
