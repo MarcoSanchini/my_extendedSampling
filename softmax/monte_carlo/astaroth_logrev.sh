@@ -51,6 +51,11 @@ PROD_T=${PROD_T:-"0.0018 0.0057 0.146 0.206"}
 PROD_MOVES=${PROD_MOVES:-150000}
 PROD_RFLOOR=${PROD_RFLOOR:-0}          # tolerance in angstroms; 0 = none, the default here
 PROD_DIR=${PROD_DIR:-pten1d5r_study/logrev}
+# A GROUP prefix on the temperature directory ("ast_T0.001"), so a second pair at a
+# temperature another machine already has keeps its own history instead of colliding with it
+# in the repo. logquad_sweep.runs() reads the part before the T as the group and keeps the two
+# apart in the same verdict table.
+PROD_GROUP=${PROD_GROUP:-}
 DO_0=${DO_0:-1}
 DO_A=${DO_A:-1}
 PAR=${PAR:-2}
@@ -181,8 +186,8 @@ echo; echo "===== PART A: production at T_f = $PROD_T, $PROD_MOVES moves x 2 sta
 echo "      r-floor: ${PROD_EXTRA:-none}"
 jobs=()
 for T in $PROD_T; do
-	jobs+=("$PROD_DIR/T$T/ref|$T|$PROD_MOVES|100|reference|$PROD_EXTRA")
-	jobs+=("$PROD_DIR/T$T/hom|$T|$PROD_MOVES|300|$HOMOLOG|$PROD_EXTRA")
+	jobs+=("$PROD_DIR/${PROD_GROUP}T$T/ref|$T|$PROD_MOVES|100|reference|$PROD_EXTRA")
+	jobs+=("$PROD_DIR/${PROD_GROUP}T$T/hom|$T|$PROD_MOVES|300|$HOMOLOG|$PROD_EXTRA")
 done
 # data.dat is gitignored, so a push mid-run carries nothing unless it has been compacted.
 ( while :; do sleep 1800; python -u compact_data.py --all "$PROD_DIR" || true; done ) >/dev/null 2>&1 &
