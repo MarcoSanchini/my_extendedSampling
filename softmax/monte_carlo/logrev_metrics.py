@@ -590,6 +590,33 @@ def _ladder_frames():
 	return pd.concat(out, ignore_index=True) if out else None
 
 
+def _t_local(u_am, tf):
+	"""The LOCAL temperature of a mapped chain sitting at U_am: T_am = T_f / g'(U_am).
+
+	The Metropolis weight is exp(-dU/T_f) with U = g(U_am), so a move of dU_am costs
+	g'(U_am) dU_am / T_f: the chain behaves like a U_am chain at T_f / g'(U_am). This is
+	evaluated at the chain's OWN median U_am, which is why it corrects the grid's
+	`--dt-T-equiv` at the cold end -- that value is fixed before the chain knows where it
+	will land, and below T_am ~ 2 the curvature of g makes the difference large.
+	"""
+	import numpy as np
+	from utils.energies import LOGREV_DEFAULT as C
+	p_, q_, s_ = C
+	u = np.asarray(u_am, float)
+	lu = np.log(u)
+	r = np.exp(p_ + q_ * lu + s_ * lu * lu)
+	gprime = r * (q_ + 2.0 * s_ * lu) / u          # dr/dU_am
+	return tf / gprime
+
+
+def _ladder_u_at(lad, T):
+	"""The U_am ladder's median U_am at temperature T, log-log interpolated."""
+	import numpy as np
+	g = lad.groupby("T").U.median().sort_index()
+	x, y = np.log(g.index.to_numpy(float)), np.log(g.to_numpy(float))
+	return float(np.exp(np.interp(np.log(float(T)), x, y)))
+
+
 def cmd_compare(a):
 	"""The two sweeps side by side at matched temperature: Hamming, and the energy."""
 	import matplotlib
@@ -671,6 +698,25 @@ def cmd_compare(a):
 	for r in stats:
 		print(f"{r['T_f']:8g} {r['T_am']:7g} {r['n_g']:5d} {r['n_u']:5d} {r['Hd_g']:7.1f} "
 			f"{r['Hd_u']:7.1f} {r['U_g']:9.0f} {r['U_u']:9.0f} {r['U_g'] / r['U_u']:6.2f}")
+
+	# The self-consistent check, over EVERY temperature of the sweep and not only those with
+	# a ladder partner on the grid: where does the chain's own local temperature put it, and
+	# what does the ladder hold there? A ratio near 1 says the two sweeps are one ensemble.
+	tmin, tmax = float(lad["T"].min()), float(lad["T"].max())
+	print(f"\n{'T_f':>8s} {'T_am grid':>10s} {'T_am local':>11s} {'U_am g':>9s} "
+		f"{'U_am ladder':>12s} {'ratio':>6s}  (ladder interpolated at the LOCAL temperature)")
+	grid = dict(PAIRS)
+	for tf in sorted(lg["T"].unique()):
+		g = lg[lg["T"] == tf]
+		um = float(np.median(g.U))
+		tl = float(_t_local(um, tf))
+		if not (tmin <= tl <= tmax):
+			print(f"{tf:8g} {grid.get(tf, float('nan')):10g} {tl:11.2f} {um:9.0f} "
+				f"{'-':>12s} {'-':>6s}  (outside the ladder's range)")
+			continue
+		ul = _ladder_u_at(lad, tl)
+		print(f"{tf:8g} {grid.get(tf, float('nan')):10g} {tl:11.2f} {um:9.0f} {ul:12.0f} "
+			f"{um / ul:6.2f}")
 
 
 
