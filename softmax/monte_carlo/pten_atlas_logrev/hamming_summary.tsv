@@ -12,8 +12,11 @@ gnomAD all	single variants	176	15400	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one
 gnomAD AC>=2	single variants	55	1485	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one substitution per sequence by construction
 cBioPortal variants	single variants	254	32131	False	324.0	1.0	1.0	1.0	1.0	2.0	2.0	2.0	one substitution per sequence by construction
 cBioPortal samples	tumour samples	411	84255	False	324.0	1.0	1.0	2.0	5.0	2.0	2.0	4.0	one sequence per tumour sample, 1-5 missense each
-sampler, all T	sampled	1600	719400	True	324.0	264.0	68.0	302.0	314.0	293.0	194.0	307.0	
-sampler T=0.0012	sampled	200	19900	False	324.0	70.0	54.0	81.0	89.0	99.0	79.0	112.0	
+sampler, all T	sampled	2200	719400	True	324.0	232.0	32.0	301.0	314.0	280.0	82.0	305.0	
+sampler T=0.0009	sampled	200	19900	False	324.0	35.0	26.0	52.04999999999998	57.0	57.0	41.0	69.0	
+sampler T=0.001	sampled	200	19900	False	324.0	36.0	29.950000000000003	45.0	50.0	54.0	24.0	64.0	
+sampler T=0.0012	sampled	200	19900	False	324.0	69.5	54.95	81.04999999999998	93.0	100.0	80.0	113.0	
+sampler T=0.0015	sampled	200	19900	False	324.0	133.0	116.95	150.04999999999998	157.0	171.0	144.95000000000005	184.0	
 sampler T=0.0018	sampled	200	19900	False	324.0	172.0	156.0	186.0	194.0	207.0	168.0	221.0	
 sampler T=0.0035	sampled	200	19900	False	324.0	232.0	221.0	242.0	248.0	256.0	176.0	268.0	
 sampler T=0.0057	sampled	200	19900	False	324.0	249.0	236.0	263.0	269.0	272.0	208.0	283.0	
