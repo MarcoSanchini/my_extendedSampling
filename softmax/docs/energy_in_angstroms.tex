@@ -804,8 +804,42 @@ both chains. No equilibrated ensemble at any neighbouring temperature visits the
 arrangement. The reference chain's value is the equilibrium one and its partner is
 metastable.
 
-\paragraph{Where the wall is, and that it is not the map's fault.} The sampler's cold limit is
-therefore $\Tf = 0.001$, local $T_{am} = 1.37$. That is exactly where the $\Uam$ ladder's own
+\paragraph{And the quench settles it directly.} The argument above is circumstantial --- it
+reasons from neighbouring temperatures. The direct test ran on 28 December: three chains at
+$\Tf = 0.0009$, 300\,000 moves each, started from three \emph{different} equilibrated
+$\Tf = 0.0012$ frames at Hamming distance 54, 92 and 77 from the reference and 110--118 from
+each other, with no chain seeing another's state.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+chain & start & $\langle U\rangle$ (\aa) & $\Uam$ & $\langle Hd\rangle$ & $z$ vs.\ ref\\
+\midrule
+q1 & $T_f\,0.0012$ frame, $Hd$ 54 & $0.5224$ & 95 & $33.1$ & $-0.54$\\
+q2 & $T_f\,0.0012$ frame, $Hd$ 92 & $0.5251$ & 99 & $32.0$ & $-1.38$\\
+q3 & $T_f\,0.0012$ frame, $Hd$ 77 & $0.5228$ & 95 & $32.7$ & $-0.56$\\
+\midrule
+ref & the reference & $0.5211$ & 93 & $30.6$ & ---\\
+hom & Electrophorus, $Hd$ 63 & $0.5789$ & 173 & $44.2$ & $-17.4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+All three land on the reference-started chain, not on its partner: $\hat{R} = 1.038$ over the
+four of them against $2.58$ with the fifth included, and all three hold wild type at the five
+trap sites in every frame but one (q2's S223, in 20\% of frames). Five chains, five different
+starts, one equilibrium value and one chain outside it. So $\Tf = 0.0009$ \emph{does} have a
+well-determined ensemble, $\langle U\rangle = 0.522$\,\aa\ at Hamming distance 32 --- the
+free-energy prediction of $0.522$ exactly --- and what fails there is not the temperature but
+the Electrophorus start, which enters the 223--232 minimum on its way in and cannot leave.
+Quote the quench rather than the pair when quoting this point, and quote $\Tf = 0.001$ as the
+coldest temperature at which the \emph{standard} two-start protocol closes by itself.
+
+\paragraph{Where the wall is, and that it is not the map's fault.} The sampler's cold limit under the two-start
+protocol is therefore $\Tf = 0.001$, local $T_{am} = 1.37$; with a quench from above it
+reaches $0.0009$, local $T_{am} = 1.25$. That is exactly where the $\Uam$ ladder's own
 wall sat: $T = 1$ needed 1.18 million moves to converge and $T = 1.5$ was the last temperature
 on the ladder to close. The same landscape, through a different energy, loses ergodicity at
 the same place --- which is the answer to the obvious objection that the map might have
@@ -1143,10 +1177,11 @@ section~\ref{sec:coldwall} says why --- a metastable loop, not a bad prediction.
 
 \paragraph{9. The sampler has a cold wall, and it is a property of the landscape.} Below local
 $T_{am} \approx 1.3$ a chain can hold a contiguous block of substitutions in the C2-domain
-loop 223--232 for the whole of 800\,000 moves. The argument that the other chain's value is the
-equilibrium one does not need more moves: at both neighbouring temperatures those sites are
-wild-type in 100\% of frames in both chains. \emph{Say it as a limit, not a failure}: the
-usable cold end is $\Tf = 0.001$, and it sits exactly where the $\Uam$ ladder's own wall sat.
+loop 223--232 for the whole of 800\,000 moves. Three chains quenched from equilibrated
+$\Tf = 0.0012$ frames all land on the other chain's value instead ($\hat{R} = 1.038$ over the
+four), so the ensemble there is well determined and it is the Electrophorus start that fails.
+\emph{Say it as a limit, not a failure}: the two-start protocol closes down to $\Tf = 0.001$
+and a quench reaches $0.0009$, and the wall sits exactly where the $\Uam$ ladder's own sat.
 
 \paragraph{10. The typicality test is now decided, and the answer is the same at every
 distance.} It used to rest on 38--54 matched homologues in the tail of the natural set. At
