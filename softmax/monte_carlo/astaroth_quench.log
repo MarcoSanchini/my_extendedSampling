@@ -11,3 +11,75 @@ Sun 27 Dec 18:57:43 CET 2026
 ===== PART Q: quench at T_f = 0.0009, 300000 moves  18:57
   launch T_f=0.0009 (T_equiv 1.727) start=start_T0.0012_f1.txt -> pten1d5r_study/logrev/quench_T0.0009/q1 ( seed 401, at 0 of 300000) 18:57
   launch T_f=0.0009 (T_equiv 1.727) start=start_T0.0012_f2.txt -> pten1d5r_study/logrev/quench_T0.0009/q2 ( seed 402, at 0 of 300000) 18:58
+  launch T_f=0.0009 (T_equiv 1.727) start=start_T0.0012_f3.txt -> pten1d5r_study/logrev/quench_T0.0009/q3 ( seed 403, at 0 of 300000) 07:14
+pten1d5r_study/logrev/T0.0009/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0009/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0012/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0012/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0015/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0015/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0018/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0018/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0035/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0035/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0057/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.0057/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.02/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.02/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.09/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.09/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.146/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.146/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.206/hom: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/T0.206/ref: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/quench_T0.0009/q1: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/quench_T0.0009/q2: data_acc.dat.gz is up to date
+pten1d5r_study/logrev/quench_T0.0009/q3: 5950 kept of 300000 moves (1.98%)  54.3 MB -> 0.5 MB from data.dat
+
+===== quench verdict  13:51
+== pilot chains (U is the mapped energy, angstroms; 2nd = second half, last_q = last quarter)
+     T     start  moves  T_equiv   acc  acc_2nd    U0  U_2nd  U_last_q  U_am_2nd  Hd0  Hd_2nd  Hd_last_q  s_move
+0.0009       hom 800000    1.727 0.023    0.021 3.458  0.576     0.581     169.0   63    41.9       44.9   0.150
+0.0010       hom 150000    1.919 0.038    0.027 3.445  0.563     0.541     152.0   63    44.1       36.5   1.049
+0.0012       hom 800000    2.303 0.050    0.044 2.716  0.638     0.644     261.0  175    67.6       68.4   0.126
+0.0015       hom 600000    2.879 0.093    0.090 2.716  0.862     0.855     657.0  175   128.6      126.5   0.154
+0.0018       hom 400000    3.455 0.129    0.130 2.716  1.058     1.052    1073.0  175   172.8      171.0   0.070
+0.0035       hom 150000    9.223 0.229    0.231 2.716  1.479     1.489    2106.0  175   230.5      231.3   0.152
+0.0057       hom 150000   16.093 0.302    0.303 2.716  1.799     1.773    2983.0  175   250.9      246.4   0.244
+0.0200       hom 150000   62.868 0.445    0.445 2.716  2.786     2.800    5960.0  175   276.1      274.5   0.151
+0.0900       hom 150000  306.938 0.584    0.584 2.716  5.845     5.914   16144.0  175   291.0      291.2   0.152
+0.1460       hom 150000  499.553 0.583    0.583 2.716  8.121     7.777   23925.0  175   295.8      295.2   0.153
+0.2060       hom 400000  699.967 0.562    0.560 2.716 10.318    10.235   31407.0  175   299.3      299.3   0.095
+0.0009 quench/q1 300000    1.727 0.019    0.019 0.606  0.524     0.524      98.0   54    33.1       33.7   0.147
+0.0009 quench/q2 300000    1.727 0.020    0.019 0.692  0.522     0.522      94.0   92    31.1       30.4   0.147
+0.0009 quench/q3 300000    1.727 0.020    0.020 0.685  0.526     0.525     100.0   77    33.5       33.6   0.079
+0.0009       ref 800000    1.727 0.020    0.019 0.489  0.523     0.521      95.0    0    31.6       30.4   0.150
+0.0010       ref 150000    1.919 0.023    0.024 0.489  0.543     0.536     123.0    0    39.9       36.8   1.060
+0.0012       ref 800000    2.303 0.043    0.043 0.489  0.634     0.633     255.0    0    68.2       67.5   0.126
+0.0015       ref 600000    2.879 0.089    0.092 0.489  0.877     0.881     688.0    0   135.3      135.6   0.154
+0.0018       ref 400000    3.455 0.126    0.128 0.489  1.060     1.056    1075.0    0   174.1      173.5   0.070
+0.0035       ref 150000    9.223 0.232    0.235 0.489  1.482     1.483    2115.0    0   230.4      230.3   0.152
+0.0057       ref 150000   16.093 0.296    0.299 0.489  1.803     1.813    2994.0    0   251.6      252.2   0.245
+0.0200       ref 150000   62.868 0.445    0.448 0.489  2.805     2.804    6018.0    0   277.0      277.7   0.151
+0.0900       ref 150000  306.938 0.582    0.583 0.489  5.590     5.516   15273.0    0   291.3      290.7   0.152
+0.1460       ref 150000  499.553 0.574    0.567 0.489  8.294     9.006   24514.0    0   297.3      299.0   0.153
+0.2060       ref 400000  699.967 0.562    0.561 0.489 10.050    10.378   30496.0    0   298.5      299.2   0.095
+
+== the two starts at each T, last quarter: do they meet?
+pilot      T_f 0.0009   U hom   0.581 ref   0.521  |  Hd   44.9   30.4  |  U_am     169      95  |  acc 0.021 0.019
+pilot      T_f 0.001    U hom   0.541 ref   0.536  |  Hd   36.5   36.8  |  U_am     152     123  |  acc 0.027 0.024
+pilot      T_f 0.0012   U hom   0.644 ref   0.633  |  Hd   68.4   67.5  |  U_am     261     255  |  acc 0.044 0.043
+pilot      T_f 0.0015   U hom   0.855 ref   0.881  |  Hd  126.5  135.6  |  U_am     657     688  |  acc 0.090 0.092
+pilot      T_f 0.0018   U hom   1.052 ref   1.056  |  Hd  171.0  173.5  |  U_am    1073    1075  |  acc 0.130 0.128
+pilot      T_f 0.0035   U hom   1.489 ref   1.483  |  Hd  231.3  230.3  |  U_am    2106    2115  |  acc 0.231 0.235
+pilot      T_f 0.0057   U hom   1.773 ref   1.813  |  Hd  246.4  252.2  |  U_am    2983    2994  |  acc 0.303 0.299
+pilot      T_f 0.02     U hom   2.800 ref   2.804  |  Hd  274.5  277.7  |  U_am    5960    6018  |  acc 0.445 0.448
+pilot      T_f 0.09     U hom   5.914 ref   5.516  |  Hd  291.2  290.7  |  U_am   16144   15273  |  acc 0.584 0.583
+pilot      T_f 0.146    U hom   7.777 ref   9.006  |  Hd  295.2  299.0  |  U_am   23925   24514  |  acc 0.583 0.567
+pilot      T_f 0.206    U hom  10.235 ref  10.378  |  Hd  299.3  299.2  |  U_am   31407   30496  |  acc 0.560 0.561
+
+Reading it: a hot point is 'where folding breaks' when <U> -- itself the predicted RMSD --
+passes ~8 A (the U_am ladder's T=500, TM 0.63) and heads for ~25 A (T=1000, TM 0.25).
+Inside the predicted bistable window (T_f 0.0017-0.0022) the two starts may stay apart.
+
+===== PART A skipped (DO_A=0)
