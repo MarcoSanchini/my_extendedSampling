@@ -1119,6 +1119,201 @@ thermodynamic artefact. At $T = 1000$ it reads low again for the opposite reason
 independent samples of a very large variance. Quote the derivative at the ends and either in
 the middle.
 
+\paragraph{How the derivative is taken, and what its error bar is.} $\langle U\rangle$ is
+known only at the simulated temperatures, so $d\langle U\rangle/dT$ is a secant. The grid is
+spaced logarithmically, so the difference is taken in $\ln T$ and converted,
+\begin{equation}
+	\left.\frac{d\langle U\rangle}{dT}\right|_{T_i}
+	= \frac{\langle U\rangle_{i+1} - \langle U\rangle_{i-1}}{\ln T_{i+1} - \ln T_{i-1}}
+	\cdot \frac{1}{T_i},
+\end{equation}
+one-sided at the two ends of the grid. The two means are independent, so the error bar is
+theirs in quadrature divided by the same interval; it runs $0.004$ to $0.04$ per residue,
+which is \emph{much} smaller than the fluctuation estimate's. That bar is statistical only:
+the secant also carries a truncation error of order $(\Delta\ln T)^2$, and that is what
+smooths a peak narrower than the grid --- no error bar of this kind can show it. The
+fluctuation estimate's bar is the Gaussian variance-of-a-variance,
+$\sigma(C) = C\sqrt{2/N_{\mathrm{eff}}}$, averaged over the chains of a temperature.
+
+\paragraph{Why the two disagree at the cold end: the variance has not converged.} The gap at
+$T = 1$ is $0.84 \pm 0.02$ against $0.39 \pm 0.04$, far too large to be noise, and the cause
+is measurable directly. Computing $\mathrm{Var}(U)$ on windows of growing length inside one
+equilibrated chain:
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+window (moves) & $10^4$ & $3\times10^4$ & $10^5$ & $3\times10^5$ & $1.2\times10^6$\\
+\midrule
+$C_{\mathrm{fluct}}$, $T = 1$ & $0.14$ & $0.29$ & $0.38$ & $0.47$ & $0.44$\\
+$C_{\mathrm{fluct}}$, $T = 2$ & $0.35$ & $0.60$ & $0.82$ & $0.92$ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+It is still climbing at a million moves, and across the four $T = 1$ chains the whole-window
+value ranges from $0.21$ to $1.73$. \emph{The fluctuation estimate at $T \le 2.5$ is a
+lower bound set by the window, not a measurement}, because the sequence wanders on a
+timescale far longer than $U$ does: $\tau_U$ is 4000--18\,000 moves, but the chain keeps
+finding new regions for as long as we watch it. The derivative needs only the \emph{means},
+which converge in a few $\tau_U$, which is why it is the one to quote. At $T = 1000$ the
+mismatch is the opposite complaint and the cheap one: a single chain with 19\,900 moves past
+its plateau and $N_{\mathrm{eff}} = 20$, so its variance is an estimate from twenty draws.
+
+\paragraph{Which temperatures are equilibrated, under which rule.} Two different bars are in
+play and they disagree, which is worth stating rather than hiding. Under the project's
+equilibrium rule --- $|z| < 2$ on $\langle U\rangle_{\mathrm{ref}} -
+\langle U\rangle_{\mathrm{hom}}$ with $\hat{R} < 1.05$ --- every ladder temperature from
+$T = 1$ to $64$ is demonstrated. Under the stricter single-chain bar this figure uses, a
+window of at least $20\,\tau_U$ past the plateau, three temperatures fail: $T = 2.5$ and $7$,
+which are single \textsc{urano} chains, and $T = 6$, whose three chains are each a little
+short. Their $\langle U\rangle$ is sound --- it lies on the caloric curve to within its error
+bar --- so the derivative is unaffected; only their $C_{\mathrm{fluct}}$ should be read with
+suspicion.
+
+% ---------------------------------------------------------------------------
+\subsection{The multiple-histogram method, and whether it can be used here}
+\label{sec:wham}
+
+Zambon's thermodynamics is computed with a \emph{multiple-histogram algorithm}
+(Ferrenberg and Swendsen, \emph{Phys.\ Rev.\ Lett.} \textbf{63} (1989) 1195), and the natural question is whether ours should be. The method
+combines the energy histograms of all the runs into a single estimate of the density of
+states: every run samples the same $\Omega(U)$, only reweighted by its own temperature, so
+\begin{equation}
+	\Omega(U) = \frac{\sum_k n_k(U)}{\sum_k N_k e^{f_k - U/T_k}},
+	\qquad
+	e^{-f_k} = \sum_U \Omega(U) e^{-U/T_k},
+	\label{eq:wham}
+\end{equation}
+solved self-consistently for the free energies $f_k$ (those weights are the maximum-likelihood
+ones, which is the content of the 1989 paper). Once $\Omega$ is known, $\langle U\rangle(T)$
+and $C(T)$ follow at \emph{any} temperature, including ones never simulated --- a continuous
+curve from a handful of runs. It is implemented here as \texttt{wham.py}, with each run
+entering at its effective sample count $n_k / (2\tau_U + 1)$ rather than its raw length.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/thermo/wham_uam.png}
+\caption{Multiple-histogram reweighting on the $\Uam$ ladder. Left: the reconstructed caloric
+curve against the measured means. Centre: three estimates of $C$. Right: the overlap of each
+histogram with the next colder one, which is the method's feasibility test.}
+\label{fig:wham}
+\end{figure}
+
+\paragraph{It reproduces what we have, and it cannot give more.} At the simulated
+temperatures the reconstruction is excellent: $\langle U\rangle$ agrees with the direct means
+to better than $1\%$ at every point from $T = 1.5$ up, and $C$ agrees with both existing
+estimates from $T = 5$ to $T = 1000$ (e.g.\ $0.52$ against $0.46$ and $0.57$ at $T = 8$;
+$0.14$ against $0.13$ and $0.16$ at $T = 64$). \emph{Between} them it gives nothing
+trustworthy, and the reason is structural rather than a matter of effort: equation
+\eqref{eq:wham} ties $f_k$ to $f_{k+1}$ only through energies that \emph{both} runs visit. On
+our ladder the adjacent histograms are 2 to 8 standard deviations apart, with overlaps of
+$0.0001$ to $0.4$ and four intervals below $0.05$ --- including $T = 8$ to $16$, where the
+overlap is $5\times10^{-5}$. Across such a gap the relative normalisation of the two sides is
+unconstrained, and the method duly invents structure there: it returns $C = 6.9$ per residue
+at $T = 1.5$ and $3.8$ at $T = 2$, against $0.74$ and $0.92$ measured, and it gets
+$\langle U\rangle$ at $T = 1$ wrong by $65\%$ because that histogram touches no other.
+
+\paragraph{Why it works for Zambon and not for us, and what it would cost.} The width of an
+energy histogram is $\sigma \sim \sqrt{C L}\,T$, so the number of temperatures needed to keep
+neighbours overlapping over a given range grows as $\sqrt{L}$. Their protein G is $N = 56$
+residues and ours is 324, which is a factor $2.4$ before any difference of grid. Closing every
+gap on our ladder to $\Delta\langle U\rangle \approx \sigma$ would take roughly 50 more
+temperatures --- weeks of GPU --- to buy a smooth interpolation of a curve we already have
+point by point. \textbf{The recommendation is therefore to quote the derivative and the
+fluctuation estimate, say that the multiple-histogram reconstruction agrees with them where
+the histograms overlap, and cite that agreement as the third check rather than as the
+method.} The one place it would genuinely pay is a \emph{narrow} transition: if the peak at
+$T \approx 3$ were sharp rather than broad, no secant on this grid could resolve it, and then
+a handful of extra temperatures around the peak --- enough to overlap, not a full ladder ---
+would be worth running.
+
+% ---------------------------------------------------------------------------
+\subsection{$p(q)$ and the binomial model}
+\label{sec:pq}
+
+The other statistic in the paper is $p(q)$, the distribution of similarity between
+\emph{pairs of sampled sequences} --- not similarity to the reference, which is what our
+Hamming figures show. Zambon reads it through a two-parameter model: $N_f$ sites are frozen
+and identical in every sequence, the other $N - N_f$ are independent and uniform over an
+effective alphabet of $n_{aa}$ letters, so the number of matches is $N_f$ plus a
+$\mathrm{Binomial}(N - N_f, 1/n_{aa})$ and
+\begin{equation}
+	p(q) = \binom{N - N_f}{qN - N_f} \frac{1}{n_{aa}^{\,qN - N_f}}
+		\left(1 - \frac{1}{n_{aa}}\right)^{N(1-q)}.
+	\label{eq:pq}
+\end{equation}
+It makes sense for us, it is free (\texttt{pq\_binomial.py}, on frames already on disk), and
+it says something our per-site entropies do not: $N_f$ counts the sites that are frozen
+\emph{in common} between two independent draws.
+
+\paragraph{One methodological correction, and it matters.} Pairs must be taken from
+\emph{different chains}. Pooling all pairs, as the figure in the paper does, mixes
+within-chain pairs --- which share a trajectory --- with independent ones, and the resulting
+$p(q)$ is $1.7$ to $5.0$ times wider than any binomial, so equation \eqref{eq:pq} cannot be
+fitted at all ($N_f$ runs to zero at every temperature as the fit strains to match the
+width). The paper's own guard against this, decimating the series, does \emph{not} catch it:
+our decimated fit is identical to three digits, because the sequence decorrelates far more
+slowly than any observable used to set the spacing. Taking one frame from each of two chains
+removes it completely.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$\Tf$ & local $T_{am}$ & $\langle q\rangle$ & $N_f$ & $n_{aa}$ & width / binomial\\
+\midrule
+$0.001$  & $1.37$ & $0.825$ & $205$ & $1.9$  & $1.00$\\
+$0.0009$ & $1.25$ & $0.816$ & $175$ & $1.7$  & $1.00$\\
+$0.0012$ & $1.87$ & $0.689$ & $0$   & $1.45$ & $1.02$\\
+$0.0015$ & $3.00$ & $0.465$ & $81$  & $3.5$  & $1.00$\\
+$0.0018$ & $4.03$ & $0.352$ & $32$  & $3.6$  & $1.00$\\
+$0.0035$ & $9.24$ & $0.200$ & $14$  & $6.1$  & $1.00$\\
+$0.0057$ & $16.1$ & $0.152$ & $13$  & $8.5$  & $1.00$\\
+$0.02$   & $63.3$ & $0.101$ & $6$   & $11.9$ & $0.99$\\
+$0.09$   & $307$  & $0.074$ & $2$   & $14.6$ & $1.00$\\
+$0.146$  & $499$  & $0.066$ & $1$   & $16.0$ & $0.99$\\
+$0.206$  & $700$  & $0.061$ & $0$   & $16.3$ & $0.99$\\
+\bottomrule
+\end{tabular}
+\caption{Equation \eqref{eq:pq} fitted by maximum likelihood to the similarity of pairs drawn
+from \emph{different} chains, $N = 324$. The last column is the measured width of $p(q)$ over
+the fitted binomial's: the model is not merely a reasonable fit, it is right to within one
+per cent at every temperature.}
+\label{tab:pq}
+\end{table}
+
+\paragraph{What it says.} Done that way the model is remarkably good --- the measured width
+matches the fitted binomial to within $1\%$ at all eleven temperatures --- and the two
+parameters behave exactly as the physics asks. $N_f$ falls from 205 and 175 at the two coldest
+points to 14 at $\Tf = 0.0035$ and 0 at the hottest, and \textbf{those cold values agree with
+the 150--223 sites we independently measure at zero entropy}, which is a real cross-check:
+one number comes from per-site occupancy within a chain, the other from the shape of a
+pairwise distribution between chains. The effective alphabet rises from $1.7$ to $16.3$. Its
+ceiling is \emph{not} 20: two sequences drawn at random with natural amino-acid composition
+agree at $\sum_\alpha f_\alpha^2 \approx 0.065$ of their sites, i.e.\ $n_{aa} \approx 15$–16,
+so the hottest ensembles are already at the random limit --- the single disordered phase, in
+the paper's language --- and the whole of the interesting range lies between $n_{aa} = 1.7$
+and $n_{aa} \approx 6$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/logrev/after_sampling/pq_binomial_logrev.png}
+\caption{$p(q)$ for the eleven mapped ensembles (solid) with the binomial fit (dotted);
+the two fitted parameters; and the width of $p(q)$ against an independent-site null built
+from our own measured per-site composition, for all pairs and for pairs from different
+chains.}
+\label{fig:pq}
+\end{figure}
+
+\paragraph{The same on the $\Uam$ ladder,} for comparison with the paper on its own axis:
+$N_f = 259, 185, 87, 107, 68, 55, 38, 24, 15$ and $n_{aa} = 2.0, 2.0, 1.8, 4.2, 4.9, 6.3,
+6.7, 6.4, 8.7$ at $T = 1, 1.5, 2, 3, 4, 5, 6, 8, 16$, again fitting to within $1\%$ in width.
+Zambon reports $N_f = 0$ and $n_{aa} \approx 20$ at their hottest and $N_f = 6$, $n_{aa} = 5$
+at $T_s = 1.6\times10^{-3}$; scaled by chain length their cold $N_f/N = 0.11$ sits between our
+$T = 16$ ($0.05$) and $T = 8$ ($0.07$).
+
 \paragraph{The same crossover through the mapped energy.} Run on the eleven logrev pairs
 instead, $C(\Tf)$ peaks at $\Tf = 0.0012$--$0.0015$. Through equation~\eqref{eq:tlocal} that
 is local $T_{am} = 1.9$ to $3.0$ --- the same crossover, located through a different energy

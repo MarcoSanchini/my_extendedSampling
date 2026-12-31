@@ -117,12 +117,24 @@ def per_T(d, length):
 	# central difference in T, reported at the temperature itself (unequal spacing handled by
 	# fitting <U> locally in log T, which is how the grid is spaced)
 	x, y = np.log(g["T"].to_numpy()), g["U"].to_numpy()
+	se = g["U_se"].to_numpy()
+	T = g["T"].to_numpy()
 	dU = np.full(len(g), np.nan)
+	err = np.full(len(g), np.nan)
+	onesided = np.zeros(len(g), dtype=bool)
 	for i in range(len(g)):
 		lo, hi = max(i - 1, 0), min(i + 1, len(g) - 1)
 		if hi > lo:
-			dU[i] = (y[hi] - y[lo]) / (x[hi] - x[lo]) / g["T"].to_numpy()[i]   # d<U>/dT
+			dU[i] = (y[hi] - y[lo]) / (x[hi] - x[lo]) / T[i]   # d<U>/dT
+			# the two means are independent, so the secant's error is theirs in quadrature.
+			# It is the STATISTICAL error only: the secant also carries a truncation error of
+			# order (dlnT)^2 U''' , which is what smooths a narrow peak and which no error bar
+			# of this kind can show.
+			err[i] = math.sqrt(se[hi] ** 2 + se[lo] ** 2) / abs(x[hi] - x[lo]) / T[i]
+			onesided[i] = (lo == i) or (hi == i)
 	g["C_deriv"] = dU / length
+	g["C_deriv_err"] = err / length
+	g["C_deriv_onesided"] = onesided
 	return g
 
 
@@ -139,7 +151,8 @@ def figure(d, g, path, tag, tlabel, clabel):
 
 	ax[1].errorbar(g["T"], g["C_fluct"], yerr=g["C_fluct_err"], fmt="o", color=COOL, ms=4,
 		lw=1.1, label="$\\mathrm{Var}(U)/T^2$, one chain")
-	ax[1].plot(g["T"], g["C_deriv"], "s--", color=WARM, ms=4, lw=1.4, label="$d\\langle U\\rangle/dT$")
+	ax[1].errorbar(g["T"], g["C_deriv"], yerr=g["C_deriv_err"], fmt="s--", color=WARM, ms=4,
+		lw=1.4, label="$d\\langle U\\rangle/dT$ (one-sided at the two ends)")
 	ax[1].set_ylabel("$C$ per residue", fontsize=9)
 	ax[1].set_yscale("log")
 	ax[1].legend(fontsize=8)
